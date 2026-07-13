@@ -7,7 +7,7 @@ import {
 } from "lucide-react";
 
 import { Downloader } from "../components/site/Downloader";
-import heroImg from "../assets/hero.webp";
+
 import cardAudio from "../assets/card-audio.webp";
 import cardVideo from "../assets/card-video.webp";
 import cardCollection from "../assets/card-collection.webp";
