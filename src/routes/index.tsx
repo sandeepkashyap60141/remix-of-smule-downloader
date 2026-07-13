@@ -464,13 +464,14 @@ function Home() {
             </h2>
             <p className="mt-6 max-w-lg text-body">
               That one duet at 2am where the harmony finally landed. The birthday cover your niece
-              belted with zero fear. SmuleGrab keeps those seconds forever — original quality,
-              zero re-encoding, no watermark on top.
+              belted with zero fear. SmuleGrab keeps those seconds accessible — the direct link
+              comes from Smule's own CDN, so the file is exactly what Smule serves. Nothing
+              re-hosted, nothing re-encoded.
             </p>
             <ul className="mt-8 grid gap-4 sm:grid-cols-2">
               {[
-                { I: Music, t: "Lossless audio", d: "Save covers as 320 kbps MP3 or Pro-only WAV." },
-                { I: Video, t: "Full duet video", d: "1080p MP4 with the split-screen intact." },
+                { I: Music, t: "Direct CDN link", d: "Resolved straight from Smule's official servers." },
+                { I: Video, t: "Untouched file", d: "No transcoding — quality matches the source." },
                 { I: Clock, t: "Preview in 2s", d: "See a card before you commit to saving." },
                 { I: Heart, t: "Metadata kept", d: "Title, artist, and duration written on file." },
               ].map(({ I, t, d }) => (
