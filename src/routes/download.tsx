@@ -5,9 +5,9 @@ import { PageHeader } from "../components/site/PageHeader";
 export const Route = createFileRoute("/download")({
   head: () => ({
     meta: [
-      { title: "Download — SmuleGrab" },
+      { title: "Download — Smule Downloader" },
       { name: "description", content: "Paste any Smule link and save it as MP3 or MP4 instantly." },
-      { property: "og:title", content: "Download — SmuleGrab" },
+      { property: "og:title", content: "Download — Smule Downloader" },
       { property: "og:description", content: "Paste a Smule link and save it as MP3 or MP4." },
       { property: "og:url", content: "/download" },
     ],

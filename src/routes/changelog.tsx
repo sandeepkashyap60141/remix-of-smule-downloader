@@ -11,10 +11,10 @@ const releases = [
 export const Route = createFileRoute("/changelog")({
   head: () => ({
     meta: [
-      { title: "Changelog — SmuleGrab" },
+      { title: "Changelog — Smule Downloader" },
       { name: "description", content: "Everything we've shipped, in reverse chronological order." },
-      { property: "og:title", content: "Changelog — SmuleGrab" },
-      { property: "og:description", content: "Product updates from the SmuleGrab team." },
+      { property: "og:title", content: "Changelog — Smule Downloader" },
+      { property: "og:description", content: "Product updates from the Smule Downloader team." },
       { property: "og:url", content: "/changelog" },
     ],
     links: [{ rel: "canonical", href: "/changelog" }],

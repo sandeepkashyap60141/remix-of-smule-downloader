@@ -3,7 +3,7 @@ import { PageHeader } from "../components/site/PageHeader";
 import { BookOpen, ArrowRight } from "lucide-react";
 
 const categories = [
-  { title: "Getting started", articles: ["Install SmuleGrab", "Save your first performance", "Choosing a format"] },
+  { title: "Getting started", articles: ["Install Smule Downloader", "Save your first performance", "Choosing a format"] },
   { title: "Audio & video", articles: ["MP3 quality settings", "Downloading MP4 duets", "Fixing sync issues"] },
   { title: "Account & billing", articles: ["Upgrading to Pro", "Refund policy", "Managing invoices"] },
   { title: "Troubleshooting", articles: ["Link not recognized", "Slow downloads", "Extension errors"] },
@@ -12,10 +12,10 @@ const categories = [
 export const Route = createFileRoute("/help-center")({
   head: () => ({
     meta: [
-      { title: "Help Center — SmuleGrab" },
-      { name: "description", content: "Guides, tutorials, and troubleshooting for SmuleGrab." },
-      { property: "og:title", content: "Help Center — SmuleGrab" },
-      { property: "og:description", content: "Guides and support for SmuleGrab." },
+      { title: "Help Center — Smule Downloader" },
+      { name: "description", content: "Guides, tutorials, and troubleshooting for Smule Downloader." },
+      { property: "og:title", content: "Help Center — Smule Downloader" },
+      { property: "og:description", content: "Guides and support for Smule Downloader." },
       { property: "og:url", content: "/help-center" },
     ],
     links: [{ rel: "canonical", href: "/help-center" }],
@@ -26,7 +26,7 @@ export const Route = createFileRoute("/help-center")({
 function HelpPage() {
   return (
     <>
-      <PageHeader eyebrow="Help center" title="Learn, fix, and go deeper." description="Guides written by the SmuleGrab team." />
+      <PageHeader eyebrow="Help center" title="Learn, fix, and go deeper." description="Guides written by the Smule Downloader team." />
       <section className="mx-auto max-w-6xl px-6 py-16">
         <div className="grid gap-6 md:grid-cols-2">
           {categories.map((c) => (

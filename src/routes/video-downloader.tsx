@@ -6,9 +6,9 @@ import { PageHeader } from "../components/site/PageHeader";
 export const Route = createFileRoute("/video-downloader")({
   head: () => ({
     meta: [
-      { title: "Smule Video Downloader — Direct CDN link | SmuleGrab" },
+      { title: "Smule Video Downloader — Direct CDN link | Smule Downloader" },
       { name: "description", content: "Resolve the direct video CDN link Smule already serves for any public performance. We don't re-host or re-encode the file." },
-      { property: "og:title", content: "Smule Video Downloader — SmuleGrab" },
+      { property: "og:title", content: "Smule Video Downloader — Smule Downloader" },
       { property: "og:description", content: "Direct video CDN links from Smule's own servers." },
       { property: "og:url", content: "/video-downloader" },
     ],

@@ -6,10 +6,10 @@ import { useState } from "react";
 export const Route = createFileRoute("/contact")({
   head: () => ({
     meta: [
-      { title: "Contact — SmuleGrab" },
-      { name: "description", content: "Get in touch with the SmuleGrab team. We respond within one business day." },
-      { property: "og:title", content: "Contact — SmuleGrab" },
-      { property: "og:description", content: "Get in touch with the SmuleGrab team." },
+      { title: "Contact — Smule Downloader" },
+      { name: "description", content: "Get in touch with the Smule Downloader team. We respond within one business day." },
+      { property: "og:title", content: "Contact — Smule Downloader" },
+      { property: "og:description", content: "Get in touch with the Smule Downloader team." },
       { property: "og:url", content: "/contact" },
     ],
     links: [{ rel: "canonical", href: "/contact" }],

@@ -35,9 +35,9 @@ const tiers = [
 export const Route = createFileRoute("/pricing")({
   head: () => ({
     meta: [
-      { title: "Pricing — SmuleGrab" },
+      { title: "Pricing — Smule Downloader" },
       { name: "description", content: "Simple pricing. Free forever, or upgrade for bulk downloads and studio-grade formats." },
-      { property: "og:title", content: "Pricing — SmuleGrab" },
+      { property: "og:title", content: "Pricing — Smule Downloader" },
       { property: "og:description", content: "Free forever. Pro for bulk downloads and pro formats." },
       { property: "og:url", content: "/pricing" },
     ],

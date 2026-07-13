@@ -4,16 +4,16 @@ import { ChevronDown } from "lucide-react";
 import { PageHeader } from "../components/site/PageHeader";
 
 const faqs: [string, string][] = [
-  ["Is SmuleGrab free?", "Yes — the free tier is unlimited for previews and standard MP3/MP4 downloads."],
+  ["Is Smule Downloader free?", "Yes — the free tier is unlimited for previews and standard MP3/MP4 downloads."],
   ["Do I need an account?", "No account required."],
   ["Which formats are supported?", "MP3, MP4, M4A, WAV. Free covers MP3 and MP4."],
   ["Does this work on mobile?", "Yes — it's a full PWA and installs on iOS/Android."],
   ["Can I bulk download?", "Yes, via the browser extension or Pro plan."],
   ["Do you keep my data?", "No. Links are never logged; history stays in your browser."],
-  ["Is SmuleGrab affiliated with Smule?", "No. SmuleGrab is an independent tool."],
+  ["Is Smule Downloader affiliated with Smule?", "No. Smule Downloader is an independent tool."],
   ["What quality is the audio?", "Exactly what Smule serves. We resolve the direct audio CDN link from Smule and pass it to you — no re-encoding, no quality changes."],
   ["What quality is the video?", "Whatever resolution Smule delivers for that performance. We don't transcode; the file you get is the file Smule streams."],
-  ["Do you host the files?", "No. We never re-host Smule content. SmuleGrab only resolves the direct CDN URL that Smule's own servers already serve — for site safety and to respect Smule's infrastructure."],
+  ["Do you host the files?", "No. We never re-host Smule content. Smule Downloader only resolves the direct CDN URL that Smule's own servers already serve — for site safety and to respect Smule's infrastructure."],
   ["Do you strip watermarks?", "There are no watermarks in Smule's source stream and we don't touch the file, so nothing is added or removed."],
   ["Can I preview before saving?", "Yes — every download surfaces a preview card first."],
   ["How do I install the extension?", "See /browser-extension for install steps."],
@@ -27,7 +27,7 @@ const faqs: [string, string][] = [
   ["What about collaborations?", "Multi-part performances are supported."],
   ["Do you have a Discord?", "Yes — see the contact page."],
   ["Is there an API?", "Not publicly, but on the roadmap for Pro."],
-  ["Can I white-label SmuleGrab?", "Reach out — enterprise plans available."],
+  ["Can I white-label Smule Downloader?", "Reach out — enterprise plans available."],
   ["What browsers are supported?", "Chrome, Edge, Firefox, Safari — recent versions."],
   ["Is there a Mac app?", "Install the PWA — it behaves like a native app."],
   ["What about Windows?", "Same — PWA install works everywhere."],
@@ -40,10 +40,10 @@ const faqs: [string, string][] = [
 export const Route = createFileRoute("/faq")({
   head: () => ({
     meta: [
-      { title: "FAQ — SmuleGrab" },
-      { name: "description", content: "30+ answers to the most common SmuleGrab questions." },
-      { property: "og:title", content: "FAQ — SmuleGrab" },
-      { property: "og:description", content: "30+ answers about SmuleGrab." },
+      { title: "FAQ — Smule Downloader" },
+      { name: "description", content: "30+ answers to the most common Smule Downloader questions." },
+      { property: "og:title", content: "FAQ — Smule Downloader" },
+      { property: "og:description", content: "30+ answers about Smule Downloader." },
       { property: "og:url", content: "/faq" },
     ],
     links: [{ rel: "canonical", href: "/faq" }],

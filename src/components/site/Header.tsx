@@ -31,7 +31,7 @@ export function Header() {
           <Link to="/" className="flex min-w-0 items-center gap-2.5">
             <LogoMark />
             <span className="truncate font-display text-lg uppercase tracking-tight sm:text-xl md:text-2xl">
-              SMULE<span className="text-primary">.</span>GRAB
+              SMULE<span className="text-primary">·</span>DOWNLOADER
             </span>
           </Link>
 
@@ -74,7 +74,7 @@ export function Header() {
             <Link to="/" onClick={() => setOpen(false)} className="flex items-center gap-2.5">
               <LogoMark />
               <span className="font-display text-lg uppercase tracking-tight">
-                SMULE<span className="text-primary">.</span>GRAB
+                SMULE<span className="text-primary">·</span>DOWNLOADER
               </span>
             </Link>
             <button
@@ -123,7 +123,7 @@ export function Header() {
 
             <p className="mt-8 text-body-muted text-xs">
               We don't host or provide direct download links. Files stream from
-              Smule's own CDN — SmuleGrab is a preview and helper tool only.
+              Smule's own CDN — Smule Downloader is a preview and helper tool only.
             </p>
           </nav>
         </div>

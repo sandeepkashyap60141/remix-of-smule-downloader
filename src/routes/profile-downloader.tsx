@@ -6,9 +6,9 @@ import { PageHeader } from "../components/site/PageHeader";
 export const Route = createFileRoute("/profile-downloader")({
   head: () => ({
     meta: [
-      { title: "Smule Profile Downloader — Coming soon | SmuleGrab" },
+      { title: "Smule Profile Downloader — Coming soon | Smule Downloader" },
       { name: "description", content: "Bulk profile archiving is under active development. Preview the flow now — full release coming soon." },
-      { property: "og:title", content: "Smule Profile Downloader — SmuleGrab" },
+      { property: "og:title", content: "Smule Profile Downloader — Smule Downloader" },
       { property: "og:description", content: "Bulk profile archiving is under active development." },
       { property: "og:url", content: "/profile-downloader" },
     ],

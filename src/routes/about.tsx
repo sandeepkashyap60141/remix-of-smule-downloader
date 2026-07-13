@@ -5,10 +5,10 @@ import { Heart, Sparkles, Users } from "lucide-react";
 export const Route = createFileRoute("/about")({
   head: () => ({
     meta: [
-      { title: "About — SmuleGrab" },
-      { name: "description", content: "SmuleGrab is a small team building the most beautiful Smule downloader on the web." },
-      { property: "og:title", content: "About — SmuleGrab" },
-      { property: "og:description", content: "The team behind SmuleGrab and why we built it." },
+      { title: "About — Smule Downloader" },
+      { name: "description", content: "Smule Downloader is a small team building the most beautiful Smule downloader on the web." },
+      { property: "og:title", content: "About — Smule Downloader" },
+      { property: "og:description", content: "The team behind Smule Downloader and why we built it." },
       { property: "og:url", content: "/about" },
     ],
     links: [{ rel: "canonical", href: "/about" }],
@@ -22,7 +22,7 @@ function AboutPage() {
       <PageHeader
         eyebrow="About"
         title="Built by people who sing."
-        description="SmuleGrab started as a weekend project for a duet partner who wanted to keep her covers. It grew from there."
+        description="Smule Downloader started as a weekend project for a duet partner who wanted to keep her covers. It grew from there."
       />
       <section className="mx-auto max-w-4xl px-6 py-16">
         <div className="grid gap-6 md:grid-cols-3">
@@ -41,12 +41,12 @@ function AboutPage() {
         <div className="prose mt-16 max-w-none">
           <h2 className="font-display text-3xl font-bold">Our story</h2>
           <p className="mt-4 text-muted-foreground">
-            We started SmuleGrab because the existing tools were ugly and full of ads. The
+            We started Smule Downloader because the existing tools were ugly and full of ads. The
             karaoke community deserves better. We're a distributed team of three, split
             between Lisbon, Tokyo, and Toronto, and we ship weekly.
           </p>
           <p className="mt-4 text-muted-foreground">
-            SmuleGrab is independent and self-funded. If Pro suits you, that's how we keep
+            Smule Downloader is independent and self-funded. If Pro suits you, that's how we keep
             the lights on — and how we say thanks to the community.
           </p>
         </div>

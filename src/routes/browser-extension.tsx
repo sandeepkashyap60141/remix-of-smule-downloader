@@ -5,9 +5,9 @@ import { Chrome, Download } from "lucide-react";
 export const Route = createFileRoute("/browser-extension")({
   head: () => ({
     meta: [
-      { title: "Browser Extension — SmuleGrab" },
-      { name: "description", content: "Save Smule performances directly from your browser with the SmuleGrab extension." },
-      { property: "og:title", content: "Browser Extension — SmuleGrab" },
+      { title: "Browser Extension — Smule Downloader" },
+      { name: "description", content: "Save Smule performances directly from your browser with the Smule Downloader extension." },
+      { property: "og:title", content: "Browser Extension — Smule Downloader" },
       { property: "og:description", content: "Save from Smule.com with a single click." },
       { property: "og:url", content: "/browser-extension" },
     ],
@@ -36,7 +36,7 @@ function ExtPage() {
         <div className="mt-12 rounded-3xl border border-border bg-card p-8">
           <h2 className="font-display text-2xl font-bold">Install in 30 seconds</h2>
           <ol className="mt-6 space-y-4 text-sm">
-            {["Click the button for your browser above.", "Confirm the install prompt.", "Visit any Smule performance page.", "Click the SmuleGrab icon in your toolbar."].map((s, i) => (
+            {["Click the button for your browser above.", "Confirm the install prompt.", "Visit any Smule performance page.", "Click the Smule Downloader icon in your toolbar."].map((s, i) => (
               <li key={s} className="flex gap-4">
                 <span className="grid h-7 w-7 shrink-0 place-items-center rounded-full bg-gradient-brand text-xs font-semibold text-primary-foreground">
                   {i + 1}
