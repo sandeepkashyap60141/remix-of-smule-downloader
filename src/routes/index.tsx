@@ -384,8 +384,9 @@ function Home() {
             </h1>
 
             <p className="mt-5 max-w-xl text-sm text-body sm:text-base md:text-lg">
-              The fastest way to keep a <strong>Smule performance</strong> — MP3, MP4,
-              or a full profile archive. Streamed straight from Smule's CDN.
+              The fastest <strong>Smule downloader</strong> on the web — paste a link to grab
+              a <strong>Smule song</strong>, <strong>Smule MP3</strong> or <strong>Smule video</strong>,
+              streamed straight from Smule's own CDN.
             </p>
 
             {/* HERO FORM — lives only in the hero */}
