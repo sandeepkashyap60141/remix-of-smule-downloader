@@ -745,8 +745,8 @@ function Home() {
               <Link to="/download" className="inline-flex items-center justify-center gap-2 border-2 border-foreground bg-background px-7 py-4 font-display text-sm uppercase tracking-wider text-foreground shadow-[4px_4px_0_0_var(--foreground)] transition hover:-translate-y-0.5">
                 <Play className="h-4 w-4" /> START DOWNLOADING
               </Link>
-              <Link to="/pricing" className="inline-flex items-center justify-center border-2 border-primary-foreground bg-transparent px-7 py-4 font-display text-sm uppercase tracking-wider hover:bg-primary-foreground hover:text-primary">
-                SEE PRICING
+              <Link to="/help-center" className="inline-flex items-center justify-center border-2 border-primary-foreground bg-transparent px-7 py-4 font-display text-sm uppercase tracking-wider hover:bg-primary-foreground hover:text-primary">
+                HOW IT WORKS
               </Link>
             </div>
           </div>
