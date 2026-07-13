@@ -2,7 +2,8 @@ import { createFileRoute, Link } from "@tanstack/react-router";
 import { useEffect, useState } from "react";
 import {
   Zap, Shield, Music, Video, Download, ArrowRight, Star, Check,
-  Sparkles, Globe, Chrome, Smartphone, Plus, Minus,
+  Sparkles, Globe, Chrome, Smartphone, Plus, Minus, Link2, Loader2,
+  Play, Heart, Headphones, Radio, Mic2, Clock, Users, TrendingUp,
 } from "lucide-react";
 
 import { Downloader } from "../components/site/Downloader";
@@ -10,6 +11,11 @@ import heroImg from "../assets/hero.jpg";
 import cardAudio from "../assets/card-audio.jpg";
 import cardVideo from "../assets/card-video.jpg";
 import cardCollection from "../assets/card-collection.jpg";
+import sectionCassette from "../assets/section-cassette.jpg";
+import sectionSinger from "../assets/section-singer.jpg";
+import sectionDevices from "../assets/section-devices.jpg";
+import sectionStudio from "../assets/section-studio.jpg";
+import sectionCommunity from "../assets/section-community.jpg";
 
 const faqs = [
   ["Is SmuleGrab free?", "Yes. The free tier lets you save unlimited previews in demo mode. Pro adds priority quality options and bulk history export."],
@@ -23,16 +29,30 @@ const faqs = [
 ] as const;
 
 const testimonials = [
-  { name: "AMELIA R.", role: "Karaoke lover", quote: "Finally, a Smule downloader that doesn't look like it was built in 2011." },
-  { name: "MARCUS L.", role: "Vocal coach", quote: "I archive student performances weekly. The preview card is a nice touch." },
-  { name: "PRIYA S.", role: "Content creator", quote: "The typography. The color. The vibes. It just works." },
-  { name: "KENJI T.", role: "Duet enthusiast", quote: "Been using this for months. Never let me down." },
+  { name: "AMELIA R.", role: "Karaoke lover", quote: "Finally, a Smule downloader that doesn't look like it was built in 2011.", city: "London" },
+  { name: "MARCUS L.", role: "Vocal coach", quote: "I archive student performances weekly. The preview card is a nice touch.", city: "Boston" },
+  { name: "PRIYA S.", role: "Content creator", quote: "The typography. The color. The vibes. It just works.", city: "Mumbai" },
+  { name: "KENJI T.", role: "Duet enthusiast", quote: "Been using this for months. Never let me down.", city: "Osaka" },
 ] as const;
 
 const modes = [
   { n: "01", tag: "FOR SINGERS", title: "AUDIO GRAB", desc: "Save your covers as pristine MP3 with metadata preserved.", to: "/audio-downloader" as const, img: cardAudio, rotate: "-rotate-2" },
   { n: "02", tag: "FOR CREATORS", title: "VIDEO GRAB", desc: "Grab full HD duet videos with synced audio, ready to reshare.", to: "/video-downloader" as const, img: cardVideo, rotate: "rotate-1" },
   { n: "03", tag: "FOR COLLECTORS", title: "PROFILE GRAB", desc: "Archive an entire artist's public catalog in one sitting.", to: "/profile-downloader" as const, img: cardCollection, rotate: "-rotate-1" },
+];
+
+const genres = [
+  "POP", "R&B", "ROCK", "COUNTRY", "K-POP", "LATIN", "JAZZ", "GOSPEL",
+  "INDIE", "BOLLYWOOD", "OPM", "MANDOPOP", "CLASSICAL", "HIP-HOP",
+];
+
+const trending = [
+  { rank: "01", title: "PERFECT (DUET)", artist: "@karaoke_star", saves: "12.4K", time: "4:23" },
+  { rank: "02", title: "MY HEART WILL GO ON", artist: "@nightingale", saves: "9.8K", time: "4:41" },
+  { rank: "03", title: "SHALLOW", artist: "@midnight_choir", saves: "8.1K", time: "3:36" },
+  { rank: "04", title: "GOLDEN HOUR", artist: "@velvet_voice", saves: "7.6K", time: "3:29" },
+  { rank: "05", title: "BOHEMIAN RHAPSODY", artist: "@queenbee", saves: "6.9K", time: "5:55" },
+  { rank: "06", title: "TENNESSEE WHISKEY", artist: "@backporch", saves: "5.4K", time: "4:52" },
 ];
 
 export const Route = createFileRoute("/")({
@@ -121,6 +141,61 @@ function Marquee({ items }: { items: string[] }) {
   );
 }
 
+// Compact hero-only URL form: validates a Smule link, then routes to /download to complete
+function HeroQuickForm() {
+  const [url, setUrl] = useState("");
+  const [loading, setLoading] = useState(false);
+  const [err, setErr] = useState<string | null>(null);
+
+  const submit = (e: React.FormEvent) => {
+    e.preventDefault();
+    const v = url.trim();
+    if (!/^(https?:\/\/)?(www\.)?smule\.com\/.+/i.test(v)) {
+      setErr("Please paste a valid smule.com link.");
+      return;
+    }
+    setErr(null);
+    setLoading(true);
+    // Handoff to the full downloader page with the link prefilled
+    try { sessionStorage.setItem("smulegrab:pending-url", v); } catch { /* no-op */ }
+    setTimeout(() => { window.location.href = "/download"; }, 350);
+  };
+
+  return (
+    <form
+      onSubmit={submit}
+      className="mt-8 border-2 border-foreground bg-background p-3 shadow-[6px_6px_0_0_var(--foreground)] sm:p-4"
+    >
+      <div className="flex flex-col gap-3 sm:flex-row sm:items-stretch">
+        <div className="flex flex-1 items-center gap-3 border-2 border-foreground bg-secondary px-4">
+          <Link2 className="h-5 w-5 shrink-0 text-foreground/70" />
+          <input
+            value={url}
+            onChange={(e) => { setUrl(e.target.value); if (err) setErr(null); }}
+            placeholder="Paste a smule.com link..."
+            aria-label="Smule performance URL"
+            className="w-full bg-transparent py-3.5 font-display text-sm uppercase tracking-wider text-foreground placeholder:text-foreground/40 focus:outline-none"
+          />
+        </div>
+        <button
+          type="submit"
+          disabled={loading}
+          className="inline-flex items-center justify-center gap-2 border-2 border-foreground bg-primary px-6 py-3.5 font-display text-sm uppercase tracking-wider text-primary-foreground shadow-[4px_4px_0_0_var(--foreground)] transition hover:-translate-y-0.5 disabled:opacity-70"
+        >
+          {loading ? <Loader2 className="h-4 w-4 animate-spin" /> : <Download className="h-4 w-4" />}
+          {loading ? "GRABBING..." : "GRAB IT"}
+        </button>
+      </div>
+      <div className="mt-3 flex flex-wrap items-center justify-between gap-2 px-1 font-display text-[10px] uppercase tracking-widest text-foreground/60">
+        <span className="flex items-center gap-2">
+          <span className="h-1.5 w-1.5 rounded-full bg-primary" /> {err ?? "MP3 · MP4 · NO SIGNUP"}
+        </span>
+        <span>PRIVATE · FREE</span>
+      </div>
+    </form>
+  );
+}
+
 function Home() {
   const [openFaq, setOpenFaq] = useState<number | null>(0);
 
@@ -128,7 +203,6 @@ function Home() {
     <>
       {/* HERO */}
       <section className="relative overflow-hidden bg-background">
-        {/* corner arrow decoration */}
         <div className="pointer-events-none absolute -right-8 top-8 hidden rotate-45 text-primary md:block">
           <svg width="140" height="140" viewBox="0 0 100 100" fill="currentColor">
             <path d="M50 5 L95 55 L60 55 L60 95 L40 95 L40 55 L5 55 Z" stroke="var(--foreground)" strokeWidth="3" />
@@ -149,20 +223,17 @@ function Home() {
               Ten absurdly simple ways to grab any <strong>Smule performance</strong> — save as
               MP3, MP4, or an entire profile archive without leaving your chair.
             </p>
-            <div className="mt-10 flex flex-wrap items-center gap-4">
-              <Link
-                to="/download"
-                className="inline-flex items-center gap-2 border-2 border-foreground bg-primary px-7 py-4 font-display text-sm uppercase tracking-wider text-primary-foreground shadow-[6px_6px_0_0_var(--foreground)] transition hover:-translate-y-0.5 hover:shadow-[8px_8px_0_0_var(--foreground)]"
-              >
-                GRAB A LINK →
-              </Link>
-              <Link to="/pricing" className="font-display text-sm uppercase tracking-wider underline decoration-primary decoration-4 underline-offset-4 hover:text-primary">
-                or see pricing
-              </Link>
+
+            {/* HERO FORM — lives only in the hero */}
+            <HeroQuickForm />
+
+            <div className="mt-6 flex flex-wrap items-center gap-6 font-display text-[11px] uppercase tracking-widest text-foreground/60">
+              <span className="flex items-center gap-2"><Check className="h-3.5 w-3.5 text-primary" /> 2M+ SONGS SAVED</span>
+              <span className="flex items-center gap-2"><Check className="h-3.5 w-3.5 text-primary" /> 4.8/5 RATING</span>
+              <span className="flex items-center gap-2"><Check className="h-3.5 w-3.5 text-primary" /> 100% PRIVATE</span>
             </div>
           </div>
 
-          {/* framed image */}
           <div className="relative mx-auto w-full max-w-[520px]">
             <div className="absolute -left-3 -top-3 h-full w-full border-2 border-foreground bg-foreground" />
             <div className="relative border-2 border-foreground bg-background">
@@ -178,12 +249,10 @@ function Home() {
                 <span className="font-display text-xs uppercase text-foreground/60">SAVED · 04:23</span>
               </div>
             </div>
-            {/* yellow badge */}
             <div className="absolute -left-6 -top-6 flex h-20 w-20 -rotate-6 flex-col items-center justify-center border-2 border-foreground bg-secondary shadow-[3px_3px_0_0_var(--foreground)]">
               <span className="font-display text-[10px] uppercase leading-none">LIVE</span>
               <span className="font-display text-base uppercase leading-none">18:42</span>
             </div>
-            {/* orange tag */}
             <div className="absolute -bottom-4 -right-4 rotate-3 border-2 border-foreground bg-primary px-4 py-2 font-display text-xs uppercase tracking-wider text-primary-foreground shadow-[3px_3px_0_0_var(--foreground)]">
               ✦ NOW SAVING
             </div>
@@ -194,7 +263,7 @@ function Home() {
       {/* MARQUEE */}
       <Marquee items={["MP3", "MP4", "M4A", "WAV", "1080P", "320KBPS", "PRIVATE", "NO ADS", "FREE"]} />
 
-      {/* THREE MODES (editorial cards) */}
+      {/* THREE MODES */}
       <section id="modes" className="mx-auto max-w-[1400px] px-6 py-24">
         <div className="flex flex-col items-start justify-between gap-6 md:flex-row md:items-end">
           <div>
@@ -232,20 +301,46 @@ function Home() {
         </div>
       </section>
 
-      {/* DOWNLOADER */}
+      {/* SINGER SPOTLIGHT — image + copy */}
       <section className="border-y-2 border-foreground bg-secondary">
-        <div className="mx-auto max-w-[1400px] px-6 py-24">
-          <div className="mx-auto max-w-2xl text-center">
-            <span className="font-display text-xs uppercase tracking-widest text-primary">✦ TRY IT LIVE</span>
-            <h2 className="mt-3 font-display text-5xl uppercase leading-none md:text-7xl">
-              PASTE ANY<br /> SMULE LINK.
-            </h2>
-            <p className="mt-6 text-foreground/70">
-              Drop a URL below and watch it turn into a preview card — pick MP3 or MP4 and save.
-            </p>
+        <div className="mx-auto grid max-w-[1400px] gap-12 px-6 py-24 lg:grid-cols-[1fr_1.1fr] lg:items-center">
+          <div className="relative">
+            <div className="absolute -left-3 -top-3 h-full w-full border-2 border-foreground bg-primary" />
+            <div className="relative overflow-hidden border-2 border-foreground">
+              <img src={sectionSinger} alt="Singer performing into a vintage microphone" width={1200} height={1500} loading="lazy" className="aspect-[4/5] w-full object-cover" />
+            </div>
+            <div className="absolute -bottom-5 -right-5 flex items-center gap-2 rotate-2 border-2 border-foreground bg-background px-4 py-3 font-display text-xs uppercase tracking-wider shadow-[4px_4px_0_0_var(--foreground)]">
+              <Mic2 className="h-4 w-4 text-primary" /> STUDIO GRADE
+            </div>
           </div>
-          <div className="mt-12">
-            <Downloader />
+          <div>
+            <span className="font-display text-xs uppercase tracking-widest text-primary">✦ FOR THE SINGER IN YOU</span>
+            <h2 className="mt-3 font-display text-5xl uppercase leading-none md:text-7xl">
+              KEEP THE<br /> TAKE THAT<br /> HIT DIFFERENT.
+            </h2>
+            <p className="mt-6 max-w-lg text-foreground/70">
+              That one duet at 2am where the harmony finally landed. The birthday cover your niece
+              belted with zero fear. SmuleGrab keeps those seconds forever — original quality,
+              zero re-encoding, no watermark on top.
+            </p>
+            <ul className="mt-8 grid gap-4 sm:grid-cols-2">
+              {[
+                { I: Music, t: "Lossless audio", d: "Save covers as 320 kbps MP3 or Pro-only WAV." },
+                { I: Video, t: "Full duet video", d: "1080p MP4 with the split-screen intact." },
+                { I: Clock, t: "Preview in 2s", d: "See a card before you commit to saving." },
+                { I: Heart, t: "Metadata kept", d: "Title, artist, and duration written on file." },
+              ].map(({ I, t, d }) => (
+                <li key={t} className="flex gap-3 border-2 border-foreground bg-background p-4 shadow-[3px_3px_0_0_var(--foreground)]">
+                  <div className="grid h-9 w-9 shrink-0 place-items-center border-2 border-foreground bg-primary text-primary-foreground">
+                    <I className="h-4 w-4" />
+                  </div>
+                  <div>
+                    <p className="font-display text-sm uppercase">{t}</p>
+                    <p className="mt-1 text-sm text-foreground/70">{d}</p>
+                  </div>
+                </li>
+              ))}
+            </ul>
           </div>
         </div>
       </section>
@@ -260,30 +355,35 @@ function Home() {
           <p className="mt-6 text-foreground/70">Chunky. Reliable. Something you keep on the shelf.</p>
         </div>
 
-        <div className="mt-16 grid gap-6 md:grid-cols-2 lg:grid-cols-4">
-          {[
-            { I: Zap, t: "BLAZING FAST", d: "Fetch and preview in under two seconds." },
-            { I: Shield, t: "PRIVATE", d: "URLs and history live on your device — never uploaded." },
-            { I: Music, t: "STUDIO GRADE", d: "Up to 320 kbps audio. Zero re-encoding." },
-            { I: Globe, t: "EVERYWHERE", d: "Mac, Windows, iOS, Android — one link, all devices." },
-            { I: Video, t: "FULL HD", d: "1080p MP4 with synced audio, no watermarks." },
-            { I: Download, t: "NO SIGNUP", d: "No account. No email. No cookie banner." },
-            { I: Chrome, t: "EXTENSION", d: "Grab straight from Smule with one click." },
-            { I: Sparkles, t: "OPEN SOURCE", d: "The extension code is on GitHub. Audit away." },
-          ].map(({ I, t, d }, i) => (
-            <div
-              key={t}
-              className={`border-2 border-foreground bg-card p-6 shadow-[4px_4px_0_0_var(--foreground)] ${
-                i % 2 === 0 ? "-rotate-1" : "rotate-1"
-              } transition hover:rotate-0`}
-            >
-              <div className="grid h-11 w-11 place-items-center border-2 border-foreground bg-primary text-primary-foreground">
-                <I className="h-5 w-5" />
+        <div className="mt-16 grid gap-8 lg:grid-cols-[1fr_1.3fr] lg:items-center">
+          <div className="relative">
+            <img src={sectionCassette} alt="Retro cassette illustration" width={1200} height={1400} loading="lazy" className="w-full border-2 border-foreground shadow-[8px_8px_0_0_var(--foreground)]" />
+          </div>
+          <div className="grid gap-5 sm:grid-cols-2">
+            {[
+              { I: Zap, t: "BLAZING FAST", d: "Fetch and preview in under two seconds." },
+              { I: Shield, t: "PRIVATE", d: "URLs and history live on your device — never uploaded." },
+              { I: Music, t: "STUDIO GRADE", d: "Up to 320 kbps audio. Zero re-encoding." },
+              { I: Globe, t: "EVERYWHERE", d: "Mac, Windows, iOS, Android — one link, all devices." },
+              { I: Video, t: "FULL HD", d: "1080p MP4 with synced audio, no watermarks." },
+              { I: Download, t: "NO SIGNUP", d: "No account. No email. No cookie banner." },
+              { I: Chrome, t: "EXTENSION", d: "Grab straight from Smule with one click." },
+              { I: Sparkles, t: "OPEN SOURCE", d: "The extension code is on GitHub. Audit away." },
+            ].map(({ I, t, d }, i) => (
+              <div
+                key={t}
+                className={`border-2 border-foreground bg-card p-5 shadow-[4px_4px_0_0_var(--foreground)] ${
+                  i % 2 === 0 ? "-rotate-1" : "rotate-1"
+                } transition hover:rotate-0`}
+              >
+                <div className="grid h-11 w-11 place-items-center border-2 border-foreground bg-primary text-primary-foreground">
+                  <I className="h-5 w-5" />
+                </div>
+                <h3 className="mt-4 font-display text-lg uppercase">{t}</h3>
+                <p className="mt-2 text-sm text-foreground/70">{d}</p>
               </div>
-              <h3 className="mt-5 font-display text-xl uppercase">{t}</h3>
-              <p className="mt-2 text-sm text-foreground/70">{d}</p>
-            </div>
-          ))}
+            ))}
+          </div>
         </div>
       </section>
 
@@ -312,8 +412,121 @@ function Home() {
         </div>
       </section>
 
-      {/* COUNTERS */}
+      {/* TRENDING NOW — chart list with studio image */}
       <section className="mx-auto max-w-[1400px] px-6 py-24">
+        <div className="grid gap-12 lg:grid-cols-[1.2fr_1fr] lg:items-center">
+          <div>
+            <span className="font-display text-xs uppercase tracking-widest text-primary">✦ TRENDING THIS WEEK</span>
+            <h2 className="mt-3 font-display text-5xl uppercase leading-none md:text-6xl">
+              WHAT THE<br /> ROOM IS<br /> SAVING.
+            </h2>
+            <p className="mt-6 max-w-md text-foreground/70">
+              A peek at the most-grabbed performances across SmuleGrab in the last seven days.
+              Discover something new — then save it.
+            </p>
+
+            <div className="mt-10 border-2 border-foreground bg-card shadow-[8px_8px_0_0_var(--foreground)]">
+              {trending.map((t, i) => (
+                <div
+                  key={t.rank}
+                  className={`grid grid-cols-[auto_1fr_auto] items-center gap-4 px-5 py-4 ${
+                    i !== trending.length - 1 ? "border-b-2 border-foreground" : ""
+                  } hover:bg-secondary`}
+                >
+                  <div className="font-display text-2xl uppercase text-primary">{t.rank}</div>
+                  <div className="min-w-0">
+                    <p className="truncate font-display text-sm uppercase">{t.title}</p>
+                    <p className="truncate font-display text-[10px] uppercase tracking-widest text-foreground/60">
+                      {t.artist} · {t.time}
+                    </p>
+                  </div>
+                  <div className="flex items-center gap-2 font-display text-xs uppercase tracking-wider">
+                    <TrendingUp className="h-3.5 w-3.5 text-primary" /> {t.saves}
+                  </div>
+                </div>
+              ))}
+            </div>
+          </div>
+
+          <div className="relative">
+            <div className="absolute -left-3 -top-3 h-full w-full border-2 border-foreground bg-foreground" />
+            <div className="relative overflow-hidden border-2 border-foreground">
+              <img src={sectionStudio} alt="Warm-lit retro studio with mixing console and vinyl" width={1400} height={1000} loading="lazy" className="aspect-[7/5] w-full object-cover" />
+            </div>
+            <div className="absolute -bottom-5 left-6 flex items-center gap-2 -rotate-2 border-2 border-foreground bg-primary px-4 py-3 font-display text-xs uppercase tracking-wider text-primary-foreground shadow-[4px_4px_0_0_var(--foreground)]">
+              <Radio className="h-4 w-4" /> ALWAYS ON
+            </div>
+          </div>
+        </div>
+      </section>
+
+      {/* GENRE MOSAIC */}
+      <section className="border-y-2 border-foreground bg-secondary">
+        <div className="mx-auto max-w-[1400px] px-6 py-24">
+          <div className="mx-auto max-w-2xl text-center">
+            <span className="font-display text-xs uppercase tracking-widest text-primary">✦ EVERY GENRE</span>
+            <h2 className="mt-3 font-display text-5xl uppercase leading-none md:text-7xl">
+              IF IT'S ON<br /> SMULE, IT'S<br /> ON THE MENU.
+            </h2>
+            <p className="mt-6 text-foreground/70">
+              Fourteen genres. Twenty-one languages. One paste box.
+            </p>
+          </div>
+          <div className="mt-14 flex flex-wrap justify-center gap-3">
+            {genres.map((g, i) => (
+              <span
+                key={g}
+                className={`border-2 border-foreground px-4 py-2 font-display text-sm uppercase tracking-wider shadow-[3px_3px_0_0_var(--foreground)] transition hover:-translate-y-0.5 ${
+                  i % 3 === 0 ? "bg-primary text-primary-foreground" : i % 3 === 1 ? "bg-background" : "bg-foreground text-background"
+                }`}
+              >
+                {g}
+              </span>
+            ))}
+          </div>
+        </div>
+      </section>
+
+      {/* COMMUNITY — image left, quote right */}
+      <section className="mx-auto max-w-[1400px] px-6 py-24">
+        <div className="grid gap-12 lg:grid-cols-2 lg:items-center">
+          <div className="relative">
+            <div className="absolute -right-3 -top-3 h-full w-full border-2 border-foreground bg-primary" />
+            <div className="relative overflow-hidden border-2 border-foreground">
+              <img src={sectionCommunity} alt="Group of friends singing together with headphones" width={1400} height={900} loading="lazy" className="aspect-[14/9] w-full object-cover" />
+            </div>
+            <div className="absolute -left-5 top-6 flex items-center gap-2 -rotate-3 border-2 border-foreground bg-background px-4 py-3 font-display text-xs uppercase tracking-wider shadow-[4px_4px_0_0_var(--foreground)]">
+              <Users className="h-4 w-4 text-primary" /> 143K SINGERS
+            </div>
+          </div>
+          <div>
+            <span className="font-display text-xs uppercase tracking-widest text-primary">✦ THE COMMUNITY</span>
+            <h2 className="mt-3 font-display text-5xl uppercase leading-none md:text-6xl">
+              A LITTLE CORNER<br /> OF THE INTERNET<br /> BUILT FOR VOICES.
+            </h2>
+            <p className="mt-6 max-w-lg text-foreground/70">
+              SmuleGrab started as a weekend script for one karaoke obsessive. Today it's used by
+              vocal coaches archiving lessons, families keeping birthday duets, and creators
+              stitching mash-ups. No feeds. No follower counts. Just your take, saved.
+            </p>
+            <div className="mt-8 grid grid-cols-3 gap-4">
+              {[
+                { n: "143K", l: "Singers" },
+                { n: "2.1M", l: "Songs saved" },
+                { n: "89", l: "Countries" },
+              ].map((s) => (
+                <div key={s.l} className="border-2 border-foreground bg-card p-4 text-center shadow-[3px_3px_0_0_var(--foreground)]">
+                  <div className="font-display text-3xl uppercase">{s.n}</div>
+                  <div className="mt-1 font-display text-[10px] uppercase tracking-widest text-foreground/60">{s.l}</div>
+                </div>
+              ))}
+            </div>
+          </div>
+        </div>
+      </section>
+
+      {/* COUNTERS */}
+      <section className="mx-auto max-w-[1400px] px-6 pb-24">
         <div className="grid gap-10 border-2 border-foreground bg-secondary p-10 shadow-[8px_8px_0_0_var(--foreground)] md:grid-cols-4">
           <Counter value={2100000} suffix="+" label="Songs saved" />
           <Counter value={143000} suffix="+" label="Happy singers" />
@@ -340,17 +553,59 @@ function Home() {
                 }`}
               >
                 <div className="flex gap-0.5">
-                  {[1, 2, 3, 4, 5].map((i) => (
-                    <Star key={i} className="h-4 w-4 fill-primary text-primary" />
+                  {[1, 2, 3, 4, 5].map((s) => (
+                    <Star key={s} className="h-4 w-4 fill-primary text-primary" />
                   ))}
                 </div>
                 <p className="mt-4 text-sm text-foreground/80">"{t.quote}"</p>
                 <div className="mt-6 border-t-2 border-foreground pt-4">
                   <p className="font-display text-sm uppercase">{t.name}</p>
-                  <p className="font-display text-xs uppercase tracking-wider text-foreground/60">{t.role}</p>
+                  <p className="font-display text-[10px] uppercase tracking-widest text-foreground/60">
+                    {t.role} · {t.city}
+                  </p>
                 </div>
               </div>
             ))}
+          </div>
+        </div>
+      </section>
+
+      {/* DEVICES — image + copy */}
+      <section className="border-b-2 border-foreground bg-secondary">
+        <div className="mx-auto grid max-w-[1400px] gap-12 px-6 py-24 lg:grid-cols-[1.1fr_1fr] lg:items-center">
+          <div>
+            <span className="font-display text-xs uppercase tracking-widest text-primary">✦ EVERYWHERE YOU SING</span>
+            <h2 className="mt-3 font-display text-5xl uppercase leading-none md:text-6xl">
+              BROWSER.<br /> MOBILE.<br /> DESKTOP.
+            </h2>
+            <p className="mt-6 max-w-md text-foreground/70">
+              Install the extension, drop it on your phone, or pin the PWA — SmuleGrab follows you.
+              One link. Every device. No accounts, ever.
+            </p>
+            <div className="mt-8 flex flex-wrap gap-4">
+              <Link to="/browser-extension" className="inline-flex items-center gap-2 border-2 border-foreground bg-foreground px-6 py-3.5 font-display text-xs uppercase tracking-wider text-background shadow-[4px_4px_0_0_var(--primary)] transition hover:-translate-y-0.5">
+                <Chrome className="h-4 w-4" /> GET EXTENSION
+              </Link>
+              <Link to="/mobile-app" className="inline-flex items-center gap-2 border-2 border-foreground bg-background px-6 py-3.5 font-display text-xs uppercase tracking-wider shadow-[4px_4px_0_0_var(--foreground)] transition hover:-translate-y-0.5">
+                <Smartphone className="h-4 w-4" /> INSTALL PWA
+              </Link>
+            </div>
+            <div className="mt-8 flex flex-wrap gap-2">
+              {["CHROME", "FIREFOX", "EDGE", "iOS", "ANDROID", "MACOS", "WINDOWS"].map((b) => (
+                <span key={b} className="border-2 border-foreground bg-background px-3 py-1.5 font-display text-[10px] uppercase tracking-widest shadow-[2px_2px_0_0_var(--foreground)]">
+                  {b}
+                </span>
+              ))}
+            </div>
+          </div>
+          <div className="relative">
+            <div className="absolute -right-3 -top-3 h-full w-full border-2 border-foreground bg-foreground" />
+            <div className="relative overflow-hidden border-2 border-foreground">
+              <img src={sectionDevices} alt="Flat lay of a laptop, phone, headphones and cassettes" width={1400} height={1000} loading="lazy" className="aspect-[7/5] w-full object-cover" />
+            </div>
+            <div className="absolute -bottom-5 -left-5 flex items-center gap-2 rotate-3 border-2 border-foreground bg-primary px-4 py-3 font-display text-xs uppercase tracking-wider text-primary-foreground shadow-[4px_4px_0_0_var(--foreground)]">
+              <Headphones className="h-4 w-4" /> ONE LINK · ANY DEVICE
+            </div>
           </div>
         </div>
       </section>
@@ -420,40 +675,20 @@ function Home() {
         </div>
       </section>
 
-      {/* APPS */}
-      <section className="border-y-2 border-foreground bg-secondary">
-        <div className="mx-auto grid max-w-[1400px] gap-10 px-6 py-24 md:grid-cols-2 md:items-center">
-          <div>
-            <span className="font-display text-xs uppercase tracking-widest text-primary">✦ EVERYWHERE</span>
-            <h2 className="mt-3 font-display text-5xl uppercase leading-none md:text-6xl">
-              BROWSER.<br /> MOBILE.<br /> DESKTOP.
+      {/* FULL DOWNLOADER PREVIEW */}
+      <section className="border-y-2 border-foreground bg-foreground text-background">
+        <div className="mx-auto max-w-[1400px] px-6 py-24">
+          <div className="mx-auto max-w-2xl text-center">
+            <span className="font-display text-xs uppercase tracking-widest text-primary">✦ TRY THE FULL TOOL</span>
+            <h2 className="mt-3 font-display text-5xl uppercase leading-none text-background md:text-7xl">
+              PREVIEW BEFORE<br /> YOU SAVE.
             </h2>
-            <p className="mt-6 max-w-md text-foreground/70">
-              Install the extension, drop it on your phone, or pin the PWA — SmuleGrab follows you.
+            <p className="mt-6 text-background/70">
+              The full downloader: preview card, format picker, and your private local history.
             </p>
-            <div className="mt-8 flex flex-wrap gap-4">
-              <Link to="/browser-extension" className="inline-flex items-center gap-2 border-2 border-foreground bg-foreground px-6 py-3.5 font-display text-xs uppercase tracking-wider text-background shadow-[4px_4px_0_0_var(--primary)] transition hover:-translate-y-0.5">
-                <Chrome className="h-4 w-4" /> GET EXTENSION
-              </Link>
-              <Link to="/mobile-app" className="inline-flex items-center gap-2 border-2 border-foreground bg-background px-6 py-3.5 font-display text-xs uppercase tracking-wider shadow-[4px_4px_0_0_var(--foreground)] transition hover:-translate-y-0.5">
-                <Smartphone className="h-4 w-4" /> INSTALL PWA
-              </Link>
-            </div>
           </div>
-          <div className="relative">
-            {[
-              { l: "CHROME", t: "-rotate-3", pos: "top-0 left-4" },
-              { l: "FIREFOX", t: "rotate-2", pos: "top-8 right-2" },
-              { l: "EDGE", t: "-rotate-1", pos: "top-32 left-16" },
-              { l: "iOS", t: "rotate-3", pos: "top-40 right-8" },
-              { l: "ANDROID", t: "-rotate-2", pos: "top-60 left-6" },
-              { l: "MACOS", t: "rotate-1", pos: "top-64 right-12" },
-            ].map((b) => (
-              <div key={b.l} className={`absolute ${b.pos} ${b.t} border-2 border-foreground bg-background px-4 py-3 font-display text-sm uppercase shadow-[4px_4px_0_0_var(--foreground)]`}>
-                {b.l}
-              </div>
-            ))}
-            <div className="h-96" />
+          <div className="mt-12 rounded-none border-2 border-background bg-background p-4 text-foreground shadow-[10px_10px_0_0_var(--primary)] md:p-6">
+            <Downloader />
           </div>
         </div>
       </section>
@@ -501,7 +736,7 @@ function Home() {
             </div>
             <div className="flex flex-col gap-3">
               <Link to="/download" className="inline-flex items-center justify-center gap-2 border-2 border-foreground bg-background px-7 py-4 font-display text-sm uppercase tracking-wider text-foreground shadow-[4px_4px_0_0_var(--foreground)] transition hover:-translate-y-0.5">
-                START DOWNLOADING →
+                <Play className="h-4 w-4" /> START DOWNLOADING
               </Link>
               <Link to="/pricing" className="inline-flex items-center justify-center border-2 border-primary-foreground bg-transparent px-7 py-4 font-display text-sm uppercase tracking-wider hover:bg-primary-foreground hover:text-primary">
                 SEE PRICING

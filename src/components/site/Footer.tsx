@@ -54,8 +54,15 @@ export function Footer() {
       <div className="mx-auto max-w-[1400px] px-6 py-16">
         <div className="grid gap-12 md:grid-cols-5">
           <div className="md:col-span-2">
-            <Link to="/" className="font-display text-3xl uppercase">
-              SMULE<span className="text-primary">.</span>GRAB
+            <Link to="/" className="flex items-center gap-3">
+              <span className="grid h-12 w-12 place-items-center border-2 border-background bg-primary text-background shadow-[3px_3px_0_0_var(--background)]">
+                <svg viewBox="0 0 24 24" className="h-6 w-6" fill="none" stroke="currentColor" strokeWidth="3" strokeLinecap="square">
+                  <path d="M12 4 V18 M6 12 L12 19 L18 12" />
+                </svg>
+              </span>
+              <span className="font-display text-3xl uppercase">
+                SMULE<span className="text-primary">.</span>GRAB
+              </span>
             </Link>
             <p className="mt-4 max-w-sm text-sm text-background/70">
               The fastest way to save your Smule performances. Paste a link. Pick a format. Done.

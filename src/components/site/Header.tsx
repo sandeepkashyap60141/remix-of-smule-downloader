@@ -17,8 +17,15 @@ export function Header() {
   return (
     <header className="sticky top-0 z-50 border-b-2 border-foreground bg-background">
       <div className="mx-auto flex max-w-[1400px] items-center justify-between gap-6 px-6 py-4">
-        <Link to="/" className="font-display text-xl uppercase tracking-tight md:text-2xl">
-          SMULE<span className="text-primary">.</span>GRAB
+        <Link to="/" className="flex items-center gap-2.5">
+          <span className="grid h-10 w-10 place-items-center border-2 border-foreground bg-foreground text-primary shadow-[3px_3px_0_0_var(--primary)]">
+            <svg viewBox="0 0 24 24" className="h-5 w-5" fill="none" stroke="currentColor" strokeWidth="3" strokeLinecap="square">
+              <path d="M12 4 V18 M6 12 L12 19 L18 12" />
+            </svg>
+          </span>
+          <span className="font-display text-xl uppercase tracking-tight md:text-2xl">
+            SMULE<span className="text-primary">.</span>GRAB
+          </span>
         </Link>
 
         <nav className="hidden items-center gap-6 lg:flex">
