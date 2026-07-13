@@ -81,22 +81,33 @@ export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()(
       {
         name: "description",
         content:
-          "SmuleGrab is the fastest way to save Smule performances as MP3 or MP4. Clean UI, private, works on any device.",
+          "SmuleGrab is the fastest way to save Smule performances as MP3 or MP4. Clean UI, private, works on any device. Files stream from Smule's own CDN — we never re-host content.",
       },
-      { name: "theme-color", content: "#6b4bd6" },
+      {
+        name: "keywords",
+        content:
+          "smule downloader, smule to mp3, smule to mp4, download smule video, download smule audio, karaoke downloader, save smule performance, smule cover download, free smule downloader, smule grab",
+      },
+      { name: "author", content: "SmuleGrab" },
+      { name: "robots", content: "index, follow, max-image-preview:large" },
+      { name: "theme-color", content: "#e26a2c" },
       { property: "og:site_name", content: "SmuleGrab" },
       { property: "og:type", content: "website" },
+      { property: "og:locale", content: "en_US" },
       { name: "twitter:card", content: "summary_large_image" },
+      { name: "twitter:site", content: "@smulegrab" },
+      { name: "twitter:creator", content: "@smulegrab" },
     ],
     links: [
       { rel: "stylesheet", href: appCss },
       { rel: "icon", href: "/favicon.ico", type: "image/x-icon" },
+      { rel: "apple-touch-icon", href: "/favicon.ico" },
       { rel: "manifest", href: "/manifest.webmanifest" },
       { rel: "preconnect", href: "https://fonts.googleapis.com" },
       { rel: "preconnect", href: "https://fonts.gstatic.com", crossOrigin: "anonymous" },
       {
         rel: "stylesheet",
-        href: "https://fonts.googleapis.com/css2?family=Bowlby+One&family=Space+Mono:wght@400;700&display=swap",
+        href: "https://fonts.googleapis.com/css2?family=Bowlby+One&family=DM+Sans:opsz,wght@9..40,400;9..40,500;9..40,600;9..40,700&family=Space+Mono:wght@400;700&display=swap",
       },
     ],
     scripts: [
@@ -108,7 +119,7 @@ export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()(
           name: "SmuleGrab",
           url: "/",
           description:
-            "The fastest Smule downloader for audio and video. Free, private, and beautifully designed.",
+            "The fastest Smule downloader for audio and video. Free, private, and beautifully designed. Files stream from Smule's own CDN.",
         }),
       },
     ],
