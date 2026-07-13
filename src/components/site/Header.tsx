@@ -1,6 +1,7 @@
 import { Link } from "@tanstack/react-router";
 import { Menu, Shuffle, X, ArrowRight } from "lucide-react";
 import { useEffect, useState } from "react";
+import { LogoMark } from "./LogoMark";
 
 const nav = [
   { to: "/download", label: "DOWNLOADER" },
@@ -11,15 +12,6 @@ const nav = [
   { to: "/about", label: "ABOUT" },
 ];
 
-function LogoMark({ className = "" }: { className?: string }) {
-  return (
-    <span className={`grid h-10 w-10 shrink-0 place-items-center border-2 border-foreground bg-foreground text-primary shadow-[3px_3px_0_0_var(--primary)] ${className}`}>
-      <svg viewBox="0 0 24 24" className="h-5 w-5" fill="none" stroke="currentColor" strokeWidth="3" strokeLinecap="square">
-        <path d="M12 4 V18 M6 12 L12 19 L18 12" />
-      </svg>
-    </span>
-  );
-}
 
 export function Header() {
   const [open, setOpen] = useState(false);
