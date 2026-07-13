@@ -1,5 +1,7 @@
 import { Link } from "@tanstack/react-router";
 import { Twitter, Github, Youtube, Instagram } from "lucide-react";
+import { LogoMark } from "./LogoMark";
+
 
 const cols = [
   {
