@@ -1,78 +1,141 @@
 import { Link } from "@tanstack/react-router";
-import { Menu, Shuffle, X } from "lucide-react";
-import { useState } from "react";
+import { Menu, Shuffle, X, ArrowRight } from "lucide-react";
+import { useEffect, useState } from "react";
 
 const nav = [
   { to: "/download", label: "DOWNLOADER" },
   { to: "/audio-downloader", label: "AUDIO" },
   { to: "/video-downloader", label: "VIDEO" },
-  { to: "/pricing", label: "PRICING" },
+  { to: "/profile-downloader", label: "PROFILE" },
   { to: "/help-center", label: "HELP" },
   { to: "/about", label: "ABOUT" },
 ];
 
+function LogoMark({ className = "" }: { className?: string }) {
+  return (
+    <span className={`grid h-10 w-10 shrink-0 place-items-center border-2 border-foreground bg-foreground text-primary shadow-[3px_3px_0_0_var(--primary)] ${className}`}>
+      <svg viewBox="0 0 24 24" className="h-5 w-5" fill="none" stroke="currentColor" strokeWidth="3" strokeLinecap="square">
+        <path d="M12 4 V18 M6 12 L12 19 L18 12" />
+      </svg>
+    </span>
+  );
+}
+
 export function Header() {
   const [open, setOpen] = useState(false);
 
+  // Lock body scroll while overlay menu is open
+  useEffect(() => {
+    if (!open) return;
+    const prev = document.body.style.overflow;
+    document.body.style.overflow = "hidden";
+    return () => { document.body.style.overflow = prev; };
+  }, [open]);
+
   return (
-    <header className="sticky top-0 z-50 border-b-2 border-foreground bg-background">
-      <div className="mx-auto flex max-w-[1400px] items-center justify-between gap-6 px-6 py-4">
-        <Link to="/" className="flex items-center gap-2.5">
-          <span className="grid h-10 w-10 place-items-center border-2 border-foreground bg-foreground text-primary shadow-[3px_3px_0_0_var(--primary)]">
-            <svg viewBox="0 0 24 24" className="h-5 w-5" fill="none" stroke="currentColor" strokeWidth="3" strokeLinecap="square">
-              <path d="M12 4 V18 M6 12 L12 19 L18 12" />
-            </svg>
-          </span>
-          <span className="font-display text-xl uppercase tracking-tight md:text-2xl">
-            SMULE<span className="text-primary">.</span>GRAB
-          </span>
-        </Link>
-
-        <nav className="hidden items-center gap-6 lg:flex">
-          {nav.map((n) => (
-            <Link
-              key={n.to}
-              to={n.to}
-              className="font-display text-xs uppercase tracking-wider text-foreground transition hover:text-primary"
-              activeProps={{ className: "text-primary" }}
-            >
-              {n.label}
-            </Link>
-          ))}
-        </nav>
-
-        <div className="flex items-center gap-3">
-          <Link
-            to="/download"
-            className="hidden items-center gap-2 border-2 border-foreground bg-primary px-5 py-2.5 font-display text-xs uppercase tracking-wider text-primary-foreground shadow-[4px_4px_0_0_var(--foreground)] transition hover:-translate-y-0.5 hover:shadow-[6px_6px_0_0_var(--foreground)] md:inline-flex"
-          >
-            <Shuffle className="h-4 w-4" /> Try free
+    <>
+      <header className="sticky top-0 z-40 border-b-2 border-foreground bg-background">
+        <div className="mx-auto flex max-w-[1400px] items-center justify-between gap-4 px-4 py-3 sm:px-6 sm:py-4">
+          <Link to="/" className="flex min-w-0 items-center gap-2.5">
+            <LogoMark />
+            <span className="truncate font-display text-lg uppercase tracking-tight sm:text-xl md:text-2xl">
+              SMULE<span className="text-primary">.</span>GRAB
+            </span>
           </Link>
-          <button
-            onClick={() => setOpen((v) => !v)}
-            aria-label="Menu"
-            className="grid h-11 w-11 place-items-center border-2 border-foreground bg-background lg:hidden"
-          >
-            {open ? <X className="h-4 w-4" /> : <Menu className="h-4 w-4" />}
-          </button>
-        </div>
-      </div>
-      {open && (
-        <div className="border-t-2 border-foreground bg-background lg:hidden">
-          <div className="mx-auto flex max-w-[1400px] flex-col px-6 py-4">
+
+          <nav className="hidden items-center gap-5 lg:flex">
             {nav.map((n) => (
               <Link
                 key={n.to}
                 to={n.to}
-                onClick={() => setOpen(false)}
-                className="border-b border-foreground/20 py-3 font-display text-sm uppercase tracking-wider"
+                className="font-display text-xs uppercase tracking-wider text-foreground transition hover:text-primary"
+                activeProps={{ className: "text-primary" }}
               >
                 {n.label}
               </Link>
             ))}
+          </nav>
+
+          <div className="flex shrink-0 items-center gap-2 sm:gap-3">
+            <Link
+              to="/download"
+              className="hidden items-center gap-2 border-2 border-foreground bg-primary px-4 py-2 font-display text-xs uppercase tracking-wider text-primary-foreground shadow-[4px_4px_0_0_var(--foreground)] transition hover:-translate-y-0.5 hover:shadow-[6px_6px_0_0_var(--foreground)] sm:px-5 sm:py-2.5 md:inline-flex"
+            >
+              <Shuffle className="h-4 w-4" /> Try free
+            </Link>
+            <button
+              onClick={() => setOpen((v) => !v)}
+              aria-label={open ? "Close menu" : "Open menu"}
+              aria-expanded={open}
+              className="grid h-10 w-10 place-items-center border-2 border-foreground bg-background shadow-[3px_3px_0_0_var(--foreground)] lg:hidden"
+            >
+              {open ? <X className="h-4 w-4" /> : <Menu className="h-4 w-4" />}
+            </button>
           </div>
         </div>
+      </header>
+
+      {/* Full-screen mobile drawer */}
+      {open && (
+        <div className="fixed inset-0 z-50 flex flex-col bg-background lg:hidden">
+          <div className="flex items-center justify-between border-b-2 border-foreground px-4 py-3 sm:px-6">
+            <Link to="/" onClick={() => setOpen(false)} className="flex items-center gap-2.5">
+              <LogoMark />
+              <span className="font-display text-lg uppercase tracking-tight">
+                SMULE<span className="text-primary">.</span>GRAB
+              </span>
+            </Link>
+            <button
+              onClick={() => setOpen(false)}
+              aria-label="Close menu"
+              className="grid h-10 w-10 place-items-center border-2 border-foreground bg-primary text-primary-foreground shadow-[3px_3px_0_0_var(--foreground)]"
+            >
+              <X className="h-4 w-4" />
+            </button>
+          </div>
+
+          <nav className="flex-1 overflow-y-auto px-4 py-6 sm:px-6">
+            <p className="eyebrow mb-4">✦ MENU</p>
+            <ul className="divide-y-2 divide-foreground border-y-2 border-foreground">
+              {nav.map((n) => (
+                <li key={n.to}>
+                  <Link
+                    to={n.to}
+                    onClick={() => setOpen(false)}
+                    className="flex items-center justify-between gap-4 py-4 font-display text-2xl uppercase tracking-tight transition hover:text-primary"
+                    activeProps={{ className: "text-primary" }}
+                  >
+                    <span>{n.label}</span>
+                    <ArrowRight className="h-5 w-5" />
+                  </Link>
+                </li>
+              ))}
+            </ul>
+
+            <div className="mt-8 flex flex-col gap-3">
+              <Link
+                to="/download"
+                onClick={() => setOpen(false)}
+                className="inline-flex items-center justify-center gap-2 border-2 border-foreground bg-primary px-6 py-4 font-display text-sm uppercase tracking-wider text-primary-foreground shadow-[4px_4px_0_0_var(--foreground)]"
+              >
+                <Shuffle className="h-4 w-4" /> GRAB A LINK
+              </Link>
+              <Link
+                to="/contact"
+                onClick={() => setOpen(false)}
+                className="inline-flex items-center justify-center border-2 border-foreground bg-background px-6 py-4 font-display text-sm uppercase tracking-wider shadow-[4px_4px_0_0_var(--foreground)]"
+              >
+                CONTACT US
+              </Link>
+            </div>
+
+            <p className="mt-8 text-body-muted text-xs">
+              We don't host or provide direct download links. Files stream from
+              Smule's own CDN — SmuleGrab is a preview and helper tool only.
+            </p>
+          </nav>
+        </div>
       )}
-    </header>
+    </>
   );
 }

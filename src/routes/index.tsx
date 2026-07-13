@@ -168,7 +168,7 @@ function HeroQuickForm() {
     >
       <div className="flex flex-col gap-3 sm:flex-row sm:items-stretch">
         <div className="flex flex-1 items-center gap-3 border-2 border-foreground bg-secondary px-4">
-          <Link2 className="h-5 w-5 shrink-0 text-foreground/70" />
+          <Link2 className="h-5 w-5 shrink-0 text-body" />
           <input
             value={url}
             onChange={(e) => { setUrl(e.target.value); if (err) setErr(null); }}
@@ -219,7 +219,7 @@ function Home() {
               PICK.<br />
               <span className="text-primary">SAVE IT.</span>
             </h1>
-            <p className="mt-8 max-w-xl text-base text-foreground/80 md:text-lg">
+            <p className="mt-8 max-w-xl text-base text-body md:text-lg">
               Ten absurdly simple ways to grab any <strong>Smule performance</strong> — save as
               MP3, MP4, or an entire profile archive without leaving your chair.
             </p>
@@ -264,7 +264,7 @@ function Home() {
       <Marquee items={["MP3", "MP4", "M4A", "WAV", "1080P", "320KBPS", "PRIVATE", "NO ADS", "FREE"]} />
 
       {/* THREE MODES */}
-      <section id="modes" className="mx-auto max-w-[1400px] px-6 py-24">
+      <section id="modes" className="mx-auto max-w-[1400px] px-4 sm:px-6 py-24">
         <div className="flex flex-col items-start justify-between gap-6 md:flex-row md:items-end">
           <div>
             <span className="font-display text-xs uppercase tracking-widest text-primary">✦ PICK A MODE</span>
@@ -272,7 +272,7 @@ function Home() {
               ONE TOOL.<br /> THREE WAYS.
             </h2>
           </div>
-          <p className="max-w-sm text-foreground/70">
+          <p className="max-w-sm text-body">
             Whether you're saving a single duet, a full-HD video, or an entire artist's catalog —
             there's a grab for that.
           </p>
@@ -290,7 +290,7 @@ function Home() {
                 </div>
                 <div className="p-6">
                   <h3 className="font-display text-2xl uppercase">{m.title}</h3>
-                  <p className="mt-2 text-sm text-foreground/70">{m.desc}</p>
+                  <p className="mt-2 text-sm text-body">{m.desc}</p>
                   <p className="mt-4 inline-flex items-center gap-1 font-display text-xs uppercase tracking-wider text-primary">
                     OPEN <ArrowRight className="h-4 w-4 transition group-hover:translate-x-1" />
                   </p>
@@ -318,7 +318,7 @@ function Home() {
             <h2 className="mt-3 font-display text-5xl uppercase leading-none md:text-7xl">
               KEEP THE<br /> TAKE THAT<br /> HIT DIFFERENT.
             </h2>
-            <p className="mt-6 max-w-lg text-foreground/70">
+            <p className="mt-6 max-w-lg text-body">
               That one duet at 2am where the harmony finally landed. The birthday cover your niece
               belted with zero fear. SmuleGrab keeps those seconds forever — original quality,
               zero re-encoding, no watermark on top.
@@ -336,7 +336,7 @@ function Home() {
                   </div>
                   <div>
                     <p className="font-display text-sm uppercase">{t}</p>
-                    <p className="mt-1 text-sm text-foreground/70">{d}</p>
+                    <p className="mt-1 text-sm text-body">{d}</p>
                   </div>
                 </li>
               ))}
@@ -346,13 +346,13 @@ function Home() {
       </section>
 
       {/* FEATURE GRID */}
-      <section className="mx-auto max-w-[1400px] px-6 py-24">
+      <section className="mx-auto max-w-[1400px] px-4 sm:px-6 py-24">
         <div className="mx-auto max-w-2xl text-center">
           <span className="font-display text-xs uppercase tracking-widest text-primary">✦ WHY SMULEGRAB</span>
           <h2 className="mt-3 font-display text-5xl uppercase leading-none md:text-7xl">
             BUILT LIKE<br /> A CASSETTE.
           </h2>
-          <p className="mt-6 text-foreground/70">Chunky. Reliable. Something you keep on the shelf.</p>
+          <p className="mt-6 text-body">Chunky. Reliable. Something you keep on the shelf.</p>
         </div>
 
         <div className="mt-16 grid gap-8 lg:grid-cols-[1fr_1.3fr] lg:items-center">
@@ -380,7 +380,7 @@ function Home() {
                   <I className="h-5 w-5" />
                 </div>
                 <h3 className="mt-4 font-display text-lg uppercase">{t}</h3>
-                <p className="mt-2 text-sm text-foreground/70">{d}</p>
+                <p className="mt-2 text-sm text-body">{d}</p>
               </div>
             ))}
           </div>
@@ -389,7 +389,7 @@ function Home() {
 
       {/* HOW IT WORKS */}
       <section className="border-y-2 border-foreground bg-foreground text-background">
-        <div className="mx-auto max-w-[1400px] px-6 py-24">
+        <div className="mx-auto max-w-[1400px] px-4 sm:px-6 py-24">
           <div className="mx-auto max-w-2xl text-center">
             <span className="font-display text-xs uppercase tracking-widest text-primary">✦ HOW IT WORKS</span>
             <h2 className="mt-3 font-display text-5xl uppercase leading-none text-background md:text-7xl">
@@ -405,7 +405,7 @@ function Home() {
               <div key={n} className="border-2 border-background bg-background p-8 text-foreground shadow-[6px_6px_0_0_var(--primary)]">
                 <div className="font-display text-7xl uppercase text-primary">{n}</div>
                 <h3 className="mt-4 font-display text-2xl uppercase">{t}</h3>
-                <p className="mt-2 text-sm text-foreground/70">{d}</p>
+                <p className="mt-2 text-sm text-body">{d}</p>
               </div>
             ))}
           </div>
@@ -413,14 +413,14 @@ function Home() {
       </section>
 
       {/* TRENDING NOW — chart list with studio image */}
-      <section className="mx-auto max-w-[1400px] px-6 py-24">
+      <section className="mx-auto max-w-[1400px] px-4 sm:px-6 py-24">
         <div className="grid gap-12 lg:grid-cols-[1.2fr_1fr] lg:items-center">
           <div>
             <span className="font-display text-xs uppercase tracking-widest text-primary">✦ TRENDING THIS WEEK</span>
             <h2 className="mt-3 font-display text-5xl uppercase leading-none md:text-6xl">
               WHAT THE<br /> ROOM IS<br /> SAVING.
             </h2>
-            <p className="mt-6 max-w-md text-foreground/70">
+            <p className="mt-6 max-w-md text-body">
               A peek at the most-grabbed performances across SmuleGrab in the last seven days.
               Discover something new — then save it.
             </p>
@@ -462,13 +462,13 @@ function Home() {
 
       {/* GENRE MOSAIC */}
       <section className="border-y-2 border-foreground bg-secondary">
-        <div className="mx-auto max-w-[1400px] px-6 py-24">
+        <div className="mx-auto max-w-[1400px] px-4 sm:px-6 py-24">
           <div className="mx-auto max-w-2xl text-center">
             <span className="font-display text-xs uppercase tracking-widest text-primary">✦ EVERY GENRE</span>
             <h2 className="mt-3 font-display text-5xl uppercase leading-none md:text-7xl">
               IF IT'S ON<br /> SMULE, IT'S<br /> ON THE MENU.
             </h2>
-            <p className="mt-6 text-foreground/70">
+            <p className="mt-6 text-body">
               Fourteen genres. Twenty-one languages. One paste box.
             </p>
           </div>
@@ -488,7 +488,7 @@ function Home() {
       </section>
 
       {/* COMMUNITY — image left, quote right */}
-      <section className="mx-auto max-w-[1400px] px-6 py-24">
+      <section className="mx-auto max-w-[1400px] px-4 sm:px-6 py-24">
         <div className="grid gap-12 lg:grid-cols-2 lg:items-center">
           <div className="relative">
             <div className="absolute -right-3 -top-3 h-full w-full border-2 border-foreground bg-primary" />
@@ -504,7 +504,7 @@ function Home() {
             <h2 className="mt-3 font-display text-5xl uppercase leading-none md:text-6xl">
               A LITTLE CORNER<br /> OF THE INTERNET<br /> BUILT FOR VOICES.
             </h2>
-            <p className="mt-6 max-w-lg text-foreground/70">
+            <p className="mt-6 max-w-lg text-body">
               SmuleGrab started as a weekend script for one karaoke obsessive. Today it's used by
               vocal coaches archiving lessons, families keeping birthday duets, and creators
               stitching mash-ups. No feeds. No follower counts. Just your take, saved.
@@ -526,7 +526,7 @@ function Home() {
       </section>
 
       {/* COUNTERS */}
-      <section className="mx-auto max-w-[1400px] px-6 pb-24">
+      <section className="mx-auto max-w-[1400px] px-4 sm:px-6 pb-24">
         <div className="grid gap-10 border-2 border-foreground bg-secondary p-10 shadow-[8px_8px_0_0_var(--foreground)] md:grid-cols-4">
           <Counter value={2100000} suffix="+" label="Songs saved" />
           <Counter value={143000} suffix="+" label="Happy singers" />
@@ -537,7 +537,7 @@ function Home() {
 
       {/* TESTIMONIALS */}
       <section className="border-y-2 border-foreground bg-background">
-        <div className="mx-auto max-w-[1400px] px-6 py-24">
+        <div className="mx-auto max-w-[1400px] px-4 sm:px-6 py-24">
           <div className="mx-auto max-w-2xl text-center">
             <span className="font-display text-xs uppercase tracking-widest text-primary">✦ REVIEWS</span>
             <h2 className="mt-3 font-display text-5xl uppercase leading-none md:text-7xl">
@@ -557,7 +557,7 @@ function Home() {
                     <Star key={s} className="h-4 w-4 fill-primary text-primary" />
                   ))}
                 </div>
-                <p className="mt-4 text-sm text-foreground/80">"{t.quote}"</p>
+                <p className="mt-4 text-sm text-body">"{t.quote}"</p>
                 <div className="mt-6 border-t-2 border-foreground pt-4">
                   <p className="font-display text-sm uppercase">{t.name}</p>
                   <p className="font-display text-[10px] uppercase tracking-widest text-foreground/60">
@@ -578,7 +578,7 @@ function Home() {
             <h2 className="mt-3 font-display text-5xl uppercase leading-none md:text-6xl">
               BROWSER.<br /> MOBILE.<br /> DESKTOP.
             </h2>
-            <p className="mt-6 max-w-md text-foreground/70">
+            <p className="mt-6 max-w-md text-body">
               Install the extension, drop it on your phone, or pin the PWA — SmuleGrab follows you.
               One link. Every device. No accounts, ever.
             </p>
@@ -610,74 +610,81 @@ function Home() {
         </div>
       </section>
 
-      {/* PRICING PREVIEW */}
-      <section className="mx-auto max-w-[1400px] px-6 py-24">
-        <div className="grid gap-8 md:grid-cols-2 md:items-end">
-          <div>
-            <span className="font-display text-xs uppercase tracking-widest text-primary">✦ PRICING</span>
-            <h2 className="mt-3 font-display text-5xl uppercase leading-none md:text-7xl">
-              FREE FOREVER.<br /> PRO IF YOU WANT.
-            </h2>
-          </div>
-          <p className="max-w-md text-foreground/70">
-            The free tier does everything most singers need. Pro adds bulk, priority, and
-            higher-quality formats.
+      {/* SAFETY & TRUST — how we handle files, no misleading claims */}
+      <section className="mx-auto max-w-[1400px] px-4 sm:px-6 py-24">
+        <div className="mx-auto max-w-3xl text-center">
+          <p className="eyebrow">✦ SAFETY FIRST</p>
+          <h2 className="mt-4 font-display text-5xl uppercase leading-[0.95] md:text-7xl">
+            NO DIRECT<br />
+            <span className="relative inline-block">
+              <span className="relative z-10 text-primary">DOWNLOAD LINKS.</span>
+              <span aria-hidden className="absolute inset-x-0 bottom-1 z-0 h-3 bg-secondary" />
+            </span>
+            <br /> EVER.
+          </h2>
+          <p className="text-body mx-auto mt-6 max-w-2xl text-base md:text-lg">
+            SmuleGrab does not host any audio or video. When you paste a link we simply
+            resolve the public CDN URL that Smule already serves the file from, then
+            hand it to your browser. Your file. Your device. Smule's own servers.
           </p>
+          <span className="heading-accent mx-auto mt-8 block" />
         </div>
 
-        <div className="mt-12 grid gap-8 md:grid-cols-2">
+        <div className="mt-16 grid gap-6 md:grid-cols-3">
           {[
             {
-              name: "FREE",
-              price: "$0",
-              tone: "bg-card",
-              features: ["Unlimited MP3 / MP4", "URL history (device)", "Dark mode", "Basic quality", "No ads, ever"],
+              I: Shield,
+              t: "CDN, NOT MIRRORS",
+              d: "Every file is streamed straight from Smule's public CDN. We keep zero copies.",
             },
             {
-              name: "PRO",
-              price: "$4",
-              tone: "bg-primary text-primary-foreground",
-              features: ["Everything in Free", "M4A + WAV", "Bulk profile grab", "Priority queue", "Extension bulk-mode"],
-              highlight: true,
+              I: Sparkles,
+              t: "NO MISLEADING TRICKS",
+              d: "No fake buttons, no ad redirects, no bundled installers. What you click is what you get.",
             },
-          ].map((p) => (
+            {
+              I: Shield,
+              t: "PRIVATE BY DEFAULT",
+              d: "URLs never touch our servers. History and previews live in your browser only.",
+            },
+          ].map((c) => (
             <div
-              key={p.name}
-              className={`border-2 border-foreground p-8 shadow-[8px_8px_0_0_var(--foreground)] ${p.tone}`}
+              key={c.t}
+              className="border-2 border-foreground bg-card p-7 shadow-[6px_6px_0_0_var(--foreground)]"
             >
-              <div className="flex items-baseline justify-between">
-                <h3 className="font-display text-3xl uppercase">{p.name}</h3>
-                <div className="font-display text-5xl uppercase">
-                  {p.price}
-                  <span className="text-base opacity-70">/mo</span>
-                </div>
+              <div className="grid h-12 w-12 place-items-center border-2 border-foreground bg-primary text-primary-foreground">
+                <c.I className="h-5 w-5" />
               </div>
-              <ul className="mt-8 space-y-3">
-                {p.features.map((f) => (
-                  <li key={f} className="flex items-center gap-3 text-sm">
-                    <span className={`grid h-5 w-5 place-items-center border-2 ${p.highlight ? "border-primary-foreground bg-primary-foreground text-primary" : "border-foreground bg-foreground text-background"}`}>
-                      <Check className="h-3 w-3" />
-                    </span>
-                    {f}
-                  </li>
-                ))}
-              </ul>
-              <Link
-                to="/pricing"
-                className={`mt-10 inline-flex w-full items-center justify-center border-2 border-foreground px-6 py-4 font-display text-sm uppercase tracking-wider shadow-[4px_4px_0_0_var(--foreground)] transition hover:-translate-y-0.5 ${
-                  p.highlight ? "bg-background text-foreground" : "bg-primary text-primary-foreground"
-                }`}
-              >
-                CHOOSE {p.name} →
-              </Link>
+              <h3 className="mt-5 font-display text-xl uppercase leading-tight">{c.t}</h3>
+              <p className="text-body mt-3 text-sm leading-relaxed">{c.d}</p>
             </div>
           ))}
+        </div>
+
+        {/* Honest limits — what SmuleGrab is NOT */}
+        <div className="mt-12 border-2 border-foreground bg-secondary p-6 shadow-[6px_6px_0_0_var(--foreground)] md:p-8">
+          <div className="flex flex-col gap-6 md:flex-row md:items-start">
+            <div className="grid h-14 w-14 shrink-0 place-items-center border-2 border-foreground bg-foreground text-primary shadow-[3px_3px_0_0_var(--primary)]">
+              <Sparkles className="h-6 w-6" />
+            </div>
+            <div className="min-w-0">
+              <h3 className="font-display text-2xl uppercase leading-tight md:text-3xl">
+                Straight talk about what this tool is.
+              </h3>
+              <ul className="text-body mt-4 grid gap-2 text-sm leading-relaxed md:grid-cols-2">
+                <li className="flex gap-2"><Check className="mt-0.5 h-4 w-4 shrink-0 text-primary" /> Only publicly shared Smule performances can be resolved.</li>
+                <li className="flex gap-2"><Check className="mt-0.5 h-4 w-4 shrink-0 text-primary" /> Private, unlisted, or geo-blocked content is not supported.</li>
+                <li className="flex gap-2"><Check className="mt-0.5 h-4 w-4 shrink-0 text-primary" /> We are not affiliated with, endorsed by, or built by Smule Inc.</li>
+                <li className="flex gap-2"><Check className="mt-0.5 h-4 w-4 shrink-0 text-primary" /> Respect the original artist — use downloads for personal listening only.</li>
+              </ul>
+            </div>
+          </div>
         </div>
       </section>
 
       {/* FULL DOWNLOADER PREVIEW */}
       <section className="border-y-2 border-foreground bg-foreground text-background">
-        <div className="mx-auto max-w-[1400px] px-6 py-24">
+        <div className="mx-auto max-w-[1400px] px-4 sm:px-6 py-24">
           <div className="mx-auto max-w-2xl text-center">
             <span className="font-display text-xs uppercase tracking-widest text-primary">✦ TRY THE FULL TOOL</span>
             <h2 className="mt-3 font-display text-5xl uppercase leading-none text-background md:text-7xl">
@@ -694,7 +701,7 @@ function Home() {
       </section>
 
       {/* FAQ */}
-      <section className="mx-auto max-w-4xl px-6 py-24">
+      <section className="mx-auto max-w-4xl px-4 sm:px-6 py-24">
         <div className="text-center">
           <span className="font-display text-xs uppercase tracking-widest text-primary">✦ FAQ</span>
           <h2 className="mt-3 font-display text-5xl uppercase leading-none md:text-7xl">
@@ -715,7 +722,7 @@ function Home() {
                     {isOpen ? <Minus className="h-4 w-4" /> : <Plus className="h-4 w-4" />}
                   </span>
                 </button>
-                {isOpen && <p className="border-t-2 border-foreground p-5 text-sm text-foreground/80">{a}</p>}
+                {isOpen && <p className="border-t-2 border-foreground p-5 text-sm text-body">{a}</p>}
               </div>
             );
           })}
@@ -723,7 +730,7 @@ function Home() {
       </section>
 
       {/* CTA */}
-      <section className="mx-auto max-w-[1400px] px-6 pb-24">
+      <section className="mx-auto max-w-[1400px] px-4 sm:px-6 pb-24">
         <div className="relative border-2 border-foreground bg-primary p-10 text-primary-foreground shadow-[10px_10px_0_0_var(--foreground)] md:p-16">
           <div className="grid gap-8 md:grid-cols-[2fr_1fr] md:items-center">
             <div>
@@ -738,8 +745,8 @@ function Home() {
               <Link to="/download" className="inline-flex items-center justify-center gap-2 border-2 border-foreground bg-background px-7 py-4 font-display text-sm uppercase tracking-wider text-foreground shadow-[4px_4px_0_0_var(--foreground)] transition hover:-translate-y-0.5">
                 <Play className="h-4 w-4" /> START DOWNLOADING
               </Link>
-              <Link to="/pricing" className="inline-flex items-center justify-center border-2 border-primary-foreground bg-transparent px-7 py-4 font-display text-sm uppercase tracking-wider hover:bg-primary-foreground hover:text-primary">
-                SEE PRICING
+              <Link to="/help-center" className="inline-flex items-center justify-center border-2 border-primary-foreground bg-transparent px-7 py-4 font-display text-sm uppercase tracking-wider hover:bg-primary-foreground hover:text-primary">
+                HOW IT WORKS
               </Link>
             </div>
           </div>
