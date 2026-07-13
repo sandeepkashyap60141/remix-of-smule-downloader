@@ -30,8 +30,8 @@ export function Header() {
         <div className="mx-auto flex max-w-[1400px] items-center justify-between gap-4 px-4 py-3 sm:px-6 sm:py-4">
           <Link to="/" className="flex min-w-0 items-center gap-2.5">
             <LogoMark />
-            <span className="truncate font-display text-lg uppercase tracking-tight sm:text-xl md:text-2xl">
-              SMULE<span className="text-primary">.</span>GRAB
+            <span className="truncate font-display text-sm uppercase tracking-tight sm:text-base md:text-lg lg:text-xl">
+              SMULE<span className="text-primary">·</span>DOWNLOADER
             </span>
           </Link>
 
@@ -73,8 +73,8 @@ export function Header() {
           <div className="flex items-center justify-between border-b-2 border-foreground px-4 py-3 sm:px-6">
             <Link to="/" onClick={() => setOpen(false)} className="flex items-center gap-2.5">
               <LogoMark />
-              <span className="font-display text-lg uppercase tracking-tight">
-                SMULE<span className="text-primary">.</span>GRAB
+              <span className="font-display text-sm uppercase tracking-tight">
+                SMULE<span className="text-primary">·</span>DOWNLOADER
               </span>
             </Link>
             <button
@@ -123,7 +123,7 @@ export function Header() {
 
             <p className="mt-8 text-body-muted text-xs">
               We don't host or provide direct download links. Files stream from
-              Smule's own CDN — SmuleGrab is a preview and helper tool only.
+              Smule's own CDN — Smule Downloader is a preview and helper tool only.
             </p>
           </nav>
         </div>

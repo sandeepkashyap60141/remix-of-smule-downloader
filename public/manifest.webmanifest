@@ -1,6 +1,6 @@
 {
-  "name": "SmuleGrab — Smule Downloader",
-  "short_name": "SmuleGrab",
+  "name": "Smule Downloader — Smule Downloader",
+  "short_name": "Smule Downloader",
   "description": "Fast, free Smule downloader for audio and video.",
   "start_url": "/",
   "display": "standalone",

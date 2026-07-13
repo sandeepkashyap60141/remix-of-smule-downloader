@@ -77,21 +77,21 @@ export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()(
     meta: [
       { charSet: "utf-8" },
       { name: "viewport", content: "width=device-width, initial-scale=1" },
-      { title: "SmuleGrab — Fast, free Smule downloader for audio & video" },
+      { title: "Smule Downloader — Fast, free Smule downloader for audio & video" },
       {
         name: "description",
         content:
-          "SmuleGrab is the fastest way to save Smule performances as MP3 or MP4. Clean UI, private, works on any device. Files stream from Smule's own CDN — we never re-host content.",
+          "Smule Downloader is the fastest way to save Smule performances as MP3 or MP4. Clean UI, private, works on any device. Files stream from Smule's own CDN — we never re-host content.",
       },
       {
         name: "keywords",
         content:
           "smule downloader, smule to mp3, smule to mp4, download smule video, download smule audio, karaoke downloader, save smule performance, smule cover download, free smule downloader, smule grab",
       },
-      { name: "author", content: "SmuleGrab" },
+      { name: "author", content: "Smule Downloader" },
       { name: "robots", content: "index, follow, max-image-preview:large" },
       { name: "theme-color", content: "#e26a2c" },
-      { property: "og:site_name", content: "SmuleGrab" },
+      { property: "og:site_name", content: "Smule Downloader" },
       { property: "og:type", content: "website" },
       { property: "og:locale", content: "en_US" },
       { name: "twitter:card", content: "summary_large_image" },
@@ -116,7 +116,7 @@ export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()(
         children: JSON.stringify({
           "@context": "https://schema.org",
           "@type": "Organization",
-          name: "SmuleGrab",
+          name: "Smule Downloader",
           url: "/",
           description:
             "The fastest Smule downloader for audio and video. Free, private, and beautifully designed. Files stream from Smule's own CDN.",

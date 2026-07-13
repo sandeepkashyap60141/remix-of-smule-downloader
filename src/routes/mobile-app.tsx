@@ -5,10 +5,10 @@ import { Apple, Smartphone } from "lucide-react";
 export const Route = createFileRoute("/mobile-app")({
   head: () => ({
     meta: [
-      { title: "Mobile App — SmuleGrab" },
-      { name: "description", content: "Install SmuleGrab on your phone in seconds. iOS, Android, all via PWA." },
-      { property: "og:title", content: "Mobile App — SmuleGrab" },
-      { property: "og:description", content: "SmuleGrab as a PWA on iOS and Android." },
+      { title: "Mobile App — Smule Downloader" },
+      { name: "description", content: "Install Smule Downloader on your phone in seconds. iOS, Android, all via PWA." },
+      { property: "og:title", content: "Mobile App — Smule Downloader" },
+      { property: "og:description", content: "Smule Downloader as a PWA on iOS and Android." },
       { property: "og:url", content: "/mobile-app" },
     ],
     links: [{ rel: "canonical", href: "/mobile-app" }],
@@ -19,7 +19,7 @@ export const Route = createFileRoute("/mobile-app")({
 function MobilePage() {
   return (
     <>
-      <PageHeader eyebrow="Mobile app" title="SmuleGrab on your home screen." description="A native-feeling experience powered by modern web tech. No app store needed." />
+      <PageHeader eyebrow="Mobile app" title="Smule Downloader on your home screen." description="A native-feeling experience powered by modern web tech. No app store needed." />
       <section className="mx-auto max-w-4xl px-6 pb-24">
         <div className="grid gap-6 md:grid-cols-2">
           <div className="glass rounded-3xl p-8">

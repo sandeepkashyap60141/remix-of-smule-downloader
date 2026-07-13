@@ -43,7 +43,7 @@ export function Footer() {
         <div className="flex whitespace-nowrap font-display text-2xl uppercase [animation:scroll_40s_linear_infinite] md:text-4xl">
           {Array.from({ length: 6 }).map((_, i) => (
             <span key={i} className="mx-6 flex items-center gap-6">
-              SMULE.GRAB <span className="text-primary">✦</span>
+              SMULE·DOWNLOADER <span className="text-primary">✦</span>
               PASTE <span className="text-primary">✦</span>
               PICK <span className="text-primary">✦</span>
               SAVE <span className="text-primary">✦</span>
@@ -58,8 +58,8 @@ export function Footer() {
           <div className="md:col-span-2">
             <Link to="/" className="flex items-center gap-3">
               <LogoMark size={52} tone="light" />
-              <span className="font-display text-3xl uppercase">
-                SMULE<span className="text-primary">.</span>GRAB
+              <span className="font-display text-2xl uppercase md:text-3xl">
+                SMULE<span className="text-primary">·</span>DOWNLOADER
               </span>
             </Link>
 
@@ -95,7 +95,7 @@ export function Footer() {
           ))}
         </div>
         <div className="mt-12 flex flex-col items-center justify-between gap-4 border-t-2 border-background/20 pt-8 text-xs text-background/60 md:flex-row">
-          <p>© {new Date().getFullYear()} SMULE.GRAB — NOT AFFILIATED WITH SMULE INC.</p>
+          <p>© {new Date().getFullYear()} SMULE·DOWNLOADER — NOT AFFILIATED WITH SMULE INC.</p>
           <p>MADE FOR THE KARAOKE COMMUNITY</p>
         </div>
       </div>

@@ -18,7 +18,7 @@ import sectionStudio from "../assets/section-studio.webp";
 import sectionCommunity from "../assets/section-community.webp";
 
 const faqs = [
-  ["Is SmuleGrab free?", "Yes. The free tier lets you save unlimited previews in demo mode. Pro adds priority quality options and bulk history export."],
+  ["Is Smule Downloader free?", "Yes. The free tier lets you save unlimited previews in demo mode. Pro adds priority quality options and bulk history export."],
   ["Do I need an account?", "No. Paste a link and go — your history is stored privately in your browser."],
   ["Which formats are supported?", "MP3 (audio only) and MP4 (video with audio). M4A and WAV on Pro."],
   ["Does this work on mobile?", "Yes. Install it from your browser menu on iOS or Android as a PWA."],
@@ -59,8 +59,8 @@ const trending = [
 export const Route = createFileRoute("/")({
   head: () => ({
     meta: [
-      { title: "Smule Downloader — Save Smule Songs, MP3 & Videos | SmuleGrab" },
-      { name: "description", content: "SmuleGrab is a free Smule downloader — paste any Smule link to grab Smule songs, Smule MP3 audio and Smule videos, streamed directly from Smule's own CDN." },
+      { title: "Smule Downloader — Save Smule Songs, MP3 & Videos | Smule Downloader" },
+      { name: "description", content: "Smule Downloader is a free Smule downloader — paste any Smule link to grab Smule songs, Smule MP3 audio and Smule videos, streamed directly from Smule's own CDN." },
       { name: "keywords", content: "smule downloader, smule song downloader, smule song download, smule video downloader, smule mp3 download, smule mp3 downloader, download smule songs, smule music downloader, smule audio downloader, save smule performance" },
       { property: "og:title", content: "Smule Downloader — Save Smule Songs, MP3 & Videos" },
       { property: "og:description", content: "Free Smule downloader. Paste a Smule link and save Smule songs as MP3 or MP4 — direct from Smule's CDN." },
@@ -77,7 +77,7 @@ export const Route = createFileRoute("/")({
         children: JSON.stringify({
           "@context": "https://schema.org",
           "@type": "SoftwareApplication",
-          name: "SmuleGrab",
+          name: "Smule Downloader",
           applicationCategory: "MultimediaApplication",
           operatingSystem: "Web, iOS, Android",
           offers: { "@type": "Offer", price: "0", priceCurrency: "USD" },
@@ -447,11 +447,11 @@ function Home() {
         </div>
       </section>
 
-      {/* ABOUT SMULEGRAB — SEO keyword-rich intro */}
+      {/* ABOUT SMULE DOWNLOADER — SEO keyword-rich intro */}
       <section id="about" className="border-y-2 border-foreground bg-background">
         <div className="mx-auto grid max-w-[1280px] gap-12 px-4 py-24 sm:px-6 lg:grid-cols-[1fr_1.2fr] lg:items-start">
           <div>
-            <span className="font-display text-xs uppercase tracking-widest text-primary">✦ ABOUT SMULEGRAB</span>
+            <span className="font-display text-xs uppercase tracking-widest text-primary">✦ ABOUT SMULE DOWNLOADER</span>
             <h2 className="mt-3 font-display text-5xl uppercase leading-none md:text-6xl">
               THE HONEST<br />
               <span className="text-primary">SMULE DOWNLOADER.</span>
@@ -463,7 +463,7 @@ function Home() {
 
           <div className="space-y-5 text-base text-body md:text-lg">
             <p>
-              <strong>SmuleGrab</strong> is a free, browser-based <strong>Smule downloader</strong> built
+              <strong>Smule Downloader</strong> is a free, browser-based <strong>Smule downloader</strong> built
               for singers, duet partners and karaoke fans who want to keep the takes that matter.
               Paste any Smule link and the tool acts as a <strong>Smule song downloader</strong>,{" "}
               <strong>Smule MP3 downloader</strong> and <strong>Smule video downloader</strong> in one place.
@@ -476,7 +476,7 @@ function Home() {
             </p>
             <p>
               Whether you're saving a solo cover, archiving a duet, or grabbing a full-HD performance
-              video, SmuleGrab keeps the flow simple: <em>paste, preview, save</em>. No account, no
+              video, Smule Downloader keeps the flow simple: <em>paste, preview, save</em>. No account, no
               ads, no tracking — just a clean, respectful way to <strong>download Smule songs</strong>{" "}
               and videos when you need them offline.
             </p>
@@ -521,7 +521,7 @@ function Home() {
             </h2>
             <p className="mt-6 max-w-lg text-body">
               That one duet at 2am where the harmony finally landed. The birthday cover your niece
-              belted with zero fear. SmuleGrab keeps those seconds accessible — the direct link
+              belted with zero fear. Smule Downloader keeps those seconds accessible — the direct link
               comes from Smule's own CDN, so the file is exactly what Smule serves. Nothing
               re-hosted, nothing re-encoded.
             </p>
@@ -550,7 +550,7 @@ function Home() {
       {/* FEATURE GRID */}
       <section className="mx-auto max-w-[1400px] px-4 sm:px-6 py-24">
         <div className="mx-auto max-w-2xl text-center">
-          <span className="font-display text-xs uppercase tracking-widest text-primary">✦ WHY SMULEGRAB</span>
+          <span className="font-display text-xs uppercase tracking-widest text-primary">✦ WHY SMULE DOWNLOADER</span>
           <h2 className="mt-3 font-display text-5xl uppercase leading-none md:text-7xl">
             BUILT LIKE<br /> A CASSETTE.
           </h2>
@@ -623,7 +623,7 @@ function Home() {
               WHAT THE<br /> ROOM IS<br /> SAVING.
             </h2>
             <p className="mt-6 max-w-md text-body">
-              A peek at the most-grabbed performances across SmuleGrab in the last seven days.
+              A peek at the most-grabbed performances across Smule Downloader in the last seven days.
               Discover something new — then save it.
             </p>
 
@@ -707,7 +707,7 @@ function Home() {
               A LITTLE CORNER<br /> OF THE INTERNET<br /> BUILT FOR VOICES.
             </h2>
             <p className="mt-6 max-w-lg text-body">
-              SmuleGrab started as a weekend script for one karaoke obsessive. Today it's used by
+              Smule Downloader started as a weekend script for one karaoke obsessive. Today it's used by
               vocal coaches archiving lessons, families keeping birthday duets, and creators
               stitching mash-ups. No feeds. No follower counts. Just your take, saved.
             </p>
@@ -781,7 +781,7 @@ function Home() {
               BROWSER.<br /> MOBILE.<br /> DESKTOP.
             </h2>
             <p className="mt-6 max-w-md text-body">
-              Install the extension, drop it on your phone, or pin the PWA — SmuleGrab follows you.
+              Install the extension, drop it on your phone, or pin the PWA — Smule Downloader follows you.
               One link. Every device. No accounts, ever.
             </p>
             <div className="mt-8 flex flex-wrap gap-4">
@@ -825,7 +825,7 @@ function Home() {
             <br /> EVER.
           </h2>
           <p className="text-body mx-auto mt-6 max-w-2xl text-base md:text-lg">
-            SmuleGrab does not host any audio or video. When you paste a link we simply
+            Smule Downloader does not host any audio or video. When you paste a link we simply
             resolve the public CDN URL that Smule already serves the file from, then
             hand it to your browser. Your file. Your device. Smule's own servers.
           </p>
@@ -863,7 +863,7 @@ function Home() {
           ))}
         </div>
 
-        {/* Honest limits — what SmuleGrab is NOT */}
+        {/* Honest limits — what Smule Downloader is NOT */}
         <div className="mt-12 border-2 border-foreground bg-secondary p-6 shadow-[6px_6px_0_0_var(--foreground)] md:p-8">
           <div className="flex flex-col gap-6 md:flex-row md:items-start">
             <div className="grid h-14 w-14 shrink-0 place-items-center border-2 border-foreground bg-foreground text-primary shadow-[3px_3px_0_0_var(--primary)]">

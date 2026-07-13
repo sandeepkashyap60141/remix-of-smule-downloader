@@ -4,7 +4,7 @@ import { Star, Quote } from "lucide-react";
 
 const reviews = [
   { name: "Amelia R.", role: "Karaoke lover", rating: 5, quote: "Beautiful and fast. Finally a Smule tool that doesn't look like it's from 2011." },
-  { name: "Marcus L.", role: "Vocal coach", rating: 5, quote: "I use SmuleGrab to archive student performances. The preview card is a killer feature." },
+  { name: "Marcus L.", role: "Vocal coach", rating: 5, quote: "I use Smule Downloader to archive student performances. The preview card is a killer feature." },
   { name: "Priya S.", role: "Content creator", rating: 5, quote: "The gradient. The typography. Chef's kiss. Also — it just works." },
   { name: "Kenji T.", role: "Duet enthusiast", rating: 4, quote: "Weekly user for months. Rarely lets me down." },
   { name: "Sofia G.", role: "Podcast host", rating: 5, quote: "Clean UI, private, no ads. Rare combo these days." },
@@ -16,10 +16,10 @@ const reviews = [
 export const Route = createFileRoute("/reviews")({
   head: () => ({
     meta: [
-      { title: "Reviews — SmuleGrab" },
+      { title: "Reviews — Smule Downloader" },
       { name: "description", content: "Real reviews from real singers, coaches, and creators." },
-      { property: "og:title", content: "Reviews — SmuleGrab" },
-      { property: "og:description", content: "What singers, coaches, and creators say about SmuleGrab." },
+      { property: "og:title", content: "Reviews — Smule Downloader" },
+      { property: "og:description", content: "What singers, coaches, and creators say about Smule Downloader." },
       { property: "og:url", content: "/reviews" },
     ],
     links: [{ rel: "canonical", href: "/reviews" }],
