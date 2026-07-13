@@ -18,19 +18,13 @@ export const Route = createFileRoute("/browser-extension")({
 });
 
 function download() {
-  fetch("/smule-downloader-extension.zip")
-    .then((res) => {
-      if (!res.ok) throw new Error(`Download failed: ${res.status}`);
-      return res.blob();
-    })
-    .then((blob) => {
-      const a = document.createElement("a");
-      a.href = URL.createObjectURL(blob);
-      a.download = "smule-downloader-extension.zip";
-      a.click();
-      URL.revokeObjectURL(a.href);
-    })
-    .catch((err) => alert(err.message));
+  const a = document.createElement("a");
+  a.href = extensionZip.url;
+  a.download = "smule-downloader-extension.zip";
+  a.rel = "noopener";
+  document.body.appendChild(a);
+  a.click();
+  a.remove();
 }
 
 function ExtPage() {
