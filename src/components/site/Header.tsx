@@ -73,7 +73,7 @@ export function Header() {
           <div className="flex items-center justify-between border-b-2 border-foreground px-4 py-3 sm:px-6">
             <Link to="/" onClick={() => setOpen(false)} className="flex items-center gap-2.5">
               <LogoMark />
-              <span className="font-display text-lg uppercase tracking-tight">
+              <span className="font-display text-sm uppercase tracking-tight">
                 SMULE<span className="text-primary">·</span>DOWNLOADER
               </span>
             </Link>
