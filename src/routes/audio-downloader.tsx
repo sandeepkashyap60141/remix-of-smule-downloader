@@ -6,10 +6,10 @@ import { PageHeader } from "../components/site/PageHeader";
 export const Route = createFileRoute("/audio-downloader")({
   head: () => ({
     meta: [
-      { title: "Smule Audio Downloader — MP3 in seconds | SmuleGrab" },
-      { name: "description", content: "Save Smule performances as high-quality MP3 files — up to 320 kbps, metadata preserved." },
+      { title: "Smule Audio Downloader — Direct CDN link | SmuleGrab" },
+      { name: "description", content: "Get the direct audio CDN link that Smule already serves for any public performance. We don't host, transcode, or re-encode." },
       { property: "og:title", content: "Smule Audio Downloader — SmuleGrab" },
-      { property: "og:description", content: "High-quality MP3 exports from any Smule link." },
+      { property: "og:description", content: "Direct audio CDN links from Smule's own servers — no re-hosting, no re-encoding." },
       { property: "og:url", content: "/audio-downloader" },
     ],
     links: [{ rel: "canonical", href: "/audio-downloader" }],
