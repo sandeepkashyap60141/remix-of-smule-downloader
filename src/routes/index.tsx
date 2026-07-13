@@ -7,15 +7,15 @@ import {
 } from "lucide-react";
 
 import { Downloader } from "../components/site/Downloader";
-import heroImg from "../assets/hero.jpg";
-import cardAudio from "../assets/card-audio.jpg";
-import cardVideo from "../assets/card-video.jpg";
-import cardCollection from "../assets/card-collection.jpg";
-import sectionCassette from "../assets/section-cassette.jpg";
-import sectionSinger from "../assets/section-singer.jpg";
-import sectionDevices from "../assets/section-devices.jpg";
-import sectionStudio from "../assets/section-studio.jpg";
-import sectionCommunity from "../assets/section-community.jpg";
+import heroImg from "../assets/hero.webp";
+import cardAudio from "../assets/card-audio.webp";
+import cardVideo from "../assets/card-video.webp";
+import cardCollection from "../assets/card-collection.webp";
+import sectionCassette from "../assets/section-cassette.webp";
+import sectionSinger from "../assets/section-singer.webp";
+import sectionDevices from "../assets/section-devices.webp";
+import sectionStudio from "../assets/section-studio.webp";
+import sectionCommunity from "../assets/section-community.webp";
 
 const faqs = [
   ["Is SmuleGrab free?", "Yes. The free tier lets you save unlimited previews in demo mode. Pro adds priority quality options and bulk history export."],
