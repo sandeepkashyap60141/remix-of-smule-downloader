@@ -610,68 +610,75 @@ function Home() {
         </div>
       </section>
 
-      {/* PRICING PREVIEW */}
+      {/* SAFETY & TRUST — how we handle files, no misleading claims */}
       <section className="mx-auto max-w-[1400px] px-6 py-24">
-        <div className="grid gap-8 md:grid-cols-2 md:items-end">
-          <div>
-            <span className="font-display text-xs uppercase tracking-widest text-primary">✦ PRICING</span>
-            <h2 className="mt-3 font-display text-5xl uppercase leading-none md:text-7xl">
-              FREE FOREVER.<br /> PRO IF YOU WANT.
-            </h2>
-          </div>
-          <p className="max-w-md text-foreground/70">
-            The free tier does everything most singers need. Pro adds bulk, priority, and
-            higher-quality formats.
+        <div className="mx-auto max-w-3xl text-center">
+          <p className="eyebrow">✦ SAFETY FIRST</p>
+          <h2 className="mt-4 font-display text-5xl uppercase leading-[0.95] md:text-7xl">
+            NO DIRECT<br />
+            <span className="relative inline-block">
+              <span className="relative z-10 text-primary">DOWNLOAD LINKS.</span>
+              <span aria-hidden className="absolute inset-x-0 bottom-1 z-0 h-3 bg-secondary" />
+            </span>
+            <br /> EVER.
+          </h2>
+          <p className="text-body mx-auto mt-6 max-w-2xl text-base md:text-lg">
+            SmuleGrab does not host any audio or video. When you paste a link we simply
+            resolve the public CDN URL that Smule already serves the file from, then
+            hand it to your browser. Your file. Your device. Smule's own servers.
           </p>
+          <span className="heading-accent mx-auto mt-8 block" />
         </div>
 
-        <div className="mt-12 grid gap-8 md:grid-cols-2">
+        <div className="mt-16 grid gap-6 md:grid-cols-3">
           {[
             {
-              name: "FREE",
-              price: "$0",
-              tone: "bg-card",
-              features: ["Unlimited MP3 / MP4", "URL history (device)", "Dark mode", "Basic quality", "No ads, ever"],
+              I: Shield,
+              t: "CDN, NOT MIRRORS",
+              d: "Every file is streamed straight from Smule's public CDN. We keep zero copies.",
             },
             {
-              name: "PRO",
-              price: "$4",
-              tone: "bg-primary text-primary-foreground",
-              features: ["Everything in Free", "M4A + WAV", "Bulk profile grab", "Priority queue", "Extension bulk-mode"],
-              highlight: true,
+              I: Sparkles,
+              t: "NO MISLEADING TRICKS",
+              d: "No fake buttons, no ad redirects, no bundled installers. What you click is what you get.",
             },
-          ].map((p) => (
+            {
+              I: Shield,
+              t: "PRIVATE BY DEFAULT",
+              d: "URLs never touch our servers. History and previews live in your browser only.",
+            },
+          ].map((c) => (
             <div
-              key={p.name}
-              className={`border-2 border-foreground p-8 shadow-[8px_8px_0_0_var(--foreground)] ${p.tone}`}
+              key={c.t}
+              className="border-2 border-foreground bg-card p-7 shadow-[6px_6px_0_0_var(--foreground)]"
             >
-              <div className="flex items-baseline justify-between">
-                <h3 className="font-display text-3xl uppercase">{p.name}</h3>
-                <div className="font-display text-5xl uppercase">
-                  {p.price}
-                  <span className="text-base opacity-70">/mo</span>
-                </div>
+              <div className="grid h-12 w-12 place-items-center border-2 border-foreground bg-primary text-primary-foreground">
+                <c.I className="h-5 w-5" />
               </div>
-              <ul className="mt-8 space-y-3">
-                {p.features.map((f) => (
-                  <li key={f} className="flex items-center gap-3 text-sm">
-                    <span className={`grid h-5 w-5 place-items-center border-2 ${p.highlight ? "border-primary-foreground bg-primary-foreground text-primary" : "border-foreground bg-foreground text-background"}`}>
-                      <Check className="h-3 w-3" />
-                    </span>
-                    {f}
-                  </li>
-                ))}
-              </ul>
-              <Link
-                to="/pricing"
-                className={`mt-10 inline-flex w-full items-center justify-center border-2 border-foreground px-6 py-4 font-display text-sm uppercase tracking-wider shadow-[4px_4px_0_0_var(--foreground)] transition hover:-translate-y-0.5 ${
-                  p.highlight ? "bg-background text-foreground" : "bg-primary text-primary-foreground"
-                }`}
-              >
-                CHOOSE {p.name} →
-              </Link>
+              <h3 className="mt-5 font-display text-xl uppercase leading-tight">{c.t}</h3>
+              <p className="text-body mt-3 text-sm leading-relaxed">{c.d}</p>
             </div>
           ))}
+        </div>
+
+        {/* Honest limits — what SmuleGrab is NOT */}
+        <div className="mt-12 border-2 border-foreground bg-secondary p-6 shadow-[6px_6px_0_0_var(--foreground)] md:p-8">
+          <div className="flex flex-col gap-6 md:flex-row md:items-start">
+            <div className="grid h-14 w-14 shrink-0 place-items-center border-2 border-foreground bg-foreground text-primary shadow-[3px_3px_0_0_var(--primary)]">
+              <Sparkles className="h-6 w-6" />
+            </div>
+            <div className="min-w-0">
+              <h3 className="font-display text-2xl uppercase leading-tight md:text-3xl">
+                Straight talk about what this tool is.
+              </h3>
+              <ul className="text-body mt-4 grid gap-2 text-sm leading-relaxed md:grid-cols-2">
+                <li className="flex gap-2"><Check className="mt-0.5 h-4 w-4 shrink-0 text-primary" /> Only publicly shared Smule performances can be resolved.</li>
+                <li className="flex gap-2"><Check className="mt-0.5 h-4 w-4 shrink-0 text-primary" /> Private, unlisted, or geo-blocked content is not supported.</li>
+                <li className="flex gap-2"><Check className="mt-0.5 h-4 w-4 shrink-0 text-primary" /> We are not affiliated with, endorsed by, or built by Smule Inc.</li>
+                <li className="flex gap-2"><Check className="mt-0.5 h-4 w-4 shrink-0 text-primary" /> Respect the original artist — use downloads for personal listening only.</li>
+              </ul>
+            </div>
+          </div>
         </div>
       </section>
 
