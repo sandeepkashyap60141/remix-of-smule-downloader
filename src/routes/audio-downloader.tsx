@@ -22,16 +22,16 @@ function AudioPage() {
     <>
       <PageHeader
         eyebrow="Audio downloader"
-        title="MP3 audio, studio quality."
-        description="Save Smule covers as pristine MP3 files. Up to 320 kbps, metadata preserved, no re-encoding."
+        title="Audio, straight from Smule."
+        description="We resolve the direct audio CDN link Smule already serves to your browser — nothing is re-hosted, converted, or altered. Quality is exactly what Smule delivers."
       />
       <section className="mx-auto max-w-5xl px-6 py-16">
         <Downloader />
         <div className="mt-16 grid gap-6 md:grid-cols-3">
           {[
-            ["320 kbps", "The highest bitrate MP3 supports."],
-            ["ID3 tags", "Title, artist, and cover art baked in."],
-            ["No watermark", "Just the audio, exactly as recorded."],
+            ["Source quality", "Whatever Smule serves — we don't transcode a single byte."],
+            ["Official CDN", "Files stream from Smule's own servers, not ours."],
+            ["No watermark", "We add nothing to the file. It's the original stream."],
           ].map(([t, d]) => (
             <div key={t} className="glass rounded-3xl p-6">
               <Music className="h-6 w-6 text-primary" />
