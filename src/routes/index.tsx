@@ -405,7 +405,7 @@ function Home() {
       </section>
 
       {/* MARQUEE */}
-      <Marquee items={["MP3", "MP4", "M4A", "WAV", "1080P", "320KBPS", "PRIVATE", "NO ADS", "FREE"]} />
+      <Marquee items={["DIRECT CDN LINK", "NO RE-HOSTING", "NO TRANSCODING", "SOURCE QUALITY", "PRIVATE", "NO ADS", "FREE"]} />
 
       {/* THREE MODES */}
       <section id="modes" className="mx-auto max-w-[1400px] px-4 sm:px-6 py-24">
