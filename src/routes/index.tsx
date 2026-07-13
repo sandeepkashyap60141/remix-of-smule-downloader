@@ -7,15 +7,15 @@ import {
 } from "lucide-react";
 
 import { Downloader } from "../components/site/Downloader";
-import heroImg from "../assets/hero.jpg";
-import cardAudio from "../assets/card-audio.jpg";
-import cardVideo from "../assets/card-video.jpg";
-import cardCollection from "../assets/card-collection.jpg";
-import sectionCassette from "../assets/section-cassette.jpg";
-import sectionSinger from "../assets/section-singer.jpg";
-import sectionDevices from "../assets/section-devices.jpg";
-import sectionStudio from "../assets/section-studio.jpg";
-import sectionCommunity from "../assets/section-community.jpg";
+import heroImg from "../assets/hero.webp";
+import cardAudio from "../assets/card-audio.webp";
+import cardVideo from "../assets/card-video.webp";
+import cardCollection from "../assets/card-collection.webp";
+import sectionCassette from "../assets/section-cassette.webp";
+import sectionSinger from "../assets/section-singer.webp";
+import sectionDevices from "../assets/section-devices.webp";
+import sectionStudio from "../assets/section-studio.webp";
+import sectionCommunity from "../assets/section-community.webp";
 
 const faqs = [
   ["Is SmuleGrab free?", "Yes. The free tier lets you save unlimited previews in demo mode. Pro adds priority quality options and bulk history export."],
@@ -114,11 +114,11 @@ function useCountUp(target: number, duration = 1400) {
 function Counter({ value, suffix, label }: { value: number; suffix?: string; label: string }) {
   const n = useCountUp(value);
   return (
-    <div>
-      <div className="font-display text-5xl uppercase md:text-7xl">
+    <div className="border-2 border-foreground bg-background p-4 text-center shadow-[3px_3px_0_0_var(--foreground)] sm:p-5 sm:text-left sm:border-0 sm:bg-transparent sm:p-0 sm:shadow-none">
+      <div className="font-display text-3xl uppercase leading-none sm:text-5xl md:text-6xl lg:text-7xl">
         {n.toLocaleString()}{suffix}
       </div>
-      <p className="mt-2 font-display text-xs uppercase tracking-widest text-foreground/60">{label}</p>
+      <p className="mt-2 font-display text-[10px] uppercase tracking-widest text-body-muted sm:text-xs">{label}</p>
     </div>
   );
 }
@@ -527,7 +527,7 @@ function Home() {
 
       {/* COUNTERS */}
       <section className="mx-auto max-w-[1400px] px-4 sm:px-6 pb-24">
-        <div className="grid gap-10 border-2 border-foreground bg-secondary p-10 shadow-[8px_8px_0_0_var(--foreground)] md:grid-cols-4">
+        <div className="grid grid-cols-2 gap-4 border-2 border-foreground bg-secondary p-5 shadow-[6px_6px_0_0_var(--foreground)] sm:gap-8 sm:p-8 md:grid-cols-4 md:gap-10 md:p-10 md:shadow-[8px_8px_0_0_var(--foreground)]">
           <Counter value={2100000} suffix="+" label="Songs saved" />
           <Counter value={143000} suffix="+" label="Happy singers" />
           <Counter value={98} suffix="%" label="Satisfaction rate" />
