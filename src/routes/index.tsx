@@ -196,6 +196,151 @@ function HeroQuickForm() {
   );
 }
 
+const heroTracks = [
+  { title: "GOLDEN HOUR", who: "@velvet_voice", city: "TOKYO · JP", time: "03:29", tag: "MP3 · 320" },
+  { title: "PERFECT DUET", who: "@karaoke_star", city: "PARIS · FR", time: "04:23", tag: "MP4 · 1080P" },
+  { title: "SHALLOW", who: "@midnight_choir", city: "AUSTIN · US", time: "03:36", tag: "MP3 · 320" },
+  { title: "MY HEART", who: "@nightingale", city: "SEOUL · KR", time: "04:41", tag: "M4A · LOSSLESS" },
+];
+
+function useRotator(length: number, ms = 2600) {
+  const [i, setI] = useState(0);
+  useEffect(() => {
+    const id = setInterval(() => setI((v) => (v + 1) % length), ms);
+    return () => clearInterval(id);
+  }, [length, ms]);
+  return i;
+}
+
+function HeroAnimatedStack() {
+  const idx = useRotator(heroTracks.length);
+  const current = heroTracks[idx];
+  const bars = 28;
+
+  return (
+    <div className="relative mx-auto w-full max-w-[520px]">
+      {/* Offset shadow layer */}
+      <div className="absolute -left-3 -top-3 h-full w-full border-2 border-foreground bg-foreground" />
+
+      {/* Stacked back cards (rotating) */}
+      <div className="relative">
+        {heroTracks.map((t, i) => {
+          const delta = (i - idx + heroTracks.length) % heroTracks.length;
+          const isFront = delta === 0;
+          const translate = delta === 0 ? 0 : delta === 1 ? 14 : delta === 2 ? 26 : 38;
+          const rotate = delta === 0 ? 0 : delta === 1 ? 2.5 : delta === 2 ? -2 : 3.5;
+          const scale = delta === 0 ? 1 : 1 - delta * 0.03;
+          return (
+            <div
+              key={t.title}
+              aria-hidden={!isFront}
+              className="absolute inset-0 border-2 border-foreground bg-background transition-all duration-700 ease-out"
+              style={{
+                transform: `translate(${translate}px, ${translate * 0.6}px) rotate(${rotate}deg) scale(${scale})`,
+                zIndex: heroTracks.length - delta,
+                opacity: delta > 2 ? 0 : 1,
+                boxShadow: isFront ? "6px 6px 0 0 var(--foreground)" : "none",
+              }}
+            >
+              {/* Card top: cover art with animated gradient */}
+              <div className="relative aspect-[4/3] w-full overflow-hidden border-b-2 border-foreground">
+                <div
+                  className="absolute inset-0"
+                  style={{
+                    background:
+                      "conic-gradient(from 210deg at 30% 30%, var(--primary) 0deg, var(--secondary) 120deg, var(--sand) 220deg, var(--primary) 360deg)",
+                    filter: "saturate(1.05)",
+                  }}
+                />
+                {/* Bold overlay glyphs */}
+                <div className="absolute inset-0 flex items-center justify-center">
+                  <div className="grid h-24 w-24 place-items-center border-2 border-foreground bg-background shadow-[4px_4px_0_0_var(--foreground)]">
+                    <Play className="h-9 w-9 fill-foreground text-foreground" />
+                  </div>
+                </div>
+                {/* Corner tickers */}
+                <span className="absolute left-3 top-3 border-2 border-foreground bg-background px-2 py-1 font-display text-[10px] uppercase tracking-widest">
+                  №{String(i + 1).padStart(2, "0")}
+                </span>
+                <span className="absolute right-3 top-3 flex items-center gap-1 border-2 border-foreground bg-primary px-2 py-1 font-display text-[10px] uppercase tracking-widest text-primary-foreground">
+                  <span className="h-1.5 w-1.5 animate-pulse rounded-full bg-primary-foreground" /> LIVE
+                </span>
+                <span className="absolute bottom-3 right-3 border-2 border-foreground bg-background px-2 py-1 font-display text-[10px] uppercase tracking-widest">
+                  {t.tag}
+                </span>
+              </div>
+
+              {/* Meta row */}
+              <div className="flex items-start justify-between gap-2 px-4 py-3">
+                <div className="min-w-0">
+                  <p className="truncate font-display text-lg uppercase leading-none">{t.title}</p>
+                  <p className="mt-1 truncate font-display text-[10px] uppercase tracking-widest text-body-muted">
+                    {t.who} · {t.city}
+                  </p>
+                </div>
+                <span className="shrink-0 font-mono text-xs uppercase text-body">{t.time}</span>
+              </div>
+
+              {/* Animated waveform */}
+              <div className="flex items-end gap-[3px] border-t-2 border-foreground bg-secondary px-4 py-3">
+                {Array.from({ length: bars }).map((_, b) => (
+                  <span
+                    key={b}
+                    className="w-[6px] shrink-0 bg-foreground"
+                    style={{
+                      height: `${18 + Math.abs(Math.sin((b + i) * 0.7)) * 26}px`,
+                      animation: isFront ? `hero-bar 1.1s ease-in-out ${b * 0.05}s infinite alternate` : undefined,
+                      opacity: isFront ? 1 : 0.4,
+                    }}
+                  />
+                ))}
+              </div>
+
+              {/* Progress + status */}
+              <div className="border-t-2 border-foreground bg-background">
+                <div className="relative h-3 border-b-2 border-foreground bg-background">
+                  <div
+                    key={`${t.title}-bar`}
+                    className="h-full bg-primary"
+                    style={{ animation: isFront ? "hero-progress 2.6s linear forwards" : undefined, width: isFront ? undefined : "0%" }}
+                  />
+                </div>
+                <div className="flex items-center justify-between px-4 py-2 font-display text-[10px] uppercase tracking-widest">
+                  <span className="flex items-center gap-2">
+                    <Download className="h-3 w-3 text-primary" /> GRABBING
+                  </span>
+                  <span className="text-body-muted">SOURCE · SMULE CDN</span>
+                </div>
+              </div>
+            </div>
+          );
+        })}
+
+        {/* Spacer sized to card */}
+        <div className="invisible border-2 border-foreground">
+          <div className="aspect-[4/3] w-full" />
+          <div className="px-4 py-3"><p className="font-display text-lg leading-none">.</p><p className="mt-1 text-[10px]">.</p></div>
+          <div className="px-4 py-3"><div className="h-[44px]" /></div>
+          <div className="h-3 border-b-2 border-foreground" />
+          <div className="px-4 py-2 text-[10px]">.</div>
+        </div>
+      </div>
+
+      {/* Floating chips */}
+      <div className="absolute -left-6 -top-6 flex h-20 w-20 -rotate-6 flex-col items-center justify-center border-2 border-foreground bg-secondary shadow-[3px_3px_0_0_var(--foreground)] animate-float">
+        <span className="font-display text-[10px] uppercase leading-none">QUEUE</span>
+        <span className="font-display text-lg uppercase leading-none">{String(idx + 1).padStart(2, "0")}/{heroTracks.length}</span>
+      </div>
+      <div className="absolute -bottom-4 -right-4 rotate-3 border-2 border-foreground bg-primary px-4 py-2 font-display text-xs uppercase tracking-wider text-primary-foreground shadow-[3px_3px_0_0_var(--foreground)]">
+        ✦ NOW SAVING
+      </div>
+      <div className="absolute -right-3 top-1/3 hidden rotate-[8deg] border-2 border-foreground bg-background px-2 py-1 font-display text-[10px] uppercase tracking-widest shadow-[3px_3px_0_0_var(--foreground)] sm:block">
+        ⚡ 2.1s
+      </div>
+    </div>
+  );
+}
+
 function Home() {
   const [openFaq, setOpenFaq] = useState<number | null>(0);
 
