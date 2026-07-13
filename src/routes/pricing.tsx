@@ -7,7 +7,7 @@ const tiers = [
     name: "Free",
     price: "$0",
     tag: "Forever",
-    features: ["Unlimited previews", "MP3 (up to 320 kbps)", "MP4 (up to 1080p)", "Private local history", "Dark mode", "PWA install"],
+    features: ["Unlimited previews", "Audio direct from Smule CDN", "Video direct from Smule CDN", "Private local history", "Dark mode", "PWA install"],
     cta: "Start free",
     to: "/download" as const,
     glow: false,
