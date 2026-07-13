@@ -202,10 +202,10 @@ function HeroQuickForm() {
 }
 
 const heroTracks = [
-  { title: "GOLDEN HOUR", who: "@velvet_voice", city: "TOKYO · JP", time: "03:29", tag: "MP3 · 320" },
-  { title: "PERFECT DUET", who: "@karaoke_star", city: "PARIS · FR", time: "04:23", tag: "MP4 · 1080P" },
-  { title: "SHALLOW", who: "@midnight_choir", city: "AUSTIN · US", time: "03:36", tag: "MP3 · 320" },
-  { title: "MY HEART", who: "@nightingale", city: "SEOUL · KR", time: "04:41", tag: "M4A · LOSSLESS" },
+  { title: "GOLDEN HOUR", who: "@velvet_voice", city: "TOKYO · JP", time: "03:29", tag: "AUDIO · CDN" },
+  { title: "PERFECT DUET", who: "@karaoke_star", city: "PARIS · FR", time: "04:23", tag: "VIDEO · CDN" },
+  { title: "SHALLOW", who: "@midnight_choir", city: "AUSTIN · US", time: "03:36", tag: "AUDIO · CDN" },
+  { title: "MY HEART", who: "@nightingale", city: "SEOUL · KR", time: "04:41", tag: "VIDEO · CDN" },
 ];
 
 function useRotator(length: number, ms = 2600) {
