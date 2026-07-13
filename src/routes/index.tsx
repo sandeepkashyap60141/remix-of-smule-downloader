@@ -508,9 +508,9 @@ function Home() {
             {[
               { I: Zap, t: "BLAZING FAST", d: "Fetch and preview in under two seconds." },
               { I: Shield, t: "PRIVATE", d: "URLs and history live on your device — never uploaded." },
-              { I: Music, t: "STUDIO GRADE", d: "Up to 320 kbps audio. Zero re-encoding." },
+              { I: Music, t: "SOURCE QUALITY", d: "Direct from Smule's CDN. Zero re-encoding on our end." },
               { I: Globe, t: "EVERYWHERE", d: "Mac, Windows, iOS, Android — one link, all devices." },
-              { I: Video, t: "FULL HD", d: "1080p MP4 with synced audio, no watermarks." },
+              { I: Video, t: "OFFICIAL STREAM", d: "The file is Smule's own — we never re-host content." },
               { I: Download, t: "NO SIGNUP", d: "No account. No email. No cookie banner." },
               { I: Chrome, t: "EXTENSION", d: "Grab straight from Smule with one click." },
               { I: Sparkles, t: "OPEN SOURCE", d: "The extension code is on GitHub. Audit away." },
