@@ -63,6 +63,10 @@ export const Route = createFileRoute("/")({
       { property: "og:title", content: "SmuleGrab — Paste. Pick. Save." },
       { property: "og:description", content: "Free Smule downloader. Paste a link, get MP3 or MP4 in seconds." },
       { property: "og:url", content: "/" },
+      { property: "og:image", content: "/og-cover.webp" },
+      { property: "og:image:width", content: "1200" },
+      { property: "og:image:height", content: "640" },
+      { name: "twitter:image", content: "/og-cover.webp" },
     ],
     links: [{ rel: "canonical", href: "/" }],
     scripts: [
