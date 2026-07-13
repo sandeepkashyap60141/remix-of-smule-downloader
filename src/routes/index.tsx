@@ -59,10 +59,11 @@ const trending = [
 export const Route = createFileRoute("/")({
   head: () => ({
     meta: [
-      { title: "SmuleGrab — Paste. Pick. Save. The bold Smule downloader." },
-      { name: "description", content: "Paste any Smule link and save it as MP3 or MP4 in seconds. Free, private, and unmistakably designed." },
-      { property: "og:title", content: "SmuleGrab — Paste. Pick. Save." },
-      { property: "og:description", content: "Free Smule downloader. Paste a link, get MP3 or MP4 in seconds." },
+      { title: "Smule Downloader — Save Smule Songs, MP3 & Videos | SmuleGrab" },
+      { name: "description", content: "SmuleGrab is a free Smule downloader — paste any Smule link to grab Smule songs, Smule MP3 audio and Smule videos, streamed directly from Smule's own CDN." },
+      { name: "keywords", content: "smule downloader, smule song downloader, smule song download, smule video downloader, smule mp3 download, smule mp3 downloader, download smule songs, smule music downloader, smule audio downloader, save smule performance" },
+      { property: "og:title", content: "Smule Downloader — Save Smule Songs, MP3 & Videos" },
+      { property: "og:description", content: "Free Smule downloader. Paste a Smule link and save Smule songs as MP3 or MP4 — direct from Smule's CDN." },
       { property: "og:url", content: "/" },
       { property: "og:image", content: "/og-cover.webp" },
       { property: "og:image:width", content: "1200" },
