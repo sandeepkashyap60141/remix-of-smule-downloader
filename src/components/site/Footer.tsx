@@ -58,7 +58,7 @@ export function Footer() {
           <div className="md:col-span-2">
             <Link to="/" className="flex items-center gap-3">
               <LogoMark size={52} tone="light" />
-              <span className="font-display text-3xl uppercase">
+              <span className="font-display text-2xl uppercase md:text-3xl">
                 SMULE<span className="text-primary">·</span>DOWNLOADER
               </span>
             </Link>
