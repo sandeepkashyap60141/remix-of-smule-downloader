@@ -30,7 +30,7 @@ export function Header() {
         <div className="mx-auto flex max-w-[1400px] items-center justify-between gap-4 px-4 py-3 sm:px-6 sm:py-4">
           <Link to="/" className="flex min-w-0 items-center gap-2.5">
             <LogoMark />
-            <span className="truncate font-display text-lg uppercase tracking-tight sm:text-xl md:text-2xl">
+            <span className="truncate font-display text-sm uppercase tracking-tight sm:text-base md:text-lg lg:text-xl">
               SMULE<span className="text-primary">·</span>DOWNLOADER
             </span>
           </Link>
