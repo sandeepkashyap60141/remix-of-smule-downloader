@@ -59,10 +59,11 @@ const trending = [
 export const Route = createFileRoute("/")({
   head: () => ({
     meta: [
-      { title: "SmuleGrab — Paste. Pick. Save. The bold Smule downloader." },
-      { name: "description", content: "Paste any Smule link and save it as MP3 or MP4 in seconds. Free, private, and unmistakably designed." },
-      { property: "og:title", content: "SmuleGrab — Paste. Pick. Save." },
-      { property: "og:description", content: "Free Smule downloader. Paste a link, get MP3 or MP4 in seconds." },
+      { title: "Smule Downloader — Save Smule Songs, MP3 & Videos | SmuleGrab" },
+      { name: "description", content: "SmuleGrab is a free Smule downloader — paste any Smule link to grab Smule songs, Smule MP3 audio and Smule videos, streamed directly from Smule's own CDN." },
+      { name: "keywords", content: "smule downloader, smule song downloader, smule song download, smule video downloader, smule mp3 download, smule mp3 downloader, download smule songs, smule music downloader, smule audio downloader, save smule performance" },
+      { property: "og:title", content: "Smule Downloader — Save Smule Songs, MP3 & Videos" },
+      { property: "og:description", content: "Free Smule downloader. Paste a Smule link and save Smule songs as MP3 or MP4 — direct from Smule's CDN." },
       { property: "og:url", content: "/" },
       { property: "og:image", content: "/og-cover.webp" },
       { property: "og:image:width", content: "1200" },
@@ -383,8 +384,9 @@ function Home() {
             </h1>
 
             <p className="mt-5 max-w-xl text-sm text-body sm:text-base md:text-lg">
-              The fastest way to keep a <strong>Smule performance</strong> — MP3, MP4,
-              or a full profile archive. Streamed straight from Smule's CDN.
+              The fastest <strong>Smule downloader</strong> on the web — paste a link to grab
+              a <strong>Smule song</strong>, <strong>Smule MP3</strong> or <strong>Smule video</strong>,
+              streamed straight from Smule's own CDN.
             </p>
 
             {/* HERO FORM — lives only in the hero */}
@@ -444,6 +446,61 @@ function Home() {
           ))}
         </div>
       </section>
+
+      {/* ABOUT SMULEGRAB — SEO keyword-rich intro */}
+      <section id="about" className="border-y-2 border-foreground bg-background">
+        <div className="mx-auto grid max-w-[1280px] gap-12 px-4 py-24 sm:px-6 lg:grid-cols-[1fr_1.2fr] lg:items-start">
+          <div>
+            <span className="font-display text-xs uppercase tracking-widest text-primary">✦ ABOUT SMULEGRAB</span>
+            <h2 className="mt-3 font-display text-5xl uppercase leading-none md:text-6xl">
+              THE HONEST<br />
+              <span className="text-primary">SMULE DOWNLOADER.</span>
+            </h2>
+            <div className="mt-6 inline-flex items-center gap-2 border-2 border-foreground bg-secondary px-3 py-1.5 font-display text-[10px] uppercase tracking-widest shadow-[3px_3px_0_0_var(--foreground)]">
+              <Shield className="h-3 w-3 text-primary" /> CDN-ONLY · NO RE-HOSTING
+            </div>
+          </div>
+
+          <div className="space-y-5 text-base text-body md:text-lg">
+            <p>
+              <strong>SmuleGrab</strong> is a free, browser-based <strong>Smule downloader</strong> built
+              for singers, duet partners and karaoke fans who want to keep the takes that matter.
+              Paste any Smule link and the tool acts as a <strong>Smule song downloader</strong>,{" "}
+              <strong>Smule MP3 downloader</strong> and <strong>Smule video downloader</strong> in one place.
+            </p>
+            <p>
+              We don't host, transcode or re-encode a single second of audio. Every{" "}
+              <strong>Smule song download</strong> and <strong>Smule MP3 download</strong> is resolved
+              directly from Smule's own CDN — the same file your browser already streams — so
+              quality stays exactly as the original recording artist uploaded it.
+            </p>
+            <p>
+              Whether you're saving a solo cover, archiving a duet, or grabbing a full-HD performance
+              video, SmuleGrab keeps the flow simple: <em>paste, preview, save</em>. No account, no
+              ads, no tracking — just a clean, respectful way to <strong>download Smule songs</strong>{" "}
+              and videos when you need them offline.
+            </p>
+
+            <div className="grid gap-3 pt-4 sm:grid-cols-2">
+              {[
+                { I: Music, t: "Smule MP3 download", d: "Grab audio-only from any public Smule recording." },
+                { I: Video, t: "Smule video downloader", d: "Save synced MP4 performances in one click." },
+                { I: Shield, t: "Direct from Smule CDN", d: "We never re-host — the link goes straight to Smule." },
+                { I: Zap, t: "No login, no ads", d: "Fully private. Paste, preview, save. That's it." },
+              ].map(({ I, t, d }) => (
+                <div key={t} className="flex items-start gap-3 border-2 border-foreground bg-card p-4">
+                  <I className="mt-0.5 h-5 w-5 shrink-0 text-primary" />
+                  <div>
+                    <p className="font-display text-sm uppercase tracking-wider">{t}</p>
+                    <p className="mt-1 text-xs text-body-muted">{d}</p>
+                  </div>
+                </div>
+              ))}
+            </div>
+          </div>
+        </div>
+      </section>
+
 
       {/* SINGER SPOTLIGHT — image + copy */}
       <section className="border-y-2 border-foreground bg-secondary">
