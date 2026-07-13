@@ -234,29 +234,8 @@ function Home() {
             </div>
           </div>
 
-          <div className="relative mx-auto w-full max-w-[520px]">
-            <div className="absolute -left-3 -top-3 h-full w-full border-2 border-foreground bg-foreground" />
-            <div className="relative border-2 border-foreground bg-background">
-              <img
-                src={heroImg}
-                alt="Smule performance saved in a sunlit workspace"
-                width={1600}
-                height={2000}
-                className="aspect-[4/5] w-full object-cover"
-              />
-              <div className="flex items-center justify-between border-t-2 border-foreground bg-background px-4 py-2">
-                <span className="font-display text-sm uppercase">BELLAGIO · ITALY</span>
-                <span className="font-display text-xs uppercase text-foreground/60">SAVED · 04:23</span>
-              </div>
-            </div>
-            <div className="absolute -left-6 -top-6 flex h-20 w-20 -rotate-6 flex-col items-center justify-center border-2 border-foreground bg-secondary shadow-[3px_3px_0_0_var(--foreground)]">
-              <span className="font-display text-[10px] uppercase leading-none">LIVE</span>
-              <span className="font-display text-base uppercase leading-none">18:42</span>
-            </div>
-            <div className="absolute -bottom-4 -right-4 rotate-3 border-2 border-foreground bg-primary px-4 py-2 font-display text-xs uppercase tracking-wider text-primary-foreground shadow-[3px_3px_0_0_var(--foreground)]">
-              ✦ NOW SAVING
-            </div>
-          </div>
+          <HeroAnimatedStack />
+
         </div>
       </section>
 
