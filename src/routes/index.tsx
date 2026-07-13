@@ -351,40 +351,55 @@ function Home() {
   return (
     <>
       {/* HERO */}
-      <section className="relative overflow-hidden bg-background">
-        <div className="pointer-events-none absolute -right-8 top-8 hidden rotate-45 text-primary md:block">
-          <svg width="140" height="140" viewBox="0 0 100 100" fill="currentColor">
-            <path d="M50 5 L95 55 L60 55 L60 95 L40 95 L40 55 L5 55 Z" stroke="var(--foreground)" strokeWidth="3" />
-          </svg>
-        </div>
+      <section className="relative overflow-hidden border-b-2 border-foreground bg-background">
+        {/* soft dotted texture */}
+        <div
+          className="pointer-events-none absolute inset-0 opacity-[0.06]"
+          style={{
+            backgroundImage: "radial-gradient(var(--foreground) 1px, transparent 1px)",
+            backgroundSize: "22px 22px",
+          }}
+        />
+        {/* accent shape */}
+        <div className="pointer-events-none absolute -right-16 -top-16 hidden h-64 w-64 rotate-12 border-2 border-foreground bg-secondary shadow-[10px_10px_0_0_var(--foreground)] md:block" />
 
-        <div className="relative mx-auto grid max-w-[1400px] gap-16 px-6 pb-24 pt-16 lg:grid-cols-[1.15fr_1fr] lg:items-center lg:pt-24">
+        <div className="relative mx-auto grid max-w-[1280px] items-center gap-10 px-4 pb-16 pt-10 sm:px-6 lg:grid-cols-[1.1fr_1fr] lg:gap-14 lg:pb-20 lg:pt-16">
           <div>
-            <span className="inline-flex items-center gap-2 border-2 border-foreground bg-secondary px-3 py-1.5 font-display text-xs uppercase tracking-wider shadow-[3px_3px_0_0_var(--foreground)]">
-              <span className="h-2 w-2 rounded-full bg-primary" /> NO LOGIN. NO ADS.
+            <span className="inline-flex items-center gap-2 border-2 border-foreground bg-secondary px-3 py-1.5 font-display text-[10px] uppercase tracking-widest shadow-[3px_3px_0_0_var(--foreground)]">
+              <span className="h-1.5 w-1.5 rounded-full bg-primary" /> NO LOGIN · NO ADS · CDN STREAM
             </span>
-            <h1 className="mt-8 font-display text-[3.5rem] uppercase leading-[0.9] tracking-tight md:text-[6rem] lg:text-[7rem]">
-              PASTE.<br />
-              PICK.<br />
-              <span className="text-primary">SAVE IT.</span>
+
+            <h1 className="mt-5 font-display uppercase leading-[0.92] tracking-tight text-[2.6rem] sm:text-[3.4rem] md:text-[4.2rem] lg:text-[4.8rem] xl:text-[5.4rem]">
+              PASTE.{" "}
+              <span className="inline-block">PICK.</span>{" "}
+              <span className="relative inline-block text-primary">
+                SAVE IT.
+                <span
+                  aria-hidden="true"
+                  className="absolute -bottom-2 left-0 h-2 w-full bg-primary/25"
+                />
+              </span>
             </h1>
-            <p className="mt-8 max-w-xl text-base text-body md:text-lg">
-              Ten absurdly simple ways to grab any <strong>Smule performance</strong> — save as
-              MP3, MP4, or an entire profile archive without leaving your chair.
+
+            <p className="mt-5 max-w-xl text-sm text-body sm:text-base md:text-lg">
+              The fastest way to keep a <strong>Smule performance</strong> — MP3, MP4,
+              or a full profile archive. Streamed straight from Smule's CDN.
             </p>
 
             {/* HERO FORM — lives only in the hero */}
             <HeroQuickForm />
 
-            <div className="mt-6 flex flex-wrap items-center gap-6 font-display text-[11px] uppercase tracking-widest text-foreground/60">
-              <span className="flex items-center gap-2"><Check className="h-3.5 w-3.5 text-primary" /> 2M+ SONGS SAVED</span>
-              <span className="flex items-center gap-2"><Check className="h-3.5 w-3.5 text-primary" /> 4.8/5 RATING</span>
-              <span className="flex items-center gap-2"><Check className="h-3.5 w-3.5 text-primary" /> 100% PRIVATE</span>
+            <div className="mt-5 flex flex-wrap items-center gap-x-5 gap-y-2 font-display text-[10px] uppercase tracking-widest text-body-muted">
+              <span className="flex items-center gap-1.5"><Check className="h-3 w-3 text-primary" /> 2M+ SAVES</span>
+              <span className="flex items-center gap-1.5"><Check className="h-3 w-3 text-primary" /> 4.8/5 RATING</span>
+              <span className="flex items-center gap-1.5"><Check className="h-3 w-3 text-primary" /> 100% PRIVATE</span>
+              <span className="flex items-center gap-1.5"><Check className="h-3 w-3 text-primary" /> FREE FOREVER</span>
             </div>
           </div>
 
-          <HeroAnimatedStack />
-
+          <div className="mx-auto w-full max-w-[420px] lg:max-w-[440px]">
+            <HeroAnimatedStack />
+          </div>
         </div>
       </section>
 
