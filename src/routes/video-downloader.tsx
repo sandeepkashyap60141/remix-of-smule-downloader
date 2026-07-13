@@ -6,10 +6,10 @@ import { PageHeader } from "../components/site/PageHeader";
 export const Route = createFileRoute("/video-downloader")({
   head: () => ({
     meta: [
-      { title: "Smule Video Downloader — HD MP4 | SmuleGrab" },
-      { name: "description", content: "Save Smule duets and solo videos as full-HD MP4 files with synced audio." },
+      { title: "Smule Video Downloader — Direct CDN link | SmuleGrab" },
+      { name: "description", content: "Resolve the direct video CDN link Smule already serves for any public performance. We don't re-host or re-encode the file." },
       { property: "og:title", content: "Smule Video Downloader — SmuleGrab" },
-      { property: "og:description", content: "Full-HD MP4 downloads from any Smule performance." },
+      { property: "og:description", content: "Direct video CDN links from Smule's own servers." },
       { property: "og:url", content: "/video-downloader" },
     ],
     links: [{ rel: "canonical", href: "/video-downloader" }],
@@ -22,16 +22,16 @@ function VideoPage() {
     <>
       <PageHeader
         eyebrow="Video downloader"
-        title="Full HD Smule videos."
-        description="Grab duet performances as MP4 with synced audio — perfect for reshares and archives."
+        title="Video, straight from Smule."
+        description="We give you the direct video CDN link Smule already serves — no re-hosting, no conversion. Resolution and quality match the source exactly."
       />
       <section className="mx-auto max-w-5xl px-6 py-16">
         <Downloader />
         <div className="mt-16 grid gap-6 md:grid-cols-3">
           {[
-            ["1080p", "Highest resolution Smule delivers."],
-            ["Synced audio", "Video and audio stay perfectly in sync."],
-            ["Share-ready", "Drop into TikTok, Reels, or YouTube."],
+            ["Source resolution", "Whatever Smule delivers for that performance — untouched."],
+            ["Synced audio", "The original stream — video and audio stay in sync."],
+            ["Official CDN", "The link points at Smule's servers, not ours."],
           ].map(([t, d]) => (
             <div key={t} className="glass rounded-3xl p-6">
               <Video className="h-6 w-6 text-primary" />

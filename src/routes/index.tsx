@@ -25,7 +25,8 @@ const faqs = [
   ["Where are my files stored?", "In demo mode, previews are held in memory. History is local — nothing is uploaded."],
   ["Is my link kept private?", "Yes. We never log or store the URLs you paste."],
   ["Do you offer a browser extension?", "Yes. Chrome, Edge, and Firefox extensions are on the extension page."],
-  ["What quality do I get?", "The highest the source offers — up to 320 kbps audio and 1080p video."],
+  ["What quality do I get?", "Exactly what Smule serves. We resolve the direct CDN link from Smule's own servers and pass it to you — no transcoding, no quality changes."],
+  ["Do you host the downloads?", "No. For site safety and to respect Smule's platform, we never re-host files. We only surface the direct CDN URL Smule already streams to your browser."],
 ] as const;
 
 const testimonials = [
@@ -201,10 +202,10 @@ function HeroQuickForm() {
 }
 
 const heroTracks = [
-  { title: "GOLDEN HOUR", who: "@velvet_voice", city: "TOKYO · JP", time: "03:29", tag: "MP3 · 320" },
-  { title: "PERFECT DUET", who: "@karaoke_star", city: "PARIS · FR", time: "04:23", tag: "MP4 · 1080P" },
-  { title: "SHALLOW", who: "@midnight_choir", city: "AUSTIN · US", time: "03:36", tag: "MP3 · 320" },
-  { title: "MY HEART", who: "@nightingale", city: "SEOUL · KR", time: "04:41", tag: "M4A · LOSSLESS" },
+  { title: "GOLDEN HOUR", who: "@velvet_voice", city: "TOKYO · JP", time: "03:29", tag: "AUDIO · CDN" },
+  { title: "PERFECT DUET", who: "@karaoke_star", city: "PARIS · FR", time: "04:23", tag: "VIDEO · CDN" },
+  { title: "SHALLOW", who: "@midnight_choir", city: "AUSTIN · US", time: "03:36", tag: "AUDIO · CDN" },
+  { title: "MY HEART", who: "@nightingale", city: "SEOUL · KR", time: "04:41", tag: "VIDEO · CDN" },
 ];
 
 function useRotator(length: number, ms = 2600) {
@@ -404,7 +405,7 @@ function Home() {
       </section>
 
       {/* MARQUEE */}
-      <Marquee items={["MP3", "MP4", "M4A", "WAV", "1080P", "320KBPS", "PRIVATE", "NO ADS", "FREE"]} />
+      <Marquee items={["DIRECT CDN LINK", "NO RE-HOSTING", "NO TRANSCODING", "SOURCE QUALITY", "PRIVATE", "NO ADS", "FREE"]} />
 
       {/* THREE MODES */}
       <section id="modes" className="mx-auto max-w-[1400px] px-4 sm:px-6 py-24">
@@ -463,13 +464,14 @@ function Home() {
             </h2>
             <p className="mt-6 max-w-lg text-body">
               That one duet at 2am where the harmony finally landed. The birthday cover your niece
-              belted with zero fear. SmuleGrab keeps those seconds forever — original quality,
-              zero re-encoding, no watermark on top.
+              belted with zero fear. SmuleGrab keeps those seconds accessible — the direct link
+              comes from Smule's own CDN, so the file is exactly what Smule serves. Nothing
+              re-hosted, nothing re-encoded.
             </p>
             <ul className="mt-8 grid gap-4 sm:grid-cols-2">
               {[
-                { I: Music, t: "Lossless audio", d: "Save covers as 320 kbps MP3 or Pro-only WAV." },
-                { I: Video, t: "Full duet video", d: "1080p MP4 with the split-screen intact." },
+                { I: Music, t: "Direct CDN link", d: "Resolved straight from Smule's official servers." },
+                { I: Video, t: "Untouched file", d: "No transcoding — quality matches the source." },
                 { I: Clock, t: "Preview in 2s", d: "See a card before you commit to saving." },
                 { I: Heart, t: "Metadata kept", d: "Title, artist, and duration written on file." },
               ].map(({ I, t, d }) => (
@@ -506,9 +508,9 @@ function Home() {
             {[
               { I: Zap, t: "BLAZING FAST", d: "Fetch and preview in under two seconds." },
               { I: Shield, t: "PRIVATE", d: "URLs and history live on your device — never uploaded." },
-              { I: Music, t: "STUDIO GRADE", d: "Up to 320 kbps audio. Zero re-encoding." },
+              { I: Music, t: "SOURCE QUALITY", d: "Direct from Smule's CDN. Zero re-encoding on our end." },
               { I: Globe, t: "EVERYWHERE", d: "Mac, Windows, iOS, Android — one link, all devices." },
-              { I: Video, t: "FULL HD", d: "1080p MP4 with synced audio, no watermarks." },
+              { I: Video, t: "OFFICIAL STREAM", d: "The file is Smule's own — we never re-host content." },
               { I: Download, t: "NO SIGNUP", d: "No account. No email. No cookie banner." },
               { I: Chrome, t: "EXTENSION", d: "Grab straight from Smule with one click." },
               { I: Sparkles, t: "OPEN SOURCE", d: "The extension code is on GitHub. Audit away." },
