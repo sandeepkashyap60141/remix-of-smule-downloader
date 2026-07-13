@@ -1,6 +1,7 @@
 import { createFileRoute } from "@tanstack/react-router";
 import { PageHeader } from "../components/site/PageHeader";
 import { Chrome, Download, Package, Play, MousePointerClick } from "lucide-react";
+import extensionZip from "../assets/smule-downloader-extension.zip.asset.json";
 
 export const Route = createFileRoute("/browser-extension")({
   head: () => ({
