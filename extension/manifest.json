@@ -1,0 +1,36 @@
+{
+  "manifest_version": 3,
+  "name": "Smule Downloader",
+  "version": "1.0.0",
+  "description": "Grab the direct MP3/MP4 CDN link from any Smule performance page.",
+  "permissions": ["webRequest", "storage", "downloads", "activeTab", "tabs", "scripting"],
+  "host_permissions": [
+    "*://*.smule.com/*",
+    "*://*.cloudfront.net/*",
+    "*://*.amazonaws.com/*",
+    "*://*.smcdn.co/*",
+    "*://*.smule-cdn.com/*",
+    "*://*.smxd.io/*"
+  ],
+  "background": { "service_worker": "background.js" },
+  "action": {
+    "default_popup": "popup.html",
+    "default_icon": {
+      "16": "icons/icon.png",
+      "48": "icons/icon.png",
+      "128": "icons/icon.png"
+    }
+  },
+  "icons": {
+    "16": "icons/icon.png",
+    "48": "icons/icon.png",
+    "128": "icons/icon.png"
+  },
+  "content_scripts": [
+    {
+      "matches": ["*://*.smule.com/*"],
+      "js": ["content.js"],
+      "run_at": "document_idle"
+    }
+  ]
+}
