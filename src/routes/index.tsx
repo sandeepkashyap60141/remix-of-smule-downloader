@@ -39,7 +39,7 @@ const testimonials = [
 const modes = [
   { n: "01", tag: "FOR SINGERS", title: "AUDIO GRAB", desc: "Save your covers as pristine MP3 with metadata preserved.", to: "/audio-downloader" as const, img: cardAudio, rotate: "-rotate-2" },
   { n: "02", tag: "FOR CREATORS", title: "VIDEO GRAB", desc: "Grab full HD duet videos with synced audio, ready to reshare.", to: "/video-downloader" as const, img: cardVideo, rotate: "rotate-1" },
-  { n: "03", tag: "FOR COLLECTORS", title: "PROFILE GRAB", desc: "Archive an entire artist's public catalog in one sitting.", to: "/profile-downloader" as const, img: cardCollection, rotate: "-rotate-1" },
+  { n: "03", tag: "COMING SOON · IN DEVELOPMENT", title: "PROFILE GRAB", desc: "Bulk profile archiving is still under construction — not fully working yet. Preview the flow.", to: "/profile-downloader" as const, img: cardCollection, rotate: "-rotate-1" },
 ];
 
 const genres = [
