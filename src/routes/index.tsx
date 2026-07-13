@@ -25,7 +25,8 @@ const faqs = [
   ["Where are my files stored?", "In demo mode, previews are held in memory. History is local — nothing is uploaded."],
   ["Is my link kept private?", "Yes. We never log or store the URLs you paste."],
   ["Do you offer a browser extension?", "Yes. Chrome, Edge, and Firefox extensions are on the extension page."],
-  ["What quality do I get?", "The highest the source offers — up to 320 kbps audio and 1080p video."],
+  ["What quality do I get?", "Exactly what Smule serves. We resolve the direct CDN link from Smule's own servers and pass it to you — no transcoding, no quality changes."],
+  ["Do you host the downloads?", "No. For site safety and to respect Smule's platform, we never re-host files. We only surface the direct CDN URL Smule already streams to your browser."],
 ] as const;
 
 const testimonials = [
