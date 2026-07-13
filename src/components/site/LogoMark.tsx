@@ -9,15 +9,15 @@ export function LogoMark({
   tone?: Tone;
   className?: string;
 }) {
-  // dark tone: black badge, orange glyph (for light backgrounds — header)
-  // light tone: orange badge, cream glyph (for dark backgrounds — footer)
-  const badgeBg = tone === "dark" ? "var(--foreground)" : "var(--primary)";
-  const glyph = tone === "dark" ? "var(--primary)" : "var(--background)";
+  // dark tone: orange badge, cream glyph (for light backgrounds — header)
+  // light tone: cream badge, orange glyph (for dark backgrounds — footer)
+  const badgeBg = tone === "dark" ? "var(--primary)" : "var(--background)";
+  const glyph = tone === "dark" ? "var(--background)" : "var(--primary)";
   const stroke = "var(--foreground)";
   const shadow =
     tone === "dark"
-      ? "3px 3px 0 0 var(--primary)"
-      : "3px 3px 0 0 var(--background)";
+      ? "3px 3px 0 0 var(--foreground)"
+      : "3px 3px 0 0 var(--primary)";
 
   return (
     <span
