@@ -9,8 +9,92 @@
 // Additionally, you should also exclude this file from your linter and/or formatter to prevent it from being checked or modified.
 
 import { Route as rootRouteImport } from './routes/__root'
+import { Route as VideoDownloaderRouteImport } from './routes/video-downloader'
+import { Route as SitemapDotxmlRouteImport } from './routes/sitemap[.]xml'
+import { Route as ReviewsRouteImport } from './routes/reviews'
+import { Route as ProfileDownloaderRouteImport } from './routes/profile-downloader'
+import { Route as PricingRouteImport } from './routes/pricing'
+import { Route as MobileAppRouteImport } from './routes/mobile-app'
+import { Route as HelpCenterRouteImport } from './routes/help-center'
+import { Route as FaqRouteImport } from './routes/faq'
+import { Route as DownloadRouteImport } from './routes/download'
+import { Route as ContactRouteImport } from './routes/contact'
+import { Route as ChangelogRouteImport } from './routes/changelog'
+import { Route as BrowserExtensionRouteImport } from './routes/browser-extension'
+import { Route as AudioDownloaderRouteImport } from './routes/audio-downloader'
+import { Route as AboutRouteImport } from './routes/about'
 import { Route as IndexRouteImport } from './routes/index'
 
+const VideoDownloaderRoute = VideoDownloaderRouteImport.update({
+  id: '/video-downloader',
+  path: '/video-downloader',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const SitemapDotxmlRoute = SitemapDotxmlRouteImport.update({
+  id: '/sitemap.xml',
+  path: '/sitemap.xml',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const ReviewsRoute = ReviewsRouteImport.update({
+  id: '/reviews',
+  path: '/reviews',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const ProfileDownloaderRoute = ProfileDownloaderRouteImport.update({
+  id: '/profile-downloader',
+  path: '/profile-downloader',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const PricingRoute = PricingRouteImport.update({
+  id: '/pricing',
+  path: '/pricing',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const MobileAppRoute = MobileAppRouteImport.update({
+  id: '/mobile-app',
+  path: '/mobile-app',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const HelpCenterRoute = HelpCenterRouteImport.update({
+  id: '/help-center',
+  path: '/help-center',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const FaqRoute = FaqRouteImport.update({
+  id: '/faq',
+  path: '/faq',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const DownloadRoute = DownloadRouteImport.update({
+  id: '/download',
+  path: '/download',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const ContactRoute = ContactRouteImport.update({
+  id: '/contact',
+  path: '/contact',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const ChangelogRoute = ChangelogRouteImport.update({
+  id: '/changelog',
+  path: '/changelog',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const BrowserExtensionRoute = BrowserExtensionRouteImport.update({
+  id: '/browser-extension',
+  path: '/browser-extension',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const AudioDownloaderRoute = AudioDownloaderRouteImport.update({
+  id: '/audio-downloader',
+  path: '/audio-downloader',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const AboutRoute = AboutRouteImport.update({
+  id: '/about',
+  path: '/about',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const IndexRoute = IndexRouteImport.update({
   id: '/',
   path: '/',
@@ -19,28 +103,228 @@ const IndexRoute = IndexRouteImport.update({
 
 export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
+  '/about': typeof AboutRoute
+  '/audio-downloader': typeof AudioDownloaderRoute
+  '/browser-extension': typeof BrowserExtensionRoute
+  '/changelog': typeof ChangelogRoute
+  '/contact': typeof ContactRoute
+  '/download': typeof DownloadRoute
+  '/faq': typeof FaqRoute
+  '/help-center': typeof HelpCenterRoute
+  '/mobile-app': typeof MobileAppRoute
+  '/pricing': typeof PricingRoute
+  '/profile-downloader': typeof ProfileDownloaderRoute
+  '/reviews': typeof ReviewsRoute
+  '/sitemap.xml': typeof SitemapDotxmlRoute
+  '/video-downloader': typeof VideoDownloaderRoute
 }
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
+  '/about': typeof AboutRoute
+  '/audio-downloader': typeof AudioDownloaderRoute
+  '/browser-extension': typeof BrowserExtensionRoute
+  '/changelog': typeof ChangelogRoute
+  '/contact': typeof ContactRoute
+  '/download': typeof DownloadRoute
+  '/faq': typeof FaqRoute
+  '/help-center': typeof HelpCenterRoute
+  '/mobile-app': typeof MobileAppRoute
+  '/pricing': typeof PricingRoute
+  '/profile-downloader': typeof ProfileDownloaderRoute
+  '/reviews': typeof ReviewsRoute
+  '/sitemap.xml': typeof SitemapDotxmlRoute
+  '/video-downloader': typeof VideoDownloaderRoute
 }
 export interface FileRoutesById {
   __root__: typeof rootRouteImport
   '/': typeof IndexRoute
+  '/about': typeof AboutRoute
+  '/audio-downloader': typeof AudioDownloaderRoute
+  '/browser-extension': typeof BrowserExtensionRoute
+  '/changelog': typeof ChangelogRoute
+  '/contact': typeof ContactRoute
+  '/download': typeof DownloadRoute
+  '/faq': typeof FaqRoute
+  '/help-center': typeof HelpCenterRoute
+  '/mobile-app': typeof MobileAppRoute
+  '/pricing': typeof PricingRoute
+  '/profile-downloader': typeof ProfileDownloaderRoute
+  '/reviews': typeof ReviewsRoute
+  '/sitemap.xml': typeof SitemapDotxmlRoute
+  '/video-downloader': typeof VideoDownloaderRoute
 }
 export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
-  fullPaths: '/'
+  fullPaths:
+    | '/'
+    | '/about'
+    | '/audio-downloader'
+    | '/browser-extension'
+    | '/changelog'
+    | '/contact'
+    | '/download'
+    | '/faq'
+    | '/help-center'
+    | '/mobile-app'
+    | '/pricing'
+    | '/profile-downloader'
+    | '/reviews'
+    | '/sitemap.xml'
+    | '/video-downloader'
   fileRoutesByTo: FileRoutesByTo
-  to: '/'
-  id: '__root__' | '/'
+  to:
+    | '/'
+    | '/about'
+    | '/audio-downloader'
+    | '/browser-extension'
+    | '/changelog'
+    | '/contact'
+    | '/download'
+    | '/faq'
+    | '/help-center'
+    | '/mobile-app'
+    | '/pricing'
+    | '/profile-downloader'
+    | '/reviews'
+    | '/sitemap.xml'
+    | '/video-downloader'
+  id:
+    | '__root__'
+    | '/'
+    | '/about'
+    | '/audio-downloader'
+    | '/browser-extension'
+    | '/changelog'
+    | '/contact'
+    | '/download'
+    | '/faq'
+    | '/help-center'
+    | '/mobile-app'
+    | '/pricing'
+    | '/profile-downloader'
+    | '/reviews'
+    | '/sitemap.xml'
+    | '/video-downloader'
   fileRoutesById: FileRoutesById
 }
 export interface RootRouteChildren {
   IndexRoute: typeof IndexRoute
+  AboutRoute: typeof AboutRoute
+  AudioDownloaderRoute: typeof AudioDownloaderRoute
+  BrowserExtensionRoute: typeof BrowserExtensionRoute
+  ChangelogRoute: typeof ChangelogRoute
+  ContactRoute: typeof ContactRoute
+  DownloadRoute: typeof DownloadRoute
+  FaqRoute: typeof FaqRoute
+  HelpCenterRoute: typeof HelpCenterRoute
+  MobileAppRoute: typeof MobileAppRoute
+  PricingRoute: typeof PricingRoute
+  ProfileDownloaderRoute: typeof ProfileDownloaderRoute
+  ReviewsRoute: typeof ReviewsRoute
+  SitemapDotxmlRoute: typeof SitemapDotxmlRoute
+  VideoDownloaderRoute: typeof VideoDownloaderRoute
 }
 
 declare module '@tanstack/react-router' {
   interface FileRoutesByPath {
+    '/video-downloader': {
+      id: '/video-downloader'
+      path: '/video-downloader'
+      fullPath: '/video-downloader'
+      preLoaderRoute: typeof VideoDownloaderRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/sitemap.xml': {
+      id: '/sitemap.xml'
+      path: '/sitemap.xml'
+      fullPath: '/sitemap.xml'
+      preLoaderRoute: typeof SitemapDotxmlRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/reviews': {
+      id: '/reviews'
+      path: '/reviews'
+      fullPath: '/reviews'
+      preLoaderRoute: typeof ReviewsRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/profile-downloader': {
+      id: '/profile-downloader'
+      path: '/profile-downloader'
+      fullPath: '/profile-downloader'
+      preLoaderRoute: typeof ProfileDownloaderRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/pricing': {
+      id: '/pricing'
+      path: '/pricing'
+      fullPath: '/pricing'
+      preLoaderRoute: typeof PricingRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/mobile-app': {
+      id: '/mobile-app'
+      path: '/mobile-app'
+      fullPath: '/mobile-app'
+      preLoaderRoute: typeof MobileAppRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/help-center': {
+      id: '/help-center'
+      path: '/help-center'
+      fullPath: '/help-center'
+      preLoaderRoute: typeof HelpCenterRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/faq': {
+      id: '/faq'
+      path: '/faq'
+      fullPath: '/faq'
+      preLoaderRoute: typeof FaqRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/download': {
+      id: '/download'
+      path: '/download'
+      fullPath: '/download'
+      preLoaderRoute: typeof DownloadRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/contact': {
+      id: '/contact'
+      path: '/contact'
+      fullPath: '/contact'
+      preLoaderRoute: typeof ContactRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/changelog': {
+      id: '/changelog'
+      path: '/changelog'
+      fullPath: '/changelog'
+      preLoaderRoute: typeof ChangelogRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/browser-extension': {
+      id: '/browser-extension'
+      path: '/browser-extension'
+      fullPath: '/browser-extension'
+      preLoaderRoute: typeof BrowserExtensionRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/audio-downloader': {
+      id: '/audio-downloader'
+      path: '/audio-downloader'
+      fullPath: '/audio-downloader'
+      preLoaderRoute: typeof AudioDownloaderRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/about': {
+      id: '/about'
+      path: '/about'
+      fullPath: '/about'
+      preLoaderRoute: typeof AboutRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/': {
       id: '/'
       path: '/'
@@ -53,17 +337,21 @@ declare module '@tanstack/react-router' {
 
 const rootRouteChildren: RootRouteChildren = {
   IndexRoute: IndexRoute,
+  AboutRoute: AboutRoute,
+  AudioDownloaderRoute: AudioDownloaderRoute,
+  BrowserExtensionRoute: BrowserExtensionRoute,
+  ChangelogRoute: ChangelogRoute,
+  ContactRoute: ContactRoute,
+  DownloadRoute: DownloadRoute,
+  FaqRoute: FaqRoute,
+  HelpCenterRoute: HelpCenterRoute,
+  MobileAppRoute: MobileAppRoute,
+  PricingRoute: PricingRoute,
+  ProfileDownloaderRoute: ProfileDownloaderRoute,
+  ReviewsRoute: ReviewsRoute,
+  SitemapDotxmlRoute: SitemapDotxmlRoute,
+  VideoDownloaderRoute: VideoDownloaderRoute,
 }
 export const routeTree = rootRouteImport
   ._addFileChildren(rootRouteChildren)
   ._addFileTypes<FileRouteTypes>()
-
-import type { getRouter } from './router.tsx'
-import type { startInstance } from './start.ts'
-declare module '@tanstack/react-start' {
-  interface Register {
-    ssr: true
-    router: Awaited<ReturnType<typeof getRouter>>
-    config: Awaited<ReturnType<typeof startInstance.getOptions>>
-  }
-}

@@ -1,0 +1,49 @@
+import { createFileRoute } from "@tanstack/react-router";
+import { Music, Check } from "lucide-react";
+import { Downloader } from "../components/site/Downloader";
+import { PageHeader } from "../components/site/PageHeader";
+
+export const Route = createFileRoute("/audio-downloader")({
+  head: () => ({
+    meta: [
+      { title: "Smule Audio Downloader — MP3 in seconds | SmuleGrab" },
+      { name: "description", content: "Save Smule performances as high-quality MP3 files — up to 320 kbps, metadata preserved." },
+      { property: "og:title", content: "Smule Audio Downloader — SmuleGrab" },
+      { property: "og:description", content: "High-quality MP3 exports from any Smule link." },
+      { property: "og:url", content: "/audio-downloader" },
+    ],
+    links: [{ rel: "canonical", href: "/audio-downloader" }],
+  }),
+  component: AudioPage,
+});
+
+function AudioPage() {
+  return (
+    <>
+      <PageHeader
+        eyebrow="Audio downloader"
+        title="MP3 audio, studio quality."
+        description="Save Smule covers as pristine MP3 files. Up to 320 kbps, metadata preserved, no re-encoding."
+      />
+      <section className="mx-auto max-w-5xl px-6 py-16">
+        <Downloader />
+        <div className="mt-16 grid gap-6 md:grid-cols-3">
+          {[
+            ["320 kbps", "The highest bitrate MP3 supports."],
+            ["ID3 tags", "Title, artist, and cover art baked in."],
+            ["No watermark", "Just the audio, exactly as recorded."],
+          ].map(([t, d]) => (
+            <div key={t} className="glass rounded-3xl p-6">
+              <Music className="h-6 w-6 text-primary" />
+              <h3 className="mt-4 font-display text-xl font-semibold">{t}</h3>
+              <p className="mt-2 text-sm text-muted-foreground">{d}</p>
+              <div className="mt-4 flex items-center gap-2 text-xs text-muted-foreground">
+                <Check className="h-3 w-3 text-primary" /> Included on Free
+              </div>
+            </div>
+          ))}
+        </div>
+      </section>
+    </>
+  );
+}

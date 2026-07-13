@@ -1,0 +1,49 @@
+import { createFileRoute } from "@tanstack/react-router";
+import { Video, Check } from "lucide-react";
+import { Downloader } from "../components/site/Downloader";
+import { PageHeader } from "../components/site/PageHeader";
+
+export const Route = createFileRoute("/video-downloader")({
+  head: () => ({
+    meta: [
+      { title: "Smule Video Downloader — HD MP4 | SmuleGrab" },
+      { name: "description", content: "Save Smule duets and solo videos as full-HD MP4 files with synced audio." },
+      { property: "og:title", content: "Smule Video Downloader — SmuleGrab" },
+      { property: "og:description", content: "Full-HD MP4 downloads from any Smule performance." },
+      { property: "og:url", content: "/video-downloader" },
+    ],
+    links: [{ rel: "canonical", href: "/video-downloader" }],
+  }),
+  component: VideoPage,
+});
+
+function VideoPage() {
+  return (
+    <>
+      <PageHeader
+        eyebrow="Video downloader"
+        title="Full HD Smule videos."
+        description="Grab duet performances as MP4 with synced audio — perfect for reshares and archives."
+      />
+      <section className="mx-auto max-w-5xl px-6 py-16">
+        <Downloader />
+        <div className="mt-16 grid gap-6 md:grid-cols-3">
+          {[
+            ["1080p", "Highest resolution Smule delivers."],
+            ["Synced audio", "Video and audio stay perfectly in sync."],
+            ["Share-ready", "Drop into TikTok, Reels, or YouTube."],
+          ].map(([t, d]) => (
+            <div key={t} className="glass rounded-3xl p-6">
+              <Video className="h-6 w-6 text-primary" />
+              <h3 className="mt-4 font-display text-xl font-semibold">{t}</h3>
+              <p className="mt-2 text-sm text-muted-foreground">{d}</p>
+              <div className="mt-4 flex items-center gap-2 text-xs text-muted-foreground">
+                <Check className="h-3 w-3 text-primary" /> Included on Free
+              </div>
+            </div>
+          ))}
+        </div>
+      </section>
+    </>
+  );
+}
