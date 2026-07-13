@@ -114,11 +114,11 @@ function useCountUp(target: number, duration = 1400) {
 function Counter({ value, suffix, label }: { value: number; suffix?: string; label: string }) {
   const n = useCountUp(value);
   return (
-    <div>
-      <div className="font-display text-5xl uppercase md:text-7xl">
+    <div className="border-2 border-foreground bg-background p-4 text-center shadow-[3px_3px_0_0_var(--foreground)] sm:p-5 sm:text-left sm:border-0 sm:bg-transparent sm:p-0 sm:shadow-none">
+      <div className="font-display text-3xl uppercase leading-none sm:text-5xl md:text-6xl lg:text-7xl">
         {n.toLocaleString()}{suffix}
       </div>
-      <p className="mt-2 font-display text-xs uppercase tracking-widest text-foreground/60">{label}</p>
+      <p className="mt-2 font-display text-[10px] uppercase tracking-widest text-body-muted sm:text-xs">{label}</p>
     </div>
   );
 }
