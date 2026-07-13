@@ -527,7 +527,7 @@ function Home() {
 
       {/* COUNTERS */}
       <section className="mx-auto max-w-[1400px] px-4 sm:px-6 pb-24">
-        <div className="grid gap-10 border-2 border-foreground bg-secondary p-10 shadow-[8px_8px_0_0_var(--foreground)] md:grid-cols-4">
+        <div className="grid grid-cols-2 gap-4 border-2 border-foreground bg-secondary p-5 shadow-[6px_6px_0_0_var(--foreground)] sm:gap-8 sm:p-8 md:grid-cols-4 md:gap-10 md:p-10 md:shadow-[8px_8px_0_0_var(--foreground)]">
           <Counter value={2100000} suffix="+" label="Songs saved" />
           <Counter value={143000} suffix="+" label="Happy singers" />
           <Counter value={98} suffix="%" label="Satisfaction rate" />
