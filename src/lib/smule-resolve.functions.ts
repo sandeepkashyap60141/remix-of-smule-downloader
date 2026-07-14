@@ -2,6 +2,9 @@ import { createServerFn } from "@tanstack/react-start";
 
 const BOT_UA =
   "Mozilla/5.0 (compatible; Googlebot/2.1; +http://www.google.com/bot.html)";
+const BROWSER_UA =
+  "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/124.0.0.0 Safari/537.36";
+const FB_UA = "facebookexternalhit/1.1 (+http://www.facebook.com/externalhit_uatext.php)";
 
 const decode = (s: string) =>
   s
@@ -9,10 +12,12 @@ const decode = (s: string) =>
     .replace(/&lt;/g, "<")
     .replace(/&gt;/g, ">")
     .replace(/&quot;/g, '"')
-    .replace(/&#39;/g, "'");
+    .replace(/&#39;/g, "'")
+    .replace(/\\u002F/gi, "/")
+    .replace(/\\\//g, "/");
 
-function pickMeta(html: string, key: string, attr: "property" | "name"): string | null {
-  // matches <meta property="og:x" content="..."> in any attr order
+/** Method A — strict attr-order meta tag match */
+function metaByAttr(html: string, key: string, attr: "property" | "name"): string | null {
   const re = new RegExp(
     `<meta[^>]*${attr}=["']${key.replace(/[.*+?^${}()|[\]\\]/g, "\\$&")}["'][^>]*>`,
     "i",
@@ -23,18 +28,76 @@ function pickMeta(html: string, key: string, attr: "property" | "name"): string 
   return content ? decode(content) : null;
 }
 
-async function botFetch(url: string): Promise<string> {
+/** Method B — reversed attribute order (content before property/name) */
+function metaReversed(html: string, key: string): string | null {
+  const re = new RegExp(
+    `<meta[^>]*content=["']([^"']+)["'][^>]*(?:property|name)=["']${key.replace(/[.*+?^${}()|[\]\\]/g, "\\$&")}["']`,
+    "i",
+  );
+  return html.match(re)?.[1] ? decode(html.match(re)![1]) : null;
+}
+
+/** Method C — any meta with that key regardless of attribute order */
+function metaAny(html: string, key: string): string | null {
+  const escaped = key.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+  const re = new RegExp(`<meta\\b[^>]*\\b(?:property|name)=["']${escaped}["'][^>]*>`, "i");
+  const tag = html.match(re)?.[0];
+  if (!tag) return null;
+  return tag.match(/content=["']([^"']+)["']/i)?.[1] ?? null;
+}
+
+/** Method D — link rel= (used for some image variants) */
+function linkRel(html: string, rel: string): string | null {
+  const re = new RegExp(`<link[^>]*rel=["']${rel}["'][^>]*>`, "i");
+  const tag = html.match(re)?.[0];
+  if (!tag) return null;
+  const href = tag.match(/href=["']([^"']+)["']/i)?.[1];
+  return href ? decode(href) : null;
+}
+
+function pickMeta(html: string, keys: string[], attr: "property" | "name" = "property"): string | null {
+  for (const k of keys) {
+    const v = metaByAttr(html, k, attr) || metaReversed(html, k) || metaAny(html, k);
+    if (v) return v;
+  }
+  return null;
+}
+
+/** Fallback — scan inline JSON / script blobs for a matching URL pattern */
+function scanForUrl(html: string, patterns: RegExp[]): string | null {
+  for (const re of patterns) {
+    const m = html.match(re);
+    if (m?.[1]) return decode(m[1]);
+  }
+  return null;
+}
+
+async function fetchWith(url: string, ua: string): Promise<string> {
   const res = await fetch(url, {
     headers: {
-      "user-agent": BOT_UA,
-      accept:
-        "text/html,application/xhtml+xml,application/xml;q=0.9,image/avif,image/webp,*/*;q=0.8",
+      "user-agent": ua,
+      accept: "text/html,application/xhtml+xml,application/xml;q=0.9,*/*;q=0.8",
       "accept-language": "en-US,en;q=0.9",
     },
     redirect: "follow",
   });
   if (!res.ok) throw new Error(`Upstream ${res.status}`);
   return await res.text();
+}
+
+/** Try multiple UAs — if one is blocked/rate-limited, next takes over */
+async function robustFetch(url: string): Promise<string> {
+  const uas = [BOT_UA, FB_UA, BROWSER_UA];
+  let lastErr: unknown = null;
+  for (const ua of uas) {
+    try {
+      const html = await fetchWith(url, ua);
+      if (html && html.length > 500) return html;
+    } catch (e) {
+      lastErr = e;
+    }
+  }
+  throw lastErr instanceof Error ? lastErr : new Error("Could not load page");
 }
 
 export const resolveSmule = createServerFn({ method: "POST" })
@@ -45,23 +108,52 @@ export const resolveSmule = createServerFn({ method: "POST" })
     return { url: u };
   })
   .handler(async ({ data }) => {
-    // Step 1 — fetch the recording page, read og:video:secure_url (iframe URL)
-    const pageHtml = await botFetch(data.url);
-    const title = pickMeta(pageHtml, "og:title", "property")?.replace(/\s*\|\s*Smule\s*$/i, "") ?? "Smule performance";
-    const thumbnail = pickMeta(pageHtml, "og:image", "property") ?? "";
-    const iframeUrl = pickMeta(pageHtml, "og:video:secure_url", "property");
-    if (!iframeUrl) throw new Error("Could not find embed URL on page");
+    // Step 1 — fetch the recording page
+    const pageHtml = await robustFetch(data.url);
 
-    // Step 2 — fetch the iframe page, read twitter:player:stream (final media URL)
-    const frameHtml = await botFetch(iframeUrl);
-    const streamUrl = pickMeta(frameHtml, "twitter:player:stream", "name");
+    const title =
+      pickMeta(pageHtml, ["og:title", "twitter:title"], "property") ||
+      pickMeta(pageHtml, ["twitter:title"], "name") ||
+      pageHtml.match(/<title>([^<]+)<\/title>/i)?.[1] ||
+      "Smule performance";
+
+    const thumbnail =
+      pickMeta(pageHtml, ["og:image:secure_url", "og:image", "twitter:image"], "property") ||
+      pickMeta(pageHtml, ["twitter:image"], "name") ||
+      linkRel(pageHtml, "image_src") ||
+      "";
+
+    // Locate the embed URL via multiple strategies
+    const iframeUrl =
+      pickMeta(pageHtml, ["og:video:secure_url", "og:video:url", "og:video"], "property") ||
+      pickMeta(pageHtml, ["twitter:player"], "name") ||
+      scanForUrl(pageHtml, [
+        /"(https?:\/\/(?:www\.)?smule\.com\/[^"]*\/embed[^"]*)"/i,
+        /(https?:\/\/(?:www\.)?smule\.com\/[^\s"'<>]*embed[^\s"'<>]*)/i,
+      ]);
+
+    if (!iframeUrl) throw new Error("Could not locate performance data");
+
+    // Step 2 — fetch the embed page
+    const frameHtml = await robustFetch(iframeUrl);
+
+    const streamUrl =
+      pickMeta(frameHtml, ["twitter:player:stream"], "name") ||
+      pickMeta(frameHtml, ["og:video:secure_url", "og:video:url", "og:video"], "property") ||
+      scanForUrl(frameHtml, [
+        /"(https?:\/\/[^"']+\.(?:mp4|m4a|mp3|aac))(?:\?[^"']*)?"/i,
+        /(https?:\/\/[^\s"'<>]+\.(?:mp4|m4a|mp3|aac)(?:\?[^\s"'<>]*)?)/i,
+      ]);
+
     const contentType =
-      pickMeta(frameHtml, "twitter:player:stream:content_type", "name") ?? "video/mp4";
-    if (!streamUrl) throw new Error("Could not find stream URL in embed");
+      pickMeta(frameHtml, ["twitter:player:stream:content_type"], "name") ||
+      (streamUrl && /\.(m4a|mp3|aac)(?:\?|$)/i.test(streamUrl) ? "audio/mp4" : "video/mp4");
 
-    const isVideo = /video\//i.test(contentType);
+    if (!streamUrl) throw new Error("Could not prepare the file");
+
+    const isVideo = /video\//i.test(contentType) || /\.mp4(?:\?|$)/i.test(streamUrl);
     return {
-      title,
+      title: title.replace(/\s*\|\s*Smule\s*$/i, "").trim(),
       thumbnail,
       iframeUrl,
       streamUrl,
