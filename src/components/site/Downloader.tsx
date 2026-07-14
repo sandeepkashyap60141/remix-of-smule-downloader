@@ -516,12 +516,21 @@ function DownloaderModal({
                   )}
                 </div>
 
+                <button
+                  onClick={onOpenNewTab}
+                  className="inline-flex items-center justify-center gap-2 font-display text-[11px] uppercase tracking-[0.2em] text-foreground/80 underline underline-offset-4 hover:text-primary"
+                >
+                  <ExternalLink className="h-3.5 w-3.5" />
+                  Open direct link in new tab
+                </button>
+
                 <p className="text-xs text-foreground/60">
-                  Opens in a new tab · forced download from Smule's CDN
+                  Direct download from Smule's CDN · no re-hosting
                 </p>
               </div>
             </div>
           )}
+
 
 
 
