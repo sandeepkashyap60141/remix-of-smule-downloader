@@ -162,7 +162,14 @@ export const resolveSmule = createServerFn({ method: "POST" })
   })
   .handler(async ({ data }) => {
     // Step 1 — fetch the recording page
-    const pageHtml = await robustFetch(data.url);
+    let pageHtml: string;
+    try {
+      pageHtml = await robustFetch(data.url);
+    } catch (e) {
+      console.error("[smule-resolve] page fetch failed", data.url, e);
+      throw new Error("Could not reach Smule right now. Try again.");
+    }
+    console.log("[smule-resolve] page fetched", data.url, "len", pageHtml.length);
 
     const title =
       pickMeta(pageHtml, ["og:title", "twitter:title"], "property") ||
@@ -176,24 +183,42 @@ export const resolveSmule = createServerFn({ method: "POST" })
       linkRel(pageHtml, "image_src") ||
       "";
 
-    // Locate the embed URL via multiple strategies
+    // Locate the embed URL via multiple strategies. Prefer og:video (real
+    // /frame/box iframe) over any inline /s/oembed metadata endpoint.
     const iframeUrl =
       pickMeta(pageHtml, ["og:video:secure_url", "og:video:url", "og:video"], "property") ||
       pickMeta(pageHtml, ["twitter:player"], "name") ||
       scanForUrl(pageHtml, [
+        /"(https?:\/\/(?:www\.)?smule\.com\/[^"]*\/frame\/box[^"]*)"/i,
+        /(https?:\/\/(?:www\.)?smule\.com\/[^\s"'<>]*\/frame\/box[^\s"'<>]*)/i,
         /"(https?:\/\/(?:www\.)?smule\.com\/[^"]*\/embed[^"]*)"/i,
-        /(https?:\/\/(?:www\.)?smule\.com\/[^\s"'<>]*embed[^\s"'<>]*)/i,
       ]);
 
-    if (!iframeUrl) throw new Error("Could not locate performance data");
+    if (!iframeUrl) {
+      console.error("[smule-resolve] no iframe url in page html", pageHtml.slice(0, 500));
+      throw new Error("Could not locate performance data");
+    }
+    console.log("[smule-resolve] iframe url", iframeUrl);
 
     // Step 2 — fetch the embed page
-    const frameHtml = await robustFetch(iframeUrl);
+    let frameHtml: string;
+    try {
+      frameHtml = await robustFetch(iframeUrl);
+    } catch (e) {
+      console.error("[smule-resolve] frame fetch failed", iframeUrl, e);
+      throw new Error("Could not load the performance frame. Try again.");
+    }
+    console.log("[smule-resolve] frame fetched", "len", frameHtml.length);
 
+    // Smule serves signed /redir URLs that decrypt+302 to the CDN. Prefer the
+    // twitter:player:stream meta, but also raw-scan for any redir?e=1 URL —
+    // that's what actually resolves the encrypted media_url on Smule's side.
     const streamUrl =
       pickMeta(frameHtml, ["twitter:player:stream"], "name") ||
       pickMeta(frameHtml, ["og:video:secure_url", "og:video:url", "og:video"], "property") ||
       scanForUrl(frameHtml, [
+        /"(https?:\/\/(?:www\.)?smule\.com\/redir\?e=1&[^"']+)"/i,
+        /(https?:\/\/(?:www\.)?smule\.com\/redir\?e=1&[^\s"'<>]+)/i,
         /"(https?:\/\/[^"']+\.(?:mp4|m4a|mp3|aac))(?:\?[^"']*)?"/i,
         /(https?:\/\/[^\s"'<>]+\.(?:mp4|m4a|mp3|aac)(?:\?[^\s"'<>]*)?)/i,
       ]);
@@ -202,7 +227,16 @@ export const resolveSmule = createServerFn({ method: "POST" })
       pickMeta(frameHtml, ["twitter:player:stream:content_type"], "name") ||
       (streamUrl && /\.(m4a|mp3|aac)(?:\?|$)/i.test(streamUrl) ? "audio/mp4" : "video/mp4");
 
-    if (!streamUrl) throw new Error("Could not prepare the file");
+    if (!streamUrl) {
+      // Diagnostic: log a section of the frame HTML near any 'redir' or
+      // 'media_url' hit so we can see what Smule actually returned.
+      const hint =
+        frameHtml.match(/[\s\S]{0,120}(?:twitter:player:stream|redir\?e=1|media_url)[\s\S]{0,200}/i)?.[0] ||
+        frameHtml.slice(0, 400);
+      console.error("[smule-resolve] no stream url; frame hint:", hint);
+      throw new Error("Could not prepare the file");
+    }
+    console.log("[smule-resolve] stream url resolved", streamUrl.slice(0, 120));
 
     const isVideo = /video\//i.test(contentType) || /\.mp4(?:\?|$)/i.test(streamUrl);
     return {
