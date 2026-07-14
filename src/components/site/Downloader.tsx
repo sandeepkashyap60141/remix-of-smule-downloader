@@ -59,6 +59,8 @@ export function Downloader({ compact = false }: { compact?: boolean }) {
   const [modalErr, setModalErr] = useState("");
   const [result, setResult] = useState<Resolved | null>(null);
   const [countdown, setCountdown] = useState(0);
+  const [converting, setConverting] = useState(false);
+  const [convertProgress, setConvertProgress] = useState(0);
   const timerRef = useRef<ReturnType<typeof setInterval> | null>(null);
 
   useEffect(() => {
@@ -136,22 +138,20 @@ export function Downloader({ compact = false }: { compact?: boolean }) {
     }
   };
 
-  const startDownload = async (mode: "video" | "audio" = result?.kind ?? "audio") => {
+  const startDownload = async (mode: "video" | "audio" | "mp3" = result?.kind ?? "audio") => {
     if (!result) return;
-    const effectiveKind = result.kind === "audio" ? "audio" : mode;
-    const ext = effectiveKind === "video" ? "mp4" : "m4a";
+    const wantsMp3 = mode === "mp3";
+    const effectiveKind = wantsMp3 ? "audio" : (result.kind === "audio" ? "audio" : mode);
+    const ext = wantsMp3 ? "mp3" : (effectiveKind === "video" ? "mp4" : "m4a");
     const proxyUrl =
       `/api/public/download?to=${encodeURIComponent(result.streamUrl)}` +
       `&title=${encodeURIComponent(result.title)}` +
       `&kind=${effectiveKind}` +
-      (result.kind === "video" && mode === "audio" ? "&audio=1" : "");
-    const filename = `${(result.title || "smule").replace(/[\\/:*?"<>|]+/g, " ").trim().slice(0, 120)}.${ext}`;
+      (result.kind === "video" && (mode === "audio" || wantsMp3) ? "&audio=1" : "");
+    const safeTitle = (result.title || "smule").replace(/[\\/:*?"<>|]+/g, " ").trim().slice(0, 120);
+    const filename = `${safeTitle}.${ext}`;
 
-    try {
-      const res = await fetch(proxyUrl);
-      if (!res.ok) throw new Error(`HTTP ${res.status}`);
-      const blob = await res.blob();
-      if (!blob.size) throw new Error("Empty file");
+    const triggerDownload = (blob: Blob) => {
       const blobUrl = URL.createObjectURL(blob);
       const a = document.createElement("a");
       a.href = blobUrl;
@@ -160,7 +160,35 @@ export function Downloader({ compact = false }: { compact?: boolean }) {
       a.click();
       document.body.removeChild(a);
       setTimeout(() => URL.revokeObjectURL(blobUrl), 4000);
+    };
+
+    try {
+      const res = await fetch(proxyUrl);
+      if (!res.ok) throw new Error(`HTTP ${res.status}`);
+      const blob = await res.blob();
+      if (!blob.size) throw new Error("Empty file");
+
+      if (wantsMp3) {
+        setConverting(true);
+        setConvertProgress(0);
+        try {
+          const { convertToMp3 } = await import("@/lib/mp3-convert.client");
+          const mp3 = await convertToMp3(blob, (p) => setConvertProgress(p));
+          triggerDownload(mp3);
+        } finally {
+          setConverting(false);
+          setConvertProgress(0);
+        }
+        return;
+      }
+
+      triggerDownload(blob);
     } catch (e) {
+      if (wantsMp3) {
+        setConverting(false);
+        setModalErr(e instanceof Error ? e.message : "MP3 conversion failed.");
+        return;
+      }
       // Fallback — hit the proxy directly (browser handles content-disposition)
       const a = document.createElement("a");
       a.href = proxyUrl;
@@ -361,8 +389,11 @@ export function Downloader({ compact = false }: { compact?: boolean }) {
           countdown={countdown}
           onDownload={startDownload}
           onOpenNewTab={openInNewTab}
+          converting={converting}
+          convertProgress={convertProgress}
         />
       )}
+
 
     </div>
   );
@@ -378,16 +409,21 @@ function DownloaderModal({
   countdown,
   onDownload,
   onOpenNewTab,
+  converting,
+  convertProgress,
 }: {
   onClose: () => void;
   step: number;
   result: Resolved | null;
   err: string;
   countdown: number;
-  onDownload: (mode?: "video" | "audio") => void;
+  onDownload: (mode?: "video" | "audio" | "mp3") => void;
   onOpenNewTab: () => void;
+  converting: boolean;
+  convertProgress: number;
 }) {
   const done = step >= STEPS.length;
+
 
 
   return (
@@ -496,10 +532,11 @@ function DownloaderModal({
                   </p>
                 </div>
 
-                <div className="flex w-full flex-col gap-3 sm:flex-row sm:justify-center">
+                <div className="flex w-full flex-col gap-3 sm:flex-row sm:flex-wrap sm:justify-center">
                   <button
                     onClick={() => onDownload(result.kind)}
-                    className="inline-flex w-full items-center justify-center gap-2 border-2 border-foreground bg-primary px-6 py-3 font-display text-xs uppercase tracking-wider text-primary-foreground shadow-[4px_4px_0_0_var(--foreground)] transition hover:-translate-y-0.5 hover:shadow-[6px_6px_0_0_var(--foreground)] sm:w-auto"
+                    disabled={converting}
+                    className="inline-flex w-full items-center justify-center gap-2 border-2 border-foreground bg-primary px-6 py-3 font-display text-xs uppercase tracking-wider text-primary-foreground shadow-[4px_4px_0_0_var(--foreground)] transition hover:-translate-y-0.5 hover:shadow-[6px_6px_0_0_var(--foreground)] disabled:opacity-50 disabled:hover:translate-y-0 sm:w-auto"
                   >
                     <Download className="h-4 w-4" />
                     {result.kind === "video" ? "DOWNLOAD MP4" : "DOWNLOAD AUDIO"}
@@ -508,13 +545,42 @@ function DownloaderModal({
                   {result.kind === "video" && (
                     <button
                       onClick={() => onDownload("audio")}
-                      className="inline-flex w-full items-center justify-center gap-2 border-2 border-foreground bg-background px-6 py-3 font-display text-xs uppercase tracking-wider text-foreground shadow-[4px_4px_0_0_var(--foreground)] transition hover:-translate-y-0.5 hover:bg-secondary hover:shadow-[6px_6px_0_0_var(--foreground)] sm:w-auto"
+                      disabled={converting}
+                      className="inline-flex w-full items-center justify-center gap-2 border-2 border-foreground bg-background px-6 py-3 font-display text-xs uppercase tracking-wider text-foreground shadow-[4px_4px_0_0_var(--foreground)] transition hover:-translate-y-0.5 hover:bg-secondary hover:shadow-[6px_6px_0_0_var(--foreground)] disabled:opacity-50 disabled:hover:translate-y-0 sm:w-auto"
                     >
                       <Music className="h-4 w-4" />
                       AUDIO ONLY (M4A)
                     </button>
                   )}
+
+                  <button
+                    onClick={() => onDownload("mp3")}
+                    disabled={converting}
+                    className="inline-flex w-full items-center justify-center gap-2 border-2 border-foreground bg-foreground px-6 py-3 font-display text-xs uppercase tracking-wider text-background shadow-[4px_4px_0_0_var(--foreground)] transition hover:-translate-y-0.5 hover:bg-primary hover:text-primary-foreground hover:shadow-[6px_6px_0_0_var(--foreground)] disabled:opacity-50 disabled:hover:translate-y-0 sm:w-auto"
+                  >
+                    {converting ? (
+                      <Loader2 className="h-4 w-4 animate-spin" />
+                    ) : (
+                      <Music className="h-4 w-4" />
+                    )}
+                    {converting ? `CONVERTING ${Math.round(convertProgress * 100)}%` : "DOWNLOAD MP3"}
+                  </button>
                 </div>
+
+                {converting && (
+                  <div className="w-full">
+                    <div className="h-2 w-full border-2 border-foreground bg-background">
+                      <div
+                        className="h-full bg-primary transition-all"
+                        style={{ width: `${Math.round(convertProgress * 100)}%` }}
+                      />
+                    </div>
+                    <p className="mt-2 font-display text-[10px] uppercase tracking-[0.2em] text-foreground/60">
+                      Converting in your browser · no upload
+                    </p>
+                  </div>
+                )}
+
 
                 <button
                   onClick={onOpenNewTab}
