@@ -170,14 +170,40 @@ export function Downloader({ compact = false }: { compact?: boolean }) {
     }
 
     // MP3 path — we need the bytes in-memory to transcode with ffmpeg.wasm.
+    // Pre-warm the converter FIRST so we don't spend time downloading if
+    // ffmpeg can't even load (CDN blocked, offline, etc).
+    setMp3Err("");
+    let convertToMp3: (b: Blob, cb?: (p: number) => void) => Promise<Blob>;
+    let ensureMp3Ready: () => Promise<void>;
     try {
-      setConverting(true);
+      const mod = await import("@/lib/mp3-convert");
+      convertToMp3 = mod.convertToMp3;
+      ensureMp3Ready = mod.ensureMp3Ready;
+    } catch {
+      setMp3Err("Couldn't load the MP3 converter. Please refresh and try again.");
+      return;
+    }
+
+    setConverting(true);
+    setConvertProgress(0);
+    try {
+      await ensureMp3Ready();
+    } catch (e) {
+      setConverting(false);
       setConvertProgress(0);
+      const msg = e instanceof Error ? e.message : "The MP3 converter isn't available right now.";
+      setMp3Err(msg);
+      toast.error("MP3 converter unavailable", {
+        description: "Try the M4A download — it's the same audio, no conversion needed.",
+      });
+      return;
+    }
+
+    try {
       const res = await fetch(proxyUrl);
-      if (!res.ok) throw new Error(`HTTP ${res.status}`);
+      if (!res.ok) throw new Error(`Couldn't fetch the source file (HTTP ${res.status}).`);
       const blob = await res.blob();
-      if (!blob.size) throw new Error("Empty file");
-      const { convertToMp3 } = await import("@/lib/mp3-convert");
+      if (!blob.size) throw new Error("The source file came back empty.");
       const mp3 = await convertToMp3(blob, (p) => setConvertProgress(p));
       const blobUrl = URL.createObjectURL(mp3);
       const a = document.createElement("a");
@@ -187,12 +213,16 @@ export function Downloader({ compact = false }: { compact?: boolean }) {
       a.click();
       document.body.removeChild(a);
       setTimeout(() => URL.revokeObjectURL(blobUrl), 4000);
+      toast.success("MP3 ready", { description: filename });
     } catch (e) {
-      setModalErr(e instanceof Error ? e.message : "MP3 conversion failed.");
+      const msg = e instanceof Error ? e.message : "MP3 conversion failed.";
+      setMp3Err(msg);
+      toast.error("MP3 conversion failed", { description: msg });
     } finally {
       setConverting(false);
       setConvertProgress(0);
     }
+
   };
 
 
