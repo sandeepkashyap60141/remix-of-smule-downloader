@@ -376,15 +376,15 @@ function Home() {
             </span>
 
             <h1 className="mt-5 font-display uppercase leading-[0.92] tracking-tight text-[2.6rem] sm:text-[3.4rem] md:text-[4.2rem] lg:text-[4.8rem] xl:text-[5.4rem]">
-              PASTE.{" "}
-              <span className="inline-block">PICK.</span>{" "}
+              GRAB ANY{" "}
               <span className="relative inline-block text-primary">
-                SAVE IT.
+                SMULE
                 <span
                   aria-hidden="true"
                   className="absolute -bottom-2 left-0 h-2 w-full bg-primary/25"
                 />
-              </span>
+              </span>{" "}
+              TRACK.
             </h1>
 
             <p className="mt-5 max-w-xl text-sm text-body sm:text-base md:text-lg">
