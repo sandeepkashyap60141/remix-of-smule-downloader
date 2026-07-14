@@ -17,6 +17,7 @@ export const Route = createFileRoute("/api/public/download")({
         const to = url.searchParams.get("to") || "";
         const title = url.searchParams.get("title") || "smule";
         const kind = url.searchParams.get("kind") === "video" ? "video" : "audio";
+        const audioOnly = url.searchParams.get("audio") === "1";
 
         if (!/^https?:\/\//i.test(to)) {
           return new Response("Missing or invalid `to`", { status: 400 });
