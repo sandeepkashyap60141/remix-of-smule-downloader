@@ -39,9 +39,9 @@ const isSmuleUrl = (u: string) =>
   /^https?:\/\/(www\.)?smule\.com\/.+/i.test(u.trim());
 
 const STEPS = [
-  { icon: Globe, label: "Fetching Smule page", detail: "Contacting smule.com…" },
-  { icon: Code2, label: "Reading embed metadata", detail: "Parsing og:video…" },
-  { icon: Sparkles, label: "Resolving CDN stream", detail: "Grabbing twitter:player:stream…" },
+  { icon: Globe, label: "Connecting to Smule", detail: "Loading performance page…" },
+  { icon: Code2, label: "Reading performance details", detail: "Getting title and artwork…" },
+  { icon: Sparkles, label: "Preparing your file", detail: "Almost ready…" },
 ] as const;
 
 const STEP_MS = 2500;
