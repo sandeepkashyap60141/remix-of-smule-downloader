@@ -509,17 +509,17 @@ function DownloaderModal({
 
               {/* Preview row — image + meta */}
               <div className="border-2 border-foreground bg-background p-3 sm:p-4">
-                <div className="grid grid-cols-[88px_minmax(0,1fr)] items-center gap-3 sm:grid-cols-[128px_minmax(0,1fr)] sm:gap-4">
+                <div className="grid grid-cols-[80px_minmax(0,1fr)] items-center gap-3 sm:grid-cols-[128px_minmax(0,1fr)] sm:gap-4">
                   {result.thumbnail ? (
                     <img
                       src={result.thumbnail}
                       alt=""
-                      className="h-22 w-22 shrink-0 border-2 border-foreground object-cover sm:h-32 sm:w-32"
-                      style={{ height: "88px", width: "88px" }}
+                      className="h-20 w-20 shrink-0 border-2 border-foreground object-cover sm:h-32 sm:w-32"
+                      
                       loading="lazy"
                     />
                   ) : (
-                    <div className="grid h-22 w-22 shrink-0 place-items-center border-2 border-foreground bg-secondary sm:h-32 sm:w-32" style={{ height: "88px", width: "88px" }}>
+                    <div className="grid h-20 w-20 shrink-0 place-items-center border-2 border-foreground bg-secondary sm:h-32 sm:w-32" >
                       {result.kind === "video" ? <Video className="h-8 w-8" /> : <Music className="h-8 w-8" />}
                     </div>
                   )}
