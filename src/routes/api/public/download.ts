@@ -79,6 +79,7 @@ export const Route = createFileRoute("/api/public/download")({
         const ext = audioOnly ? "m4a" : kind === "video" ? "mp4" : /mpeg/i.test(ct) ? "mp3" : "m4a";
         const filename = sanitizeFilename(title, ext);
 
+        const hadRange = !!request.headers.get("range");
         const headers = new Headers();
         headers.set("content-type", ct);
         headers.set(
@@ -86,19 +87,24 @@ export const Route = createFileRoute("/api/public/download")({
           `attachment; filename="${filename}"; filename*=UTF-8''${encodeURIComponent(filename)}`,
         );
         const cl = upstream.headers.get("content-length");
-        if (cl) headers.set("content-length", cl);
-        const cr = upstream.headers.get("content-range");
-        if (cr) headers.set("content-range", cr);
-        const ar = upstream.headers.get("accept-ranges");
-        headers.set("accept-ranges", ar || "bytes");
+        // Only forward content-length if it's a real number — otherwise the
+        // browser expects that many bytes and shows "Resume" when the stream
+        // ends short (common on chunked upstreams).
+        if (cl && /^\d+$/.test(cl)) headers.set("content-length", cl);
+        if (hadRange) {
+          const cr = upstream.headers.get("content-range");
+          if (cr) headers.set("content-range", cr);
+        }
+        headers.set("accept-ranges", "bytes");
         headers.set("cache-control", "no-store");
         headers.set("x-content-type-options", "nosniff");
         headers.set("access-control-allow-origin", "*");
 
-        // Stream the body straight through — no buffering. This lets large
-        // videos complete reliably on edge runtimes and gives real browser
-        // progress instead of a stuck "Resume" state.
-        return new Response(upstream.body, { status: upstream.status, headers });
+        // Force 200 for full downloads — some upstreams reply 206 even with
+        // no Range, which makes browsers treat the file as partial and offer
+        // a broken "Resume" instead of finishing.
+        const status = hadRange && upstream.status === 206 ? 206 : 200;
+        return new Response(upstream.body, { status, headers });
 
 
       },

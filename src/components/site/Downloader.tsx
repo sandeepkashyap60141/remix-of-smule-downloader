@@ -61,9 +61,6 @@ export function Downloader({ compact = false }: { compact?: boolean }) {
   const [modalErr, setModalErr] = useState("");
   const [result, setResult] = useState<Resolved | null>(null);
   const [countdown, setCountdown] = useState(0);
-  const [converting, setConverting] = useState(false);
-  const [convertProgress, setConvertProgress] = useState(0);
-  const [mp3Err, setMp3Err] = useState("");
   const timerRef = useRef<ReturnType<typeof setInterval> | null>(null);
 
 
@@ -142,86 +139,27 @@ export function Downloader({ compact = false }: { compact?: boolean }) {
     }
   };
 
-  const startDownload = async (mode: "video" | "audio" | "mp3" = result?.kind ?? "audio") => {
+  const startDownload = (mode: "video" | "audio" = result?.kind ?? "audio") => {
     if (!result) return;
-    const wantsMp3 = mode === "mp3";
-    const effectiveKind = wantsMp3 ? "audio" : (result.kind === "audio" ? "audio" : mode);
-    const ext = wantsMp3 ? "mp3" : (effectiveKind === "video" ? "mp4" : "m4a");
+    const effectiveKind = result.kind === "audio" ? "audio" : mode;
+    const ext = effectiveKind === "video" ? "mp4" : "m4a";
     const proxyUrl =
       `/api/public/download?to=${encodeURIComponent(result.streamUrl)}` +
       `&title=${encodeURIComponent(result.title)}` +
       `&kind=${effectiveKind}` +
-      (result.kind === "video" && (mode === "audio" || wantsMp3) ? "&audio=1" : "");
+      (result.kind === "video" && mode === "audio" ? "&audio=1" : "");
     const safeTitle = (result.title || "smule").replace(/[\\/:*?"<>|]+/g, " ").trim().slice(0, 120);
     const filename = `${safeTitle}.${ext}`;
 
-    // For plain audio/video → let the browser stream the download natively.
-    // This avoids the "download stuck at Resume" issue that comes from
-    // loading the whole blob into memory before saving.
-    if (!wantsMp3) {
-      const a = document.createElement("a");
-      a.href = proxyUrl;
-      a.download = filename;
-      a.rel = "noopener";
-      document.body.appendChild(a);
-      a.click();
-      document.body.removeChild(a);
-      return;
-    }
-
-    // MP3 path — we need the bytes in-memory to transcode with ffmpeg.wasm.
-    // Pre-warm the converter FIRST so we don't spend time downloading if
-    // ffmpeg can't even load (CDN blocked, offline, etc).
-    setMp3Err("");
-    let convertToMp3: (b: Blob, cb?: (p: number) => void) => Promise<Blob>;
-    let ensureMp3Ready: () => Promise<void>;
-    try {
-      const mod = await import("@/lib/mp3-convert");
-      convertToMp3 = mod.convertToMp3;
-      ensureMp3Ready = mod.ensureMp3Ready;
-    } catch {
-      setMp3Err("Couldn't load the MP3 converter. Please refresh and try again.");
-      return;
-    }
-
-    try {
-      await ensureMp3Ready();
-    } catch (e) {
-      setConvertProgress(0);
-      const msg = e instanceof Error ? e.message : "The MP3 converter isn't available right now.";
-      setMp3Err(msg);
-      toast.error("MP3 converter unavailable", {
-        description: "Try the M4A download — it's the same audio, no conversion needed.",
-      });
-      return;
-    }
-
-    setConverting(true);
-    setConvertProgress(0);
-    try {
-      const res = await fetch(proxyUrl);
-      if (!res.ok) throw new Error(`Couldn't fetch the source file (HTTP ${res.status}).`);
-      const blob = await res.blob();
-      if (!blob.size) throw new Error("The source file came back empty.");
-      const mp3 = await convertToMp3(blob, (p) => setConvertProgress(p));
-      const blobUrl = URL.createObjectURL(mp3);
-      const a = document.createElement("a");
-      a.href = blobUrl;
-      a.download = filename;
-      document.body.appendChild(a);
-      a.click();
-      document.body.removeChild(a);
-      setTimeout(() => URL.revokeObjectURL(blobUrl), 4000);
-      toast.success("MP3 ready", { description: filename });
-    } catch (e) {
-      const msg = e instanceof Error ? e.message : "MP3 conversion failed.";
-      setMp3Err(msg);
-      toast.error("MP3 conversion failed", { description: msg });
-    } finally {
-      setConverting(false);
-      setConvertProgress(0);
-    }
-
+    // Let the browser stream the download natively — avoids the "Resume"
+    // stuck-state that comes from buffering into a Blob first.
+    const a = document.createElement("a");
+    a.href = proxyUrl;
+    a.download = filename;
+    a.rel = "noopener";
+    document.body.appendChild(a);
+    a.click();
+    document.body.removeChild(a);
   };
 
 
@@ -414,11 +352,6 @@ export function Downloader({ compact = false }: { compact?: boolean }) {
           countdown={countdown}
           onDownload={startDownload}
           onOpenNewTab={openInNewTab}
-          converting={converting}
-          convertProgress={convertProgress}
-          mp3Err={mp3Err}
-          onDismissMp3Err={() => setMp3Err("")}
-
         />
       )}
 
@@ -437,27 +370,16 @@ function DownloaderModal({
   countdown,
   onDownload,
   onOpenNewTab,
-  converting,
-  convertProgress,
-  mp3Err,
-  onDismissMp3Err,
 }: {
   onClose: () => void;
   step: number;
   result: Resolved | null;
   err: string;
   countdown: number;
-  onDownload: (mode?: "video" | "audio" | "mp3") => void;
+  onDownload: (mode?: "video" | "audio") => void;
   onOpenNewTab: () => void;
-  converting: boolean;
-  convertProgress: number;
-  mp3Err: string;
-  onDismissMp3Err: () => void;
 }) {
   const done = step >= STEPS.length;
-
-
-
 
   return (
     <div
@@ -471,9 +393,9 @@ function DownloaderModal({
         <button
           onClick={onClose}
           aria-label="Close"
-          className="absolute right-3 top-3 grid h-8 w-8 place-items-center border-2 border-foreground bg-background hover:bg-primary hover:text-primary-foreground"
+          className="absolute right-3 top-3 z-10 grid h-10 w-10 place-items-center border-2 border-foreground bg-background text-foreground shadow-[3px_3px_0_0_var(--foreground)] transition hover:-translate-y-0.5 hover:bg-primary hover:text-primary-foreground hover:shadow-[4px_4px_0_0_var(--foreground)] sm:h-11 sm:w-11"
         >
-          <X className="h-4 w-4" />
+          <X className="h-5 w-5" />
         </button>
 
         <div className="border-b-2 border-foreground bg-primary px-5 py-4 pr-14 text-primary-foreground">
@@ -580,13 +502,12 @@ function DownloaderModal({
               </div>
 
               {/* Format grid */}
-              <div className="mt-3 grid gap-2 sm:grid-cols-2">
+              <div className="mt-4 grid gap-3 sm:grid-cols-2">
                 <button
                   onClick={() => onDownload(result.kind)}
-                  disabled={converting}
-                  className="group flex items-center gap-3 border-2 border-foreground bg-primary p-3 text-left text-primary-foreground shadow-[4px_4px_0_0_var(--foreground)] transition hover:-translate-y-0.5 hover:shadow-[6px_6px_0_0_var(--foreground)] disabled:opacity-50 disabled:hover:translate-y-0"
+                  className="group flex items-center gap-3 border-2 border-foreground bg-primary p-4 text-left text-primary-foreground shadow-[4px_4px_0_0_var(--foreground)] transition hover:-translate-y-0.5 hover:shadow-[6px_6px_0_0_var(--foreground)]"
                 >
-                  <div className="grid h-10 w-10 shrink-0 place-items-center border-2 border-primary-foreground/50 bg-primary-foreground/10">
+                  <div className="grid h-11 w-11 shrink-0 place-items-center border-2 border-primary-foreground/50 bg-primary-foreground/10">
                     <Download className="h-4 w-4" />
                   </div>
                   <div className="min-w-0 flex-1">
@@ -602,10 +523,9 @@ function DownloaderModal({
                 {result.kind === "video" && (
                   <button
                     onClick={() => onDownload("audio")}
-                    disabled={converting}
-                    className="group flex items-center gap-3 border-2 border-foreground bg-background p-3 text-left shadow-[4px_4px_0_0_var(--foreground)] transition hover:-translate-y-0.5 hover:bg-secondary hover:shadow-[6px_6px_0_0_var(--foreground)] disabled:opacity-50 disabled:hover:translate-y-0"
+                    className="group flex items-center gap-3 border-2 border-foreground bg-background p-4 text-left shadow-[4px_4px_0_0_var(--foreground)] transition hover:-translate-y-0.5 hover:bg-secondary hover:shadow-[6px_6px_0_0_var(--foreground)]"
                   >
-                    <div className="grid h-10 w-10 shrink-0 place-items-center border-2 border-foreground bg-secondary">
+                    <div className="grid h-11 w-11 shrink-0 place-items-center border-2 border-foreground bg-secondary">
                       <Music className="h-4 w-4" />
                     </div>
                     <div className="min-w-0 flex-1">
@@ -616,61 +536,9 @@ function DownloaderModal({
                     </div>
                   </button>
                 )}
-
-                <button
-                  onClick={() => onDownload("mp3")}
-                  disabled={converting}
-                  className={`group flex items-center gap-3 border-2 border-foreground bg-foreground p-3 text-left text-background shadow-[4px_4px_0_0_var(--foreground)] transition hover:-translate-y-0.5 hover:bg-primary hover:text-primary-foreground hover:shadow-[6px_6px_0_0_var(--foreground)] disabled:opacity-50 disabled:hover:translate-y-0 ${result.kind === "audio" ? "sm:col-span-1" : "sm:col-span-2"}`}
-                >
-                  <div className="grid h-10 w-10 shrink-0 place-items-center border-2 border-background/50 bg-background/10">
-                    {converting ? <Loader2 className="h-4 w-4 animate-spin" /> : <Music className="h-4 w-4" />}
-                  </div>
-                  <div className="min-w-0 flex-1">
-                    <div className="font-display text-xs uppercase tracking-wider">
-                      {converting ? `Converting ${Math.round(convertProgress * 100)}%` : "MP3 Audio"}
-                    </div>
-                    <div className="text-[10px] uppercase tracking-widest opacity-70">
-                      Universal · in-browser convert
-                    </div>
-                  </div>
-                </button>
               </div>
 
-              {converting && (
-                <div className="mt-3">
-                  <div className="h-2 w-full border-2 border-foreground bg-background">
-                    <div
-                      className="h-full bg-primary transition-all"
-                      style={{ width: `${Math.round(convertProgress * 100)}%` }}
-                    />
-                  </div>
-                  <p className="mt-2 font-display text-[10px] uppercase tracking-[0.2em] text-foreground/60">
-                    Converting in your browser · nothing uploaded
-                  </p>
-                </div>
-              )}
 
-              {mp3Err && !converting && (
-                <div className="mt-3 flex items-start gap-3 border-2 border-foreground bg-secondary p-3">
-                  <AlertTriangle className="mt-0.5 h-4 w-4 shrink-0 text-primary" />
-                  <div className="min-w-0 flex-1">
-                    <p className="font-display text-[10px] uppercase tracking-[0.2em] text-primary">
-                      MP3 conversion issue
-                    </p>
-                    <p className="mt-1 text-xs text-foreground/80">{mp3Err}</p>
-                    <p className="mt-1 text-[11px] text-foreground/60">
-                      Tip: use <strong>M4A Audio</strong> above — it's the same audio track, no conversion needed.
-                    </p>
-                  </div>
-                  <button
-                    onClick={onDismissMp3Err}
-                    aria-label="Dismiss"
-                    className="grid h-6 w-6 shrink-0 place-items-center border-2 border-foreground bg-background hover:bg-primary hover:text-primary-foreground"
-                  >
-                    <X className="h-3 w-3" />
-                  </button>
-                </div>
-              )}
 
 
 
