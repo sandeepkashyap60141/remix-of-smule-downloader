@@ -12,8 +12,8 @@ export class Mp3ConvertError extends Error {
 
 type LameModule = {
   Mp3Encoder: new (channels: number, sampleRate: number, kbps: number) => {
-    encodeBuffer(left: Int16Array, right?: Int16Array): Int8Array;
-    flush(): Int8Array;
+    encodeBuffer(left: Int16Array, right?: Int16Array): Uint8Array;
+    flush(): Uint8Array;
   };
 };
 
@@ -67,7 +67,7 @@ function floatTo16BitPcm(input: Float32Array): Int16Array {
   return output;
 }
 
-function toBlobPart(chunk: Int8Array): BlobPart {
+function toBlobPart(chunk: Uint8Array): BlobPart {
   const copy = new Uint8Array(chunk.byteLength);
   copy.set(chunk);
   return copy.buffer;
@@ -96,7 +96,7 @@ export async function convertToMp3(
     const left = floatTo16BitPcm(audio.getChannelData(0));
     const right = channels > 1 ? floatTo16BitPcm(audio.getChannelData(1)) : undefined;
     const encoder = new Mp3Encoder(channels, sampleRate, 128);
-    const chunks: Int8Array[] = [];
+    const chunks: Uint8Array[] = [];
     const blockSize = 1152;
     for (let i = 0; i < left.length; i += blockSize) {
       const leftChunk = left.subarray(i, i + blockSize);
