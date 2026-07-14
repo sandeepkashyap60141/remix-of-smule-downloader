@@ -27,17 +27,20 @@ function GoPage() {
   const [redirected, setRedirected] = useState(false);
 
   const safe = /^https?:\/\//i.test(to) ? to : "";
+  const forceUrl = safe
+    ? `/api/public/download?to=${encodeURIComponent(safe)}&title=${encodeURIComponent(title)}&kind=${kind}`
+    : "";
 
   useEffect(() => {
     if (!safe) return;
     if (count <= 0) {
       setRedirected(true);
-      window.location.replace(safe);
+      window.location.replace(forceUrl);
       return;
     }
     const id = setTimeout(() => setCount((c) => c - 1), 1000);
     return () => clearTimeout(id);
-  }, [count, safe]);
+  }, [count, safe, forceUrl]);
 
   const pct = ((START - count) / START) * 100;
 
