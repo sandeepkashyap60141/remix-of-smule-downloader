@@ -352,11 +352,6 @@ export function Downloader({ compact = false }: { compact?: boolean }) {
           countdown={countdown}
           onDownload={startDownload}
           onOpenNewTab={openInNewTab}
-          converting={converting}
-          convertProgress={convertProgress}
-          mp3Err={mp3Err}
-          onDismissMp3Err={() => setMp3Err("")}
-
         />
       )}
 
@@ -375,22 +370,14 @@ function DownloaderModal({
   countdown,
   onDownload,
   onOpenNewTab,
-  converting,
-  convertProgress,
-  mp3Err,
-  onDismissMp3Err,
 }: {
   onClose: () => void;
   step: number;
   result: Resolved | null;
   err: string;
   countdown: number;
-  onDownload: (mode?: "video" | "audio" | "mp3") => void;
+  onDownload: (mode?: "video" | "audio") => void;
   onOpenNewTab: () => void;
-  converting: boolean;
-  convertProgress: number;
-  mp3Err: string;
-  onDismissMp3Err: () => void;
 }) {
   const done = step >= STEPS.length;
 
