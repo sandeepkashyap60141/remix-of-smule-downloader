@@ -958,6 +958,83 @@ function Home() {
           </div>
         </div>
       </section>
+
+      {/* People also search for */}
+      <section className="mx-auto max-w-[1400px] px-4 sm:px-6 pb-24">
+        <div className="border-2 border-foreground bg-card p-6 shadow-[6px_6px_0_0_var(--foreground)] md:p-10">
+          <div className="flex flex-col gap-3 border-b-2 border-dashed border-foreground pb-6 md:flex-row md:items-end md:justify-between">
+            <div>
+              <span className="font-display text-xs uppercase tracking-widest text-primary">✦ PEOPLE ALSO SEARCH FOR</span>
+              <h2 className="mt-3 font-display text-3xl uppercase leading-none md:text-5xl">
+                RELATED SEARCHES
+              </h2>
+            </div>
+            <p className="max-w-md text-sm text-body-muted">
+              Popular topics singers look up when they want to save, share, or download from Smule.
+            </p>
+          </div>
+
+          <div className="mt-8 grid gap-8 md:grid-cols-3">
+            {[
+              {
+                title: "DOWNLOAD",
+                items: [
+                  { label: "Smule song downloader", to: "/" as const, hash: "downloader" },
+                  { label: "Smule audio downloader MP3", to: "/audio-downloader" as const },
+                  { label: "Smule video downloader MP4", to: "/video-downloader" as const },
+                  { label: "Download Smule duet with audio", to: "/video-downloader" as const },
+                  { label: "Save Smule performance to phone", to: "/mobile-app" as const },
+                ],
+              },
+              {
+                title: "TOOLS",
+                items: [
+                  { label: "Smule downloader online free", to: "/" as const, hash: "downloader" },
+                  { label: "Smule downloader Chrome extension", to: "/browser-extension" as const },
+                  { label: "Smule downloader for Android", to: "/mobile-app" as const },
+                  { label: "Smule downloader for iPhone", to: "/mobile-app" as const },
+                  { label: "Bulk download Smule profile", to: "/profile-downloader" as const },
+                ],
+              },
+              {
+                title: "HOW-TO",
+                items: [
+                  { label: "How to download from Smule", to: "/help-center" as const },
+                  { label: "Copy Smule link to download", to: "/faq" as const },
+                  { label: "Smule to MP3 converter", to: "/audio-downloader" as const },
+                  { label: "Save Smule cover without app", to: "/help-center" as const },
+                  { label: "Is downloading from Smule legal", to: "/faq" as const },
+                ],
+              },
+            ].map((col) => (
+              <div key={col.title}>
+                <h3 className="mb-4 inline-block border-2 border-foreground bg-primary px-2.5 py-1 font-display text-xs uppercase tracking-widest text-primary-foreground">
+                  {col.title}
+                </h3>
+                <ul className="space-y-2.5">
+                  {col.items.map((it) => (
+                    <li key={it.label}>
+                      <Link
+                        to={it.to}
+                        hash={"hash" in it ? (it as { hash?: string }).hash : undefined}
+                        className="group inline-flex items-start gap-2 text-sm text-body transition hover:text-primary"
+                      >
+                        <ArrowRight className="mt-0.5 h-3.5 w-3.5 shrink-0 -translate-x-1 opacity-0 transition group-hover:translate-x-0 group-hover:opacity-100" />
+                        <span className="border-b border-transparent group-hover:border-primary">{it.label}</span>
+                      </Link>
+                    </li>
+                  ))}
+                </ul>
+              </div>
+            ))}
+          </div>
+
+          <p className="mt-8 border-t-2 border-dashed border-foreground pt-5 text-xs text-body-muted">
+            Smule Downloader is an independent helper tool. We are not affiliated with, endorsed by, or sponsored by Smule Inc. All performances stream directly from Smule's own CDN.
+          </p>
+        </div>
+      </section>
     </>
   );
 }
+
