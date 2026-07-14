@@ -32,18 +32,30 @@ export const Route = createFileRoute("/api/public/download")({
           return new Response("Bad URL", { status: 400 });
         }
 
-        const upstream = await fetch(to, {
-          headers: {
-            "user-agent":
-              "Mozilla/5.0 (compatible; SmuleGrab/1.0; +https://smule.com)",
-            accept: "*/*",
-          },
-          redirect: "follow",
-        });
+        let upstream: Response;
+        try {
+          upstream = await fetch(to, {
+            headers: {
+              "user-agent":
+                "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/124.0.0.0 Safari/537.36",
+              accept: "*/*",
+              "accept-language": "en-US,en;q=0.9",
+              referer: "https://www.smule.com/",
+              origin: "https://www.smule.com",
+            },
+            redirect: "follow",
+          });
+        } catch (e) {
+          console.error("download proxy fetch failed", e);
+          // Fallback: redirect the browser directly to the CDN URL so the user still gets the file
+          return Response.redirect(to, 302);
+        }
 
         if (!upstream.ok || !upstream.body) {
-          return new Response(`Upstream ${upstream.status}`, { status: 502 });
+          console.error("download proxy upstream not ok", upstream.status, to);
+          return Response.redirect(to, 302);
         }
+
 
         const ct = upstream.headers.get("content-type") || (kind === "video" ? "video/mp4" : "audio/mp4");
         const ext = audioOnly ? "m4a" : kind === "video" ? "mp4" : /mpeg/i.test(ct) ? "mp3" : "m4a";
