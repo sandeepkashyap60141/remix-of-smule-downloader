@@ -651,6 +651,28 @@ function DownloaderModal({
                 </div>
               )}
 
+              {mp3Err && !converting && (
+                <div className="mt-3 flex items-start gap-3 border-2 border-foreground bg-secondary p-3">
+                  <AlertTriangle className="mt-0.5 h-4 w-4 shrink-0 text-primary" />
+                  <div className="min-w-0 flex-1">
+                    <p className="font-display text-[10px] uppercase tracking-[0.2em] text-primary">
+                      MP3 conversion issue
+                    </p>
+                    <p className="mt-1 text-xs text-foreground/80">{mp3Err}</p>
+                    <p className="mt-1 text-[11px] text-foreground/60">
+                      Tip: use <strong>M4A Audio</strong> above — it's the same audio track, no conversion needed.
+                    </p>
+                  </div>
+                  <button
+                    onClick={onDismissMp3Err}
+                    aria-label="Dismiss"
+                    className="grid h-6 w-6 shrink-0 place-items-center border-2 border-foreground bg-background hover:bg-primary hover:text-primary-foreground"
+                  >
+                    <X className="h-3 w-3" />
+                  </button>
+                </div>
+
+
               <div className="mt-3 flex flex-wrap items-center justify-between gap-2 border-t-2 border-dashed border-foreground/30 pt-3">
                 <button
                   onClick={onOpenNewTab}
