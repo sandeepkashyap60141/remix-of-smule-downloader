@@ -181,31 +181,107 @@ export function Downloader({ compact = false }: { compact?: boolean }) {
     const destJson = JSON.stringify(destinationAbs);
 
     const html = `<!doctype html><html lang="en"><head><meta charset="utf-8"/>
-<title>Opening your file…</title>
+<title>Opening your file… · Smule Downloader</title>
 <meta name="robots" content="noindex,nofollow"/>
-<meta name="viewport" content="width=device-width,initial-scale=1"/>
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"/>
 <style>
-  *{box-sizing:border-box}
-  html,body{margin:0;height:100%;background:#f2e8d0;color:#1c1712;font-family:ui-sans-serif,system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
-  .wrap{min-height:100%;display:flex;align-items:center;justify-content:center;padding:24px}
-  .card{width:100%;max-width:460px;background:#faf1d9;border:2px solid #1c1712;box-shadow:10px 10px 0 0 #1c1712;padding:28px;text-align:center}
-  .logo{display:inline-flex;align-items:center;gap:10px;font-weight:800;letter-spacing:.25em;font-size:11px;text-transform:uppercase;color:#1c1712;margin-bottom:18px}
-  .badge{width:34px;height:34px;background:#e56a2c;border:2px solid #1c1712;box-shadow:3px 3px 0 0 #1c1712;display:inline-grid;place-items:center}
-  .count{width:110px;height:110px;margin:8px auto 14px;border:2px solid #1c1712;background:#e56a2c;color:#faf1d9;display:grid;place-items:center;font-size:44px;font-weight:900;box-shadow:6px 6px 0 0 #1c1712;position:relative}
-  .spin{position:absolute;inset:-14px;border:3px solid transparent;border-top-color:#1c1712;border-right-color:#1c1712;border-radius:50%;animation:sp 1s linear infinite}
-  @keyframes sp{to{transform:rotate(360deg)}}
-  .title{font-size:16px;font-weight:800;text-transform:uppercase;letter-spacing:.05em;margin:6px 0 4px;word-break:break-word}
-  .kind{font-size:10px;letter-spacing:.25em;text-transform:uppercase;color:#e56a2c;margin-bottom:14px}
-  .msg{font-size:13px;color:#3a3128}
-  .bar{height:10px;border:2px solid #1c1712;margin:16px 0 10px;background:#f2e8d0;overflow:hidden}
-  .fill{height:100%;width:0;background:#e56a2c;transition:width 1s linear}
-  .icon{display:inline-block;width:16px;height:16px;vertical-align:-3px;margin-right:6px}
-  a.fallback{display:inline-block;margin-top:14px;color:#1c1712;font-size:12px;text-decoration:underline;word-break:break-all}
+  :root{
+    --cream:#f5ead0; --card:#faf1d9; --ink:#1c1712; --ink-2:#3a3128;
+    --orange:#e56a2c; --lemon:#f4c948; --muted:rgba(28,23,18,.55);
+  }
+  *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+  html,body{margin:0;min-height:100%;background:var(--cream);color:var(--ink);
+    font-family:ui-sans-serif,system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;
+    -webkit-font-smoothing:antialiased;overflow-x:hidden}
+  body{
+    background:
+      radial-gradient(1200px 600px at 90% -10%, rgba(244,201,72,.55), transparent 60%),
+      radial-gradient(900px 500px at -10% 110%, rgba(229,106,44,.28), transparent 55%),
+      var(--cream);
+  }
+  .wrap{min-height:100dvh;display:flex;align-items:center;justify-content:center;padding:20px}
+  .stack{width:100%;max-width:560px;display:grid;gap:16px}
+
+  /* Top brand row */
+  .brand{display:flex;align-items:center;gap:10px;justify-content:center}
+  .brand .mark{width:36px;height:36px;background:var(--orange);border:2px solid var(--ink);
+    box-shadow:3px 3px 0 0 var(--ink);display:grid;place-items:center}
+  .brand .name{font-weight:900;letter-spacing:.28em;font-size:11px;text-transform:uppercase}
+
+  /* Main card */
+  .card{position:relative;background:var(--card);border:2px solid var(--ink);
+    box-shadow:10px 10px 0 0 var(--ink);padding:28px 22px;text-align:center;overflow:hidden}
+  .card::before{content:"";position:absolute;inset:0;pointer-events:none;
+    background-image:
+      linear-gradient(transparent 0 23px, rgba(28,23,18,.06) 24px),
+      linear-gradient(90deg, transparent 0 23px, rgba(28,23,18,.06) 24px);
+    background-size:24px 24px;mix-blend-mode:multiply;opacity:.35}
+  .eyebrow{position:relative;font-size:10px;letter-spacing:.28em;text-transform:uppercase;color:var(--orange);font-weight:800;margin-bottom:8px}
+  .head{position:relative;font-size:20px;line-height:1.1;font-weight:900;text-transform:uppercase;letter-spacing:.02em;margin:0 0 18px}
+
+  /* Countdown ring */
+  .ring-wrap{position:relative;width:168px;height:168px;margin:6px auto 14px}
+  .ring{width:100%;height:100%;transform:rotate(-90deg)}
+  .ring .track{stroke:rgba(28,23,18,.12);fill:none;stroke-width:10}
+  .ring .prog{stroke:var(--orange);fill:none;stroke-width:10;stroke-linecap:square;
+    stroke-dasharray:471;stroke-dashoffset:471;transition:stroke-dashoffset 1s linear}
+  .ring-center{position:absolute;inset:14px;border:2px solid var(--ink);background:var(--ink);color:var(--card);
+    display:grid;place-items:center;box-shadow:inset 0 0 0 4px var(--card), 4px 4px 0 0 var(--orange)}
+  .num{font-size:64px;font-weight:900;line-height:1;font-variant-numeric:tabular-nums}
+  .num small{display:block;font-size:9px;letter-spacing:.35em;margin-top:6px;color:var(--lemon);font-weight:800}
+
+  /* File pill */
+  .file{position:relative;display:grid;gap:6px;padding:14px;border:2px solid var(--ink);
+    background:var(--cream);text-align:left;margin-top:6px}
+  .file .kind{font-size:9px;letter-spacing:.3em;text-transform:uppercase;color:var(--orange);font-weight:800}
+  .file .title{font-size:14px;font-weight:800;text-transform:uppercase;letter-spacing:.02em;
+    word-break:break-word;line-height:1.25}
+
+  /* Progress bar */
+  .bar{position:relative;height:12px;border:2px solid var(--ink);margin:14px 0 4px;background:var(--cream);overflow:hidden}
+  .fill{height:100%;width:0;background:
+    repeating-linear-gradient(45deg, var(--orange) 0 8px, #d55a1f 8px 16px);
+    transition:width 1s linear}
+  .msg{position:relative;display:flex;align-items:center;justify-content:center;gap:8px;
+    font-size:12px;color:var(--ink-2);margin-top:12px}
+  .msg svg{width:14px;height:14px}
+
+  /* Info tiles */
+  .tiles{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin-top:14px}
+  .tile{border:2px solid var(--ink);background:var(--cream);padding:10px 8px;text-align:center}
+  .tile b{display:block;font-size:11px;letter-spacing:.15em;text-transform:uppercase}
+  .tile span{display:block;font-size:9px;letter-spacing:.25em;text-transform:uppercase;color:var(--muted);margin-top:2px}
+
+  /* Actions */
+  .actions{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:14px}
+  .btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;
+    padding:12px 14px;border:2px solid var(--ink);font-weight:800;font-size:11px;
+    letter-spacing:.22em;text-transform:uppercase;text-decoration:none;color:var(--ink);
+    background:var(--cream);box-shadow:3px 3px 0 0 var(--ink);transition:transform .12s ease, box-shadow .12s ease}
+  .btn.primary{background:var(--orange);color:var(--card)}
+  .btn:hover{transform:translateY(-1px);box-shadow:5px 5px 0 0 var(--ink)}
+  .btn:active{transform:translate(2px,2px);box-shadow:1px 1px 0 0 var(--ink)}
+
+  .foot{position:relative;text-align:center;font-size:10px;letter-spacing:.25em;
+    text-transform:uppercase;color:var(--muted);margin-top:4px}
+  .foot a{color:var(--ink);text-decoration:underline;text-decoration-thickness:2px;text-underline-offset:3px}
+
+  /* Desktop tweaks */
+  @media (min-width:640px){
+    .card{padding:36px 32px}
+    .head{font-size:24px}
+    .ring-wrap{width:200px;height:200px}
+    .num{font-size:80px}
+    .file .title{font-size:16px}
+  }
+  @media (prefers-reduced-motion:reduce){
+    .ring .prog,.fill{transition:none}
+  }
 </style></head>
 <body>
-  <div class="wrap"><div class="card">
-    <div class="logo">
-      <span class="badge">
+  <div class="wrap"><div class="stack">
+    <div class="brand">
+      <span class="mark">
         <svg viewBox="0 0 32 32" width="20" height="20" fill="none">
           <rect x="11" y="4" width="10" height="12" rx="5" stroke="#faf1d9" stroke-width="2.5"/>
           <path d="M13 9 H19 M13 12 H19" stroke="#faf1d9" stroke-width="1.5" stroke-linecap="square"/>
@@ -213,32 +289,103 @@ export function Downloader({ compact = false }: { compact?: boolean }) {
           <path d="M9 22 L16 29 L23 22" stroke="#faf1d9" stroke-width="3" stroke-linejoin="miter" stroke-linecap="square" fill="none"/>
         </svg>
       </span>
-      Smule Downloader
+      <span class="name">Smule · Downloader</span>
     </div>
-    <div class="count"><div class="spin"></div><span id="n">5</span></div>
-    <div class="title">${safeTitle}</div>
-    <div class="kind">${kindLabel}</div>
-    <div class="bar"><div class="fill" id="fill"></div></div>
-    <div class="msg">
-      <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
-      Opening your file in a new tab…
+
+    <div class="card">
+      <div class="eyebrow">Redirecting · Safe · Direct CDN</div>
+      <h1 class="head">Opening your file</h1>
+
+      <div class="ring-wrap" aria-live="polite">
+        <svg class="ring" viewBox="0 0 168 168" aria-hidden="true">
+          <circle class="track" cx="84" cy="84" r="75"/>
+          <circle class="prog"  cx="84" cy="84" r="75" id="prog"/>
+        </svg>
+        <div class="ring-center">
+          <div class="num"><span id="n">5</span><small>seconds</small></div>
+        </div>
+      </div>
+
+      <div class="file">
+        <span class="kind">${kindLabel}</span>
+        <span class="title">${safeTitle}</span>
+      </div>
+
+      <div class="bar" aria-hidden="true"><div class="fill" id="fill"></div></div>
+      <div class="msg">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14"/><path d="m13 6 6 6-6 6"/></svg>
+        <span id="msg">Hang tight — we're routing you to Smule's own servers…</span>
+      </div>
+
+      <div class="tiles">
+        <div class="tile"><b>Direct</b><span>Smule CDN</span></div>
+        <div class="tile"><b>No re-host</b><span>Original bytes</span></div>
+        <div class="tile"><b>Private</b><span>Zero logs</span></div>
+      </div>
+
+      <div class="actions">
+        <a class="btn primary" id="goNow" href="#">
+          <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14"/><path d="m13 6 6 6-6 6"/></svg>
+          Go now
+        </a>
+        <a class="btn" id="copy" href="#">
+          <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15V5a2 2 0 0 1 2-2h10"/></svg>
+          <span id="copyLbl">Copy link</span>
+        </a>
+      </div>
     </div>
-    <a class="fallback" id="fallback" href="#">Click here if it doesn't open automatically</a>
+
+    <div class="foot">
+      Not redirecting? <a id="fallback" href="#">Click here</a>
+    </div>
   </div></div>
 <script>
   (function(){
     var DEST=${destJson};
-    var n=5;var el=document.getElementById('n');var fill=document.getElementById('fill');
-    var fb=document.getElementById('fallback');fb.setAttribute('href',DEST);
-    fill.style.width='0%';
-    var t=setInterval(function(){
+    var TOTAL=5;
+    var n=TOTAL;
+    var el=document.getElementById('n');
+    var fill=document.getElementById('fill');
+    var prog=document.getElementById('prog');
+    var fb=document.getElementById('fallback');
+    var goNow=document.getElementById('goNow');
+    var copyBtn=document.getElementById('copy');
+    var copyLbl=document.getElementById('copyLbl');
+    var msg=document.getElementById('msg');
+    fb.setAttribute('href',DEST);
+    goNow.setAttribute('href',DEST);
+    var C=2*Math.PI*75; // circumference
+    prog.style.strokeDasharray=C;
+    prog.style.strokeDashoffset=C;
+    function tick(){
       n-=1;
-      if(n<=0){clearInterval(t);el.textContent='0';fill.style.width='100%';window.location.replace(DEST);return;}
+      var done=(TOTAL-n)/TOTAL;
+      fill.style.width=(done*100)+'%';
+      prog.style.strokeDashoffset=(C*(1-done)).toFixed(2);
+      if(n<=0){
+        el.textContent='0';
+        msg.textContent='Opening now — enjoy your file.';
+        window.location.replace(DEST);
+        return;
+      }
       el.textContent=String(n);
-      fill.style.width=((5-n)/5*100)+'%';
-    },1000);
+    }
+    // prime first frame
+    prog.style.strokeDashoffset=C;
+    var t=setInterval(tick,1000);
+    copyBtn.addEventListener('click',function(e){
+      e.preventDefault();
+      try{
+        navigator.clipboard.writeText(DEST).then(function(){
+          copyLbl.textContent='Copied!';
+          setTimeout(function(){copyLbl.textContent='Copy link';},1600);
+        });
+      }catch(_){}
+    });
+    goNow.addEventListener('click',function(){clearInterval(t);});
   })();
 </script></body></html>`;
+
 
     try {
       win.document.open();
