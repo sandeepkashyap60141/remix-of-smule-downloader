@@ -153,13 +153,6 @@ async function robustFetch(url: string): Promise<string> {
   throw lastErr instanceof Error ? lastErr : new Error("Could not load page");
 }
 
-export const resolveSmule = createServerFn({ method: "POST" })
-  .validator((input: { url: string }) => {
-    if (!input?.url || typeof input.url !== "string") throw new Error("URL required");
-    const u = input.url.trim();
-    if (!/^https?:\/\/(www\.)?smule\.com\//i.test(u)) throw new Error("Not a Smule URL");
-    return { url: u };
-  })
 // ---------- Multi-method stream extraction ----------
 
 const MEDIA_EXT = /\.(mp4|m4a|mp3|aac|m3u8|webm)(?:\?|#|$)/i;
