@@ -1,40 +1,38 @@
-import { useEffect, useState } from "react";
-import { Link2, Loader2, Music, Video, Download, CheckCircle2, Info, X } from "lucide-react";
+import { useEffect, useRef, useState } from "react";
+import { useServerFn } from "@tanstack/react-start";
+import { Link2, Loader2, Music, Video, Download, Info, X, ExternalLink, AlertTriangle } from "lucide-react";
+import { resolveSmule } from "@/lib/smule-resolve.functions";
+
+type Resolved = {
+  title: string;
+  thumbnail: string;
+  iframeUrl: string;
+  streamUrl: string;
+  contentType: string;
+  kind: "audio" | "video";
+};
 
 type Item = {
   id: string;
   url: string;
   title: string;
-  artist: string;
-  duration: string;
   thumbnail: string;
+  kind: "audio" | "video";
   savedAt: number;
 };
 
-const isSmuleUrl = (u: string) => /^(https?:\/\/)?(www\.)?smule\.com\/.+/i.test(u.trim());
-
-const mockFetch = (): Promise<Omit<Item, "id" | "savedAt" | "url">> =>
-  new Promise((resolve) =>
-    setTimeout(
-      () =>
-        resolve({
-          title: "Perfect (Duet Cover)",
-          artist: "@karaoke_star & @nightingale",
-          duration: "4:23",
-          thumbnail:
-            "https://images.unsplash.com/photo-1511671782779-c97d3d27a1d4?w=400&h=400&fit=crop",
-        }),
-      1200,
-    ),
-  );
+const isSmuleUrl = (u: string) => /^https?:\/\/(www\.)?smule\.com\/.+/i.test(u.trim());
 
 export function Downloader({ compact = false }: { compact?: boolean }) {
+  const resolve = useServerFn(resolveSmule);
   const [url, setUrl] = useState("");
   const [state, setState] = useState<"idle" | "loading" | "ready" | "error">("idle");
-  const [preview, setPreview] = useState<Omit<Item, "id" | "savedAt" | "url"> | null>(null);
-  const [format, setFormat] = useState<"mp3" | "mp4">("mp3");
+  const [errMsg, setErrMsg] = useState<string>("");
+  const [result, setResult] = useState<Resolved | null>(null);
+  const [countdown, setCountdown] = useState<number>(0);
   const [history, setHistory] = useState<Item[]>([]);
   const [notice, setNotice] = useState(true);
+  const timerRef = useRef<ReturnType<typeof setInterval> | null>(null);
 
   useEffect(() => {
     try {
@@ -42,6 +40,8 @@ export function Downloader({ compact = false }: { compact?: boolean }) {
       if (raw) setHistory(JSON.parse(raw));
     } catch {}
   }, []);
+
+  useEffect(() => () => { if (timerRef.current) clearInterval(timerRef.current); }, []);
 
   const persist = (next: Item[]) => {
     setHistory(next);
@@ -52,21 +52,52 @@ export function Downloader({ compact = false }: { compact?: boolean }) {
 
   const submit = async (e: React.FormEvent) => {
     e.preventDefault();
+    setErrMsg("");
     if (!isSmuleUrl(url)) {
       setState("error");
+      setErrMsg("That's not a valid Smule URL. Try smule.com/recording/…");
       return;
     }
     setState("loading");
-    setPreview(await mockFetch());
-    setState("ready");
+    try {
+      const r = (await resolve({ data: { url: url.trim() } })) as Resolved;
+      setResult(r);
+      setState("ready");
+      persist(
+        [
+          { id: crypto.randomUUID(), url: url.trim(), title: r.title, thumbnail: r.thumbnail, kind: r.kind, savedAt: Date.now() },
+          ...history.filter((h) => h.url !== url.trim()),
+        ].slice(0, 20),
+      );
+    } catch (err) {
+      setState("error");
+      setErrMsg(err instanceof Error ? err.message : "Something went wrong. Please try again.");
+    }
   };
 
-  const save = () => {
-    if (!preview) return;
-    persist([{ ...preview, id: crypto.randomUUID(), url, savedAt: Date.now() }, ...history].slice(0, 20));
+  const startDownload = () => {
+    if (!result || countdown > 0) return;
+    setCountdown(5);
+    if (timerRef.current) clearInterval(timerRef.current);
+    timerRef.current = setInterval(() => {
+      setCountdown((c) => {
+        if (c <= 1) {
+          if (timerRef.current) clearInterval(timerRef.current);
+          // Redirect to the CDN stream — browser handles the file
+          window.open(result.streamUrl, "_blank", "noopener,noreferrer");
+          return 0;
+        }
+        return c - 1;
+      });
+    }, 1000);
+  };
+
+  const reset = () => {
     setState("idle");
-    setPreview(null);
+    setResult(null);
     setUrl("");
+    setCountdown(0);
+    if (timerRef.current) clearInterval(timerRef.current);
   };
 
   return (
@@ -76,8 +107,7 @@ export function Downloader({ compact = false }: { compact?: boolean }) {
           <div className="mb-5 flex items-start gap-3 border-2 border-foreground bg-secondary p-4 text-sm text-foreground">
             <Info className="mt-0.5 h-4 w-4 shrink-0" />
             <p className="flex-1">
-              <strong>DEMO MODE:</strong> UI is fully functional. Actual downloads need a backend
-              connector (not included — Smule ToS).
+              We resolve the direct media link Smule already serves via its own CDN — nothing is re-hosted or transcoded.
             </p>
             <button onClick={() => setNotice(false)} aria-label="Dismiss">
               <X className="h-4 w-4" />
@@ -94,7 +124,7 @@ export function Downloader({ compact = false }: { compact?: boolean }) {
               value={url}
               onChange={(e) => {
                 setUrl(e.target.value);
-                if (state === "error") setState("idle");
+                if (state === "error") { setState("idle"); setErrMsg(""); }
               }}
               className="w-full border-2 border-foreground bg-background pl-11 pr-4 py-4 font-sans text-sm outline-none placeholder:text-foreground/50 focus:bg-secondary"
             />
@@ -104,58 +134,95 @@ export function Downloader({ compact = false }: { compact?: boolean }) {
             disabled={state === "loading"}
             className="inline-flex items-center justify-center gap-2 border-2 border-foreground bg-primary px-6 py-4 font-display text-xs uppercase tracking-wider text-primary-foreground shadow-[4px_4px_0_0_var(--foreground)] transition hover:-translate-y-0.5 hover:shadow-[6px_6px_0_0_var(--foreground)] disabled:opacity-60"
           >
-            {state === "loading" ? (
-              <Loader2 className="h-4 w-4 animate-spin" />
-            ) : (
-              <Download className="h-4 w-4" />
-            )}
+            {state === "loading" ? <Loader2 className="h-4 w-4 animate-spin" /> : <Download className="h-4 w-4" />}
             {state === "loading" ? "FETCHING…" : "GET IT"}
           </button>
         </form>
 
-        {state === "error" && (
-          <p className="mt-3 text-sm font-bold text-primary">
-            THAT'S NOT A VALID SMULE URL. TRY <code className="bg-secondary px-1.5">smule.com/recording/…</code>
+        {state === "error" && errMsg && (
+          <p className="mt-3 flex items-start gap-2 text-sm font-bold text-primary">
+            <AlertTriangle className="mt-0.5 h-4 w-4 shrink-0" />
+            {errMsg.toUpperCase()}
           </p>
         )}
 
-        {state === "ready" && preview && (
-          <div className="mt-6 flex flex-col gap-4 border-2 border-foreground bg-background p-4 sm:flex-row sm:items-center">
-            <img
-              src={preview.thumbnail}
-              alt=""
-              className="h-24 w-24 border-2 border-foreground object-cover"
-              width={96}
-              height={96}
-              loading="lazy"
-            />
-            <div className="flex-1">
-              <h3 className="font-display text-lg uppercase">{preview.title}</h3>
-              <p className="text-sm text-foreground/70">{preview.artist}</p>
-              <p className="mt-1 text-xs text-foreground/60">DURATION {preview.duration}</p>
-            </div>
-            <div className="flex flex-col gap-2 sm:items-end">
-              <div className="inline-flex border-2 border-foreground">
-                {(["mp3", "mp4"] as const).map((f) => (
-                  <button
-                    key={f}
-                    onClick={() => setFormat(f)}
-                    className={`inline-flex items-center gap-1.5 px-3 py-2 font-display text-xs uppercase tracking-wider transition ${
-                      format === f ? "bg-primary text-primary-foreground" : "bg-background text-foreground"
-                    }`}
-                  >
-                    {f === "mp3" ? <Music className="h-3 w-3" /> : <Video className="h-3 w-3" />}
-                    {f.toUpperCase()}
-                  </button>
-                ))}
+        {state === "ready" && result && (
+          <div className="mt-6 border-2 border-foreground bg-background shadow-[6px_6px_0_0_var(--foreground)]">
+            <div className="flex flex-col gap-5 p-5 sm:flex-row">
+              <div className="relative shrink-0">
+                {result.thumbnail ? (
+                  <img
+                    src={result.thumbnail}
+                    alt={result.title}
+                    className="h-40 w-40 border-2 border-foreground object-cover"
+                    width={160}
+                    height={160}
+                    loading="lazy"
+                  />
+                ) : (
+                  <div className="grid h-40 w-40 place-items-center border-2 border-foreground bg-secondary">
+                    {result.kind === "video" ? <Video className="h-8 w-8" /> : <Music className="h-8 w-8" />}
+                  </div>
+                )}
+                <span className="absolute -bottom-2 -right-2 inline-flex items-center gap-1 border-2 border-foreground bg-primary px-2 py-0.5 font-display text-[10px] uppercase tracking-wider text-primary-foreground">
+                  {result.kind === "video" ? <Video className="h-3 w-3" /> : <Music className="h-3 w-3" />}
+                  {result.kind === "video" ? "MP4" : "MP3"}
+                </span>
               </div>
-              <button
-                onClick={save}
-                className="inline-flex items-center gap-1.5 border-2 border-foreground bg-foreground px-4 py-2 font-display text-xs uppercase tracking-wider text-background hover:bg-primary hover:text-primary-foreground"
-              >
-                <CheckCircle2 className="h-3.5 w-3.5" />
-                SAVE
-              </button>
+
+              <div className="flex-1 min-w-0">
+                <div className="font-display text-[10px] uppercase tracking-[0.2em] text-foreground/60">
+                  Ready to download
+                </div>
+                <h3 className="mt-1 font-display text-xl uppercase leading-tight break-words">
+                  {result.title}
+                </h3>
+                <p className="mt-2 text-xs text-foreground/60">
+                  Source · <span className="font-mono">{result.contentType}</span>
+                </p>
+
+                <div className="mt-4 flex flex-wrap items-center gap-2">
+                  <button
+                    onClick={startDownload}
+                    disabled={countdown > 0}
+                    className="inline-flex items-center gap-2 border-2 border-foreground bg-primary px-5 py-3 font-display text-xs uppercase tracking-wider text-primary-foreground shadow-[4px_4px_0_0_var(--foreground)] transition hover:-translate-y-0.5 hover:shadow-[6px_6px_0_0_var(--foreground)] disabled:opacity-70 disabled:hover:translate-y-0"
+                  >
+                    {countdown > 0 ? (
+                      <>
+                        <Loader2 className="h-4 w-4 animate-spin" />
+                        DOWNLOADING IN {countdown}…
+                      </>
+                    ) : (
+                      <>
+                        <Download className="h-4 w-4" />
+                        DOWNLOAD {result.kind === "video" ? "MP4" : "MP3"}
+                      </>
+                    )}
+                  </button>
+                  <a
+                    href={result.streamUrl}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="inline-flex items-center gap-2 border-2 border-foreground bg-background px-4 py-3 font-display text-xs uppercase tracking-wider hover:bg-secondary"
+                  >
+                    <ExternalLink className="h-3.5 w-3.5" />
+                    OPEN LINK
+                  </a>
+                  <button
+                    onClick={reset}
+                    className="inline-flex items-center gap-2 border-2 border-foreground bg-background px-4 py-3 font-display text-xs uppercase tracking-wider hover:bg-secondary"
+                  >
+                    <X className="h-3.5 w-3.5" />
+                    NEW LINK
+                  </button>
+                </div>
+
+                {countdown > 0 && (
+                  <p className="mt-3 text-xs text-foreground/60">
+                    Preparing your file… opens in a new tab in {countdown} second{countdown === 1 ? "" : "s"}.
+                  </p>
+                )}
+              </div>
             </div>
           </div>
         )}
@@ -164,7 +231,7 @@ export function Downloader({ compact = false }: { compact?: boolean }) {
       {history.length > 0 && !compact && (
         <div className="mt-8">
           <div className="mb-3 flex items-center justify-between">
-            <h4 className="font-display text-sm uppercase tracking-wider">RECENT SAVES</h4>
+            <h4 className="font-display text-sm uppercase tracking-wider">RECENT</h4>
             <button
               onClick={() => persist([])}
               className="font-display text-xs uppercase tracking-wider text-primary hover:underline"
@@ -174,23 +241,24 @@ export function Downloader({ compact = false }: { compact?: boolean }) {
           </div>
           <ul className="grid gap-2">
             {history.slice(0, 5).map((h) => (
-              <li
-                key={h.id}
-                className="flex items-center gap-3 border-2 border-foreground bg-card p-3"
-              >
-                <img
-                  src={h.thumbnail}
-                  alt=""
-                  className="h-10 w-10 border border-foreground object-cover"
-                  width={40}
-                  height={40}
-                  loading="lazy"
-                />
+              <li key={h.id} className="flex items-center gap-3 border-2 border-foreground bg-card p-3">
+                {h.thumbnail ? (
+                  <img src={h.thumbnail} alt="" className="h-10 w-10 border border-foreground object-cover" width={40} height={40} loading="lazy" />
+                ) : (
+                  <div className="grid h-10 w-10 place-items-center border border-foreground bg-secondary">
+                    {h.kind === "video" ? <Video className="h-4 w-4" /> : <Music className="h-4 w-4" />}
+                  </div>
+                )}
                 <div className="flex-1 min-w-0">
                   <p className="truncate text-sm font-bold">{h.title}</p>
-                  <p className="truncate text-xs text-foreground/60">{h.artist}</p>
+                  <p className="truncate text-xs text-foreground/60">{h.url}</p>
                 </div>
-                <span className="font-display text-xs uppercase">{h.duration}</span>
+                <button
+                  onClick={() => { setUrl(h.url); }}
+                  className="font-display text-xs uppercase tracking-wider text-primary hover:underline"
+                >
+                  Reuse
+                </button>
               </li>
             ))}
           </ul>
