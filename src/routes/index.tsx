@@ -390,7 +390,7 @@ function Home() {
             </p>
 
             {/* HERO FORM — lives only in the hero */}
-            <HeroQuickForm />
+            <Downloader compact />
 
             <div className="mt-5 flex flex-wrap items-center gap-x-5 gap-y-2 font-display text-[10px] uppercase tracking-widest text-body-muted">
               <span className="flex items-center gap-1.5"><Check className="h-3 w-3 text-primary" /> 2M+ SAVES</span>
