@@ -381,9 +381,6 @@ function DownloaderModal({
 }) {
   const done = step >= STEPS.length;
 
-
-
-
   return (
     <div
       className="fixed inset-0 z-[100] flex items-center justify-center bg-foreground/60 p-4 animate-fade-in"
@@ -396,9 +393,9 @@ function DownloaderModal({
         <button
           onClick={onClose}
           aria-label="Close"
-          className="absolute right-3 top-3 grid h-8 w-8 place-items-center border-2 border-foreground bg-background hover:bg-primary hover:text-primary-foreground"
+          className="absolute right-3 top-3 z-10 grid h-10 w-10 place-items-center border-2 border-foreground bg-background text-foreground shadow-[3px_3px_0_0_var(--foreground)] transition hover:-translate-y-0.5 hover:bg-primary hover:text-primary-foreground hover:shadow-[4px_4px_0_0_var(--foreground)] sm:h-11 sm:w-11"
         >
-          <X className="h-4 w-4" />
+          <X className="h-5 w-5" />
         </button>
 
         <div className="border-b-2 border-foreground bg-primary px-5 py-4 pr-14 text-primary-foreground">
