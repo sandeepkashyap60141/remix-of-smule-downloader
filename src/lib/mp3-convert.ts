@@ -26,8 +26,8 @@ function getAudioContextCtor(): typeof AudioContext | null {
 
 async function getEncoder() {
   if (encoderPromise) return encoderPromise;
-  encoderPromise = import("lamejs")
-    .then((mod) => (mod.default ?? mod) as LameModule)
+  encoderPromise = import("@breezystack/lamejs")
+    .then((mod) => mod as LameModule)
     .catch((e) => {
       encoderPromise = null;
       throw new Mp3ConvertError(
