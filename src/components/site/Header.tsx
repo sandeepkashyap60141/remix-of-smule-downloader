@@ -35,19 +35,23 @@ export function Header() {
             </span>
           </Link>
 
-          <nav className="hidden lg:flex items-center gap-1">
+          <nav className="hidden lg:flex items-center gap-2">
             {nav.map((n) => (
               <Link
                 key={n.label}
                 to={n.to}
                 hash={n.hash}
-                className="group relative font-display text-[11px] uppercase tracking-[0.18em] text-foreground px-3 py-2"
-                activeProps={{ className: "text-primary" }}
+                className="group relative overflow-hidden border-2 border-transparent px-3.5 py-2 font-display text-[11px] uppercase tracking-[0.16em] text-foreground transition-all duration-200 hover:border-foreground hover:-translate-y-0.5 hover:shadow-[3px_3px_0_0_var(--foreground)]"
+                activeProps={{ className: "border-foreground bg-primary text-primary-foreground shadow-[3px_3px_0_0_var(--foreground)]" }}
               >
                 <span className="relative z-10">{n.label}</span>
                 <span
                   aria-hidden="true"
-                  className="pointer-events-none absolute left-2 right-2 bottom-1 h-[3px] origin-left scale-x-0 bg-primary transition-transform duration-200 group-hover:scale-x-100"
+                  className="pointer-events-none absolute inset-x-0 bottom-0 h-[3px] origin-left scale-x-0 bg-primary transition-transform duration-300 ease-out group-hover:scale-x-100"
+                />
+                <span
+                  aria-hidden="true"
+                  className="pointer-events-none absolute right-0 top-0 h-full w-[3px] origin-top scale-y-0 bg-primary transition-transform duration-300 ease-out delay-75 group-hover:scale-y-100"
                 />
               </Link>
             ))}
