@@ -153,14 +153,97 @@ async function robustFetch(url: string): Promise<string> {
   throw lastErr instanceof Error ? lastErr : new Error("Could not load page");
 }
 
+// ---------- Multi-method stream extraction ----------
+
+const MEDIA_EXT = /\.(mp4|m4a|mp3|aac|m3u8|webm)(?:\?|#|$)/i;
+
+/** Method 2 — pull encrypted media_url out of the inline DataStore JSON */
+function fromInlineJson(html: string): string | null {
+  // e.g. "video_media_mp4_url":"e:...."  or  "media_url":"e:..."
+  const m =
+    html.match(/"video_media_mp4_url"\s*:\s*"([^"]+)"/i) ||
+    html.match(/"video_media_url"\s*:\s*"([^"]+)"/i) ||
+    html.match(/"media_url"\s*:\s*"([^"]+)"/i);
+  if (!m?.[1]) return null;
+  // Encrypted values ("e:...") aren't playable on their own — return null so
+  // we fall through to the signed redir URL extractor.
+  if (/^e:/i.test(m[1])) return null;
+  return decode(m[1]);
+}
+
+/** Method 5 — scan ALL http URLs, keep only media extensions */
+function scanAnyMediaUrl(html: string): string | null {
+  const urls = html.match(/https?:\/\/[^\s"'<>\\)]+/g) || [];
+  for (const raw of urls) {
+    const u = decode(raw).replace(/[.,;:!?)]+$/, "");
+    if (MEDIA_EXT.test(u)) return u;
+  }
+  return null;
+}
+
+/** Method 6 — Smule's signed /redir?e=1&...&url=e:... endpoint */
+function scanRedirUrl(html: string): string | null {
+  const m =
+    html.match(/"(https?:\/\/(?:www\.)?smule\.com\/redir\?e=1&[^"']+)"/i) ||
+    html.match(/(https?:\/\/(?:www\.)?smule\.com\/redir\?e=1&[^\s"'<>\\]+)/i);
+  return m?.[1] ? decode(m[1]) : null;
+}
+
+/**
+ * Try each extraction method in order. Returns the first hit plus the
+ * method label so we can log which one succeeded.
+ */
+function extractStream(frameHtml: string): { url: string; method: string } | null {
+  const methods: [string, () => string | null][] = [
+    ["meta:twitter:player:stream", () => pickMeta(frameHtml, ["twitter:player:stream"], "name")],
+    ["meta:og:video", () => pickMeta(frameHtml, ["og:video:secure_url", "og:video:url", "og:video"], "property")],
+    ["inline-json:media_url", () => fromInlineJson(frameHtml)],
+    ["scan:redir?e=1", () => scanRedirUrl(frameHtml)],
+    ["scan:any-media-ext", () => scanAnyMediaUrl(frameHtml)],
+  ];
+  for (const [label, fn] of methods) {
+    try {
+      const v = fn();
+      if (v) return { url: v, method: label };
+    } catch (e) {
+      console.error("[smule-resolve] method threw", label, e);
+    }
+  }
+  return null;
+}
+
+// ---------- In-memory result cache (per-worker, 12h) ----------
+type CacheEntry = { at: number; value: ResolveResult };
+const CACHE_TTL_MS = 12 * 60 * 60 * 1000;
+const cache = new Map<string, CacheEntry>();
+function canonKey(url: string) {
+  return url.trim().split(/[?#]/)[0].toLowerCase();
+}
+
+type ResolveResult = {
+  title: string;
+  thumbnail: string;
+  iframeUrl: string;
+  streamUrl: string;
+  contentType: string;
+  kind: "audio" | "video";
+};
+
 export const resolveSmule = createServerFn({ method: "POST" })
-  .validator((input: { url: string }) => {
+  .inputValidator((input: { url: string }) => {
     if (!input?.url || typeof input.url !== "string") throw new Error("URL required");
     const u = input.url.trim();
     if (!/^https?:\/\/(www\.)?smule\.com\//i.test(u)) throw new Error("Not a Smule URL");
     return { url: u };
   })
-  .handler(async ({ data }) => {
+  .handler(async ({ data }): Promise<ResolveResult> => {
+    const key = canonKey(data.url);
+    const hit = cache.get(key);
+    if (hit && Date.now() - hit.at < CACHE_TTL_MS) {
+      console.log("[smule-resolve] cache hit", key);
+      return hit.value;
+    }
+
     // Step 1 — fetch the recording page
     let pageHtml: string;
     try {
@@ -183,8 +266,7 @@ export const resolveSmule = createServerFn({ method: "POST" })
       linkRel(pageHtml, "image_src") ||
       "";
 
-    // Locate the embed URL via multiple strategies. Prefer og:video (real
-    // /frame/box iframe) over any inline /s/oembed metadata endpoint.
+    // Prefer og:video (real /frame/box iframe) over inline oEmbed metadata.
     const iframeUrl =
       pickMeta(pageHtml, ["og:video:secure_url", "og:video:url", "og:video"], "property") ||
       pickMeta(pageHtml, ["twitter:player"], "name") ||
@@ -210,41 +292,34 @@ export const resolveSmule = createServerFn({ method: "POST" })
     }
     console.log("[smule-resolve] frame fetched", "len", frameHtml.length);
 
-    // Smule serves signed /redir URLs that decrypt+302 to the CDN. Prefer the
-    // twitter:player:stream meta, but also raw-scan for any redir?e=1 URL —
-    // that's what actually resolves the encrypted media_url on Smule's side.
-    const streamUrl =
-      pickMeta(frameHtml, ["twitter:player:stream"], "name") ||
-      pickMeta(frameHtml, ["og:video:secure_url", "og:video:url", "og:video"], "property") ||
-      scanForUrl(frameHtml, [
-        /"(https?:\/\/(?:www\.)?smule\.com\/redir\?e=1&[^"']+)"/i,
-        /(https?:\/\/(?:www\.)?smule\.com\/redir\?e=1&[^\s"'<>]+)/i,
-        /"(https?:\/\/[^"']+\.(?:mp4|m4a|mp3|aac))(?:\?[^"']*)?"/i,
-        /(https?:\/\/[^\s"'<>]+\.(?:mp4|m4a|mp3|aac)(?:\?[^\s"'<>]*)?)/i,
-      ]);
-
-    const contentType =
-      pickMeta(frameHtml, ["twitter:player:stream:content_type"], "name") ||
-      (streamUrl && /\.(m4a|mp3|aac)(?:\?|$)/i.test(streamUrl) ? "audio/mp4" : "video/mp4");
-
-    if (!streamUrl) {
-      // Diagnostic: log a section of the frame HTML near any 'redir' or
-      // 'media_url' hit so we can see what Smule actually returned.
+    // Step 3 — try every extraction method in order
+    const hit2 = extractStream(frameHtml);
+    if (!hit2) {
       const hint =
         frameHtml.match(/[\s\S]{0,120}(?:twitter:player:stream|redir\?e=1|media_url)[\s\S]{0,200}/i)?.[0] ||
         frameHtml.slice(0, 400);
-      console.error("[smule-resolve] no stream url; frame hint:", hint);
+      console.error("[smule-resolve] all methods failed; frame hint:", hint);
       throw new Error("Could not prepare the file");
     }
-    console.log("[smule-resolve] stream url resolved", streamUrl.slice(0, 120));
+    console.log("[smule-resolve] stream via", hit2.method, "→", hit2.url.slice(0, 120));
+
+    const streamUrl = hit2.url;
+    const contentType =
+      pickMeta(frameHtml, ["twitter:player:stream:content_type"], "name") ||
+      (/\.(m4a|mp3|aac)(?:\?|$)/i.test(streamUrl) ? "audio/mp4" : "video/mp4");
 
     const isVideo = /video\//i.test(contentType) || /\.mp4(?:\?|$)/i.test(streamUrl);
-    return {
+    const result: ResolveResult = {
       title: title.replace(/\s*\|\s*Smule\s*$/i, "").trim(),
       thumbnail,
       iframeUrl,
       streamUrl,
       contentType,
-      kind: isVideo ? ("video" as const) : ("audio" as const),
+      kind: isVideo ? "video" : "audio",
     };
+
+    // Smule's /redir URLs are signed with a short-ish TTL, so keep the cache
+    // window small enough that we re-resolve well before signatures expire.
+    cache.set(key, { at: Date.now(), value: result });
+    return result;
   });
