@@ -136,18 +136,47 @@ export function Downloader({ compact = false }: { compact?: boolean }) {
     }
   };
 
-  const startDownload = (mode: "video" | "audio" = result?.kind ?? "audio") => {
+  const startDownload = async (mode: "video" | "audio" = result?.kind ?? "audio") => {
     if (!result) return;
     const effectiveKind = result.kind === "audio" ? "audio" : mode;
-    const destination =
+    const ext = effectiveKind === "video" ? "mp4" : "m4a";
+    const proxyUrl =
       `/api/public/download?to=${encodeURIComponent(result.streamUrl)}` +
       `&title=${encodeURIComponent(result.title)}` +
       `&kind=${effectiveKind}` +
       (result.kind === "video" && mode === "audio" ? "&audio=1" : "");
-    const destinationAbs = new URL(destination, window.location.origin).toString();
+    const filename = `${(result.title || "smule").replace(/[\\/:*?"<>|]+/g, " ").trim().slice(0, 120)}.${ext}`;
+
+    try {
+      const res = await fetch(proxyUrl);
+      if (!res.ok) throw new Error(`HTTP ${res.status}`);
+      const blob = await res.blob();
+      if (!blob.size) throw new Error("Empty file");
+      const blobUrl = URL.createObjectURL(blob);
+      const a = document.createElement("a");
+      a.href = blobUrl;
+      a.download = filename;
+      document.body.appendChild(a);
+      a.click();
+      document.body.removeChild(a);
+      setTimeout(() => URL.revokeObjectURL(blobUrl), 4000);
+    } catch (e) {
+      // Fallback — hit the proxy directly (browser handles content-disposition)
+      const a = document.createElement("a");
+      a.href = proxyUrl;
+      a.download = filename;
+      a.rel = "noopener";
+      document.body.appendChild(a);
+      a.click();
+      document.body.removeChild(a);
+    }
+  };
+
+  const openInNewTab = () => {
+    if (!result) return;
+    const destinationAbs = result.streamUrl;
     const title = result.title || "Smule download";
-    const kindLabel =
-      effectiveKind === "video" ? "MP4 · VIDEO" : mode === "audio" && result.kind === "video" ? "M4A · AUDIO ONLY" : "M4A · AUDIO";
+    const kindLabel = result.kind === "video" ? "MP4 · VIDEO" : "M4A · AUDIO";
 
     const win = window.open("about:blank", "_blank");
     if (!win) {
@@ -161,7 +190,7 @@ export function Downloader({ compact = false }: { compact?: boolean }) {
     const destJson = JSON.stringify(destinationAbs);
 
     const html = `<!doctype html><html lang="en"><head><meta charset="utf-8"/>
-<title>Preparing your download…</title>
+<title>Opening your file…</title>
 <meta name="robots" content="noindex,nofollow"/>
 <meta name="viewport" content="width=device-width,initial-scale=1"/>
 <style>
@@ -180,7 +209,7 @@ export function Downloader({ compact = false }: { compact?: boolean }) {
   .bar{height:10px;border:2px solid #1c1712;margin:16px 0 10px;background:#f2e8d0;overflow:hidden}
   .fill{height:100%;width:0;background:#e56a2c;transition:width 1s linear}
   .icon{display:inline-block;width:16px;height:16px;vertical-align:-3px;margin-right:6px}
-  a.fallback{display:inline-block;margin-top:14px;color:#1c1712;font-size:12px;text-decoration:underline}
+  a.fallback{display:inline-block;margin-top:14px;color:#1c1712;font-size:12px;text-decoration:underline;word-break:break-all}
 </style></head>
 <body>
   <div class="wrap"><div class="card">
@@ -201,9 +230,9 @@ export function Downloader({ compact = false }: { compact?: boolean }) {
     <div class="bar"><div class="fill" id="fill"></div></div>
     <div class="msg">
       <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
-      Preparing your download…
+      Opening your file in a new tab…
     </div>
-    <a class="fallback" id="fallback" href="#">Click here if the download doesn't start</a>
+    <a class="fallback" id="fallback" href="#">Click here if it doesn't open automatically</a>
   </div></div>
 <script>
   (function(){
@@ -220,7 +249,6 @@ export function Downloader({ compact = false }: { compact?: boolean }) {
   })();
 </script></body></html>`;
 
-
     try {
       win.document.open();
       win.document.write(html);
@@ -229,6 +257,7 @@ export function Downloader({ compact = false }: { compact?: boolean }) {
       win.location.href = destinationAbs;
     }
   };
+
 
 
   const closeModal = () => {
@@ -331,8 +360,10 @@ export function Downloader({ compact = false }: { compact?: boolean }) {
           err={modalErr}
           countdown={countdown}
           onDownload={startDownload}
+          onOpenNewTab={openInNewTab}
         />
       )}
+
     </div>
   );
 }
@@ -346,6 +377,7 @@ function DownloaderModal({
   err,
   countdown,
   onDownload,
+  onOpenNewTab,
 }: {
   onClose: () => void;
   step: number;
@@ -353,8 +385,10 @@ function DownloaderModal({
   err: string;
   countdown: number;
   onDownload: (mode?: "video" | "audio") => void;
+  onOpenNewTab: () => void;
 }) {
   const done = step >= STEPS.length;
+
 
   return (
     <div
@@ -482,12 +516,21 @@ function DownloaderModal({
                   )}
                 </div>
 
+                <button
+                  onClick={onOpenNewTab}
+                  className="inline-flex items-center justify-center gap-2 font-display text-[11px] uppercase tracking-[0.2em] text-foreground/80 underline underline-offset-4 hover:text-primary"
+                >
+                  <ExternalLink className="h-3.5 w-3.5" />
+                  Open direct link in new tab
+                </button>
+
                 <p className="text-xs text-foreground/60">
-                  Opens in a new tab · forced download from Smule's CDN
+                  Direct download from Smule's CDN · no re-hosting
                 </p>
               </div>
             </div>
           )}
+
 
 
 

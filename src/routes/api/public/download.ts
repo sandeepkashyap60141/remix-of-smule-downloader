@@ -51,11 +51,18 @@ export const Route = createFileRoute("/api/public/download")({
           return Response.redirect(to, 302);
         }
 
-        if (!upstream.ok || !upstream.body) {
+        if (!upstream.ok) {
           console.error("download proxy upstream not ok", upstream.status, to);
-          return Response.redirect(to, 302);
+          return new Response(`Upstream ${upstream.status}`, { status: 502 });
         }
 
+        // Buffer the full body — streaming with pass-through content-length
+        // can result in empty files on some edge runtimes.
+        const buf = await upstream.arrayBuffer();
+        if (!buf.byteLength) {
+          console.error("download proxy empty body", to);
+          return new Response("Empty upstream body", { status: 502 });
+        }
 
         const ct = upstream.headers.get("content-type") || (kind === "video" ? "video/mp4" : "audio/mp4");
         const ext = audioOnly ? "m4a" : kind === "video" ? "mp4" : /mpeg/i.test(ct) ? "mp3" : "m4a";
@@ -67,12 +74,13 @@ export const Route = createFileRoute("/api/public/download")({
           "content-disposition",
           `attachment; filename="${filename}"; filename*=UTF-8''${encodeURIComponent(filename)}`,
         );
-        const len = upstream.headers.get("content-length");
-        if (len) headers.set("content-length", len);
+        headers.set("content-length", String(buf.byteLength));
         headers.set("cache-control", "no-store");
         headers.set("x-content-type-options", "nosniff");
+        headers.set("access-control-allow-origin", "*");
 
-        return new Response(upstream.body, { status: 200, headers });
+        return new Response(buf, { status: 200, headers });
+
       },
     },
   },
