@@ -1,15 +1,15 @@
 import { Link } from "@tanstack/react-router";
-import { Menu, Shuffle, X, ArrowRight } from "lucide-react";
+import { Menu, Shuffle, X, ArrowRight, Download, Music, Video, UserRound, LifeBuoy, Info, type LucideIcon } from "lucide-react";
 import { useEffect, useState } from "react";
 import { LogoMark } from "./LogoMark";
 
-const nav: { to: string; label: string; hash?: string }[] = [
-  { to: "/", label: "DOWNLOADER", hash: "downloader" },
-  { to: "/audio-downloader", label: "AUDIO" },
-  { to: "/video-downloader", label: "VIDEO" },
-  { to: "/profile-downloader", label: "PROFILE" },
-  { to: "/help-center", label: "HELP" },
-  { to: "/about", label: "ABOUT" },
+const nav: { to: string; label: string; hash?: string; Icon: LucideIcon }[] = [
+  { to: "/", label: "DOWNLOADER", hash: "downloader", Icon: Download },
+  { to: "/audio-downloader", label: "AUDIO", Icon: Music },
+  { to: "/video-downloader", label: "VIDEO", Icon: Video },
+  { to: "/profile-downloader", label: "PROFILE", Icon: UserRound },
+  { to: "/help-center", label: "HELP", Icon: LifeBuoy },
+  { to: "/about", label: "ABOUT", Icon: Info },
 ];
 
 
@@ -44,7 +44,10 @@ export function Header() {
                 className="group relative overflow-hidden border-2 border-transparent px-3.5 py-2 font-display text-[11px] uppercase tracking-[0.16em] text-foreground transition-all duration-200 hover:border-foreground hover:-translate-y-0.5 hover:shadow-[3px_3px_0_0_var(--foreground)]"
                 activeProps={{ className: "border-foreground bg-primary text-primary-foreground shadow-[3px_3px_0_0_var(--foreground)]" }}
               >
-                <span className="relative z-10">{n.label}</span>
+                <span className="relative z-10 inline-flex items-center gap-1.5">
+                  <n.Icon className="h-3.5 w-3.5 transition-transform duration-200 group-hover:-rotate-12 group-hover:text-primary" />
+                  {n.label}
+                </span>
                 <span
                   aria-hidden="true"
                   className="pointer-events-none absolute inset-x-0 bottom-0 h-[3px] origin-left scale-x-0 bg-primary transition-transform duration-300 ease-out group-hover:scale-x-100"
@@ -108,7 +111,7 @@ export function Header() {
                     className="flex items-center justify-between gap-4 py-4 font-display text-2xl uppercase tracking-tight transition hover:text-primary"
                     activeProps={{ className: "text-primary" }}
                   >
-                    <span>{n.label}</span>
+                    <span className="flex items-center gap-3"><n.Icon className="h-5 w-5" />{n.label}</span>
                     <ArrowRight className="h-5 w-5" />
                   </Link>
                 </li>
