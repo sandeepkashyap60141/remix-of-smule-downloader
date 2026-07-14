@@ -106,11 +106,11 @@ function GoPage() {
               {/* Actions */}
               <div className="mt-4 flex flex-wrap items-center gap-2">
                 <a
-                  href={safe}
+                  href={forceUrl}
                   className="inline-flex items-center gap-2 border-2 border-foreground bg-primary px-5 py-3 font-display text-xs uppercase tracking-wider text-primary-foreground shadow-[4px_4px_0_0_var(--foreground)] transition hover:-translate-y-0.5 hover:shadow-[6px_6px_0_0_var(--foreground)]"
                 >
                   <Download className="h-4 w-4" />
-                  Download now
+                  Force download
                 </a>
                 <a
                   href={safe}
@@ -119,7 +119,7 @@ function GoPage() {
                   className="inline-flex items-center gap-2 border-2 border-foreground bg-background px-4 py-3 font-display text-xs uppercase tracking-wider hover:bg-secondary"
                 >
                   <ExternalLink className="h-3.5 w-3.5" />
-                  Open in new tab
+                  Open CDN link
                 </a>
                 <span className="ml-auto inline-flex items-center gap-2 border-2 border-foreground bg-secondary px-3 py-2 font-display text-[10px] uppercase tracking-widest">
                   <ShieldCheck className="h-3.5 w-3.5 text-primary" />
