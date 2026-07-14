@@ -151,45 +151,10 @@ export function Downloader({ compact = false }: { compact?: boolean }) {
     const safeTitle = (result.title || "smule").replace(/[\\/:*?"<>|]+/g, " ").trim().slice(0, 120);
     const filename = `${safeTitle}.${ext}`;
 
-    const triggerDownload = (blob: Blob) => {
-      const blobUrl = URL.createObjectURL(blob);
-      const a = document.createElement("a");
-      a.href = blobUrl;
-      a.download = filename;
-      document.body.appendChild(a);
-      a.click();
-      document.body.removeChild(a);
-      setTimeout(() => URL.revokeObjectURL(blobUrl), 4000);
-    };
-
-    try {
-      const res = await fetch(proxyUrl);
-      if (!res.ok) throw new Error(`HTTP ${res.status}`);
-      const blob = await res.blob();
-      if (!blob.size) throw new Error("Empty file");
-
-      if (wantsMp3) {
-        setConverting(true);
-        setConvertProgress(0);
-        try {
-          const { convertToMp3 } = await import("@/lib/mp3-convert");
-          const mp3 = await convertToMp3(blob, (p) => setConvertProgress(p));
-          triggerDownload(mp3);
-        } finally {
-          setConverting(false);
-          setConvertProgress(0);
-        }
-        return;
-      }
-
-      triggerDownload(blob);
-    } catch (e) {
-      if (wantsMp3) {
-        setConverting(false);
-        setModalErr(e instanceof Error ? e.message : "MP3 conversion failed.");
-        return;
-      }
-      // Fallback — hit the proxy directly (browser handles content-disposition)
+    // For plain audio/video → let the browser stream the download natively.
+    // This avoids the "download stuck at Resume" issue that comes from
+    // loading the whole blob into memory before saving.
+    if (!wantsMp3) {
       const a = document.createElement("a");
       a.href = proxyUrl;
       a.download = filename;
@@ -197,8 +162,35 @@ export function Downloader({ compact = false }: { compact?: boolean }) {
       document.body.appendChild(a);
       a.click();
       document.body.removeChild(a);
+      return;
+    }
+
+    // MP3 path — we need the bytes in-memory to transcode with ffmpeg.wasm.
+    try {
+      setConverting(true);
+      setConvertProgress(0);
+      const res = await fetch(proxyUrl);
+      if (!res.ok) throw new Error(`HTTP ${res.status}`);
+      const blob = await res.blob();
+      if (!blob.size) throw new Error("Empty file");
+      const { convertToMp3 } = await import("@/lib/mp3-convert");
+      const mp3 = await convertToMp3(blob, (p) => setConvertProgress(p));
+      const blobUrl = URL.createObjectURL(mp3);
+      const a = document.createElement("a");
+      a.href = blobUrl;
+      a.download = filename;
+      document.body.appendChild(a);
+      a.click();
+      document.body.removeChild(a);
+      setTimeout(() => URL.revokeObjectURL(blobUrl), 4000);
+    } catch (e) {
+      setModalErr(e instanceof Error ? e.message : "MP3 conversion failed.");
+    } finally {
+      setConverting(false);
+      setConvertProgress(0);
     }
   };
+
 
   const openInNewTab = () => {
     if (!result) return;
@@ -504,98 +496,134 @@ function DownloaderModal({
             </ul>
           )}
 
-          {/* Ready — preview + download */}
+          {/* Ready — redesigned responsive result card */}
           {done && result && !err && (
-            <div className="mt-4 animate-fade-in border-2 border-foreground bg-background p-4 sm:p-6">
-              <div className="flex flex-col items-center gap-4 text-center">
-                {result.thumbnail ? (
-                  <img
-                    src={result.thumbnail}
-                    alt=""
-                    className="h-40 w-40 shrink-0 border-2 border-foreground object-cover sm:h-44 sm:w-44"
-                    loading="lazy"
-                  />
-                ) : (
-                  <div className="grid h-40 w-40 shrink-0 place-items-center border-2 border-foreground bg-secondary sm:h-44 sm:w-44">
-                    {result.kind === "video" ? <Video className="h-10 w-10" /> : <Music className="h-10 w-10" />}
-                  </div>
-                )}
-                <div className="w-full min-w-0">
-                  <p className="font-display text-[10px] uppercase tracking-[0.25em] text-foreground/60">
-                    Your file is ready
-                  </p>
-                  <p className="mx-auto mt-1 line-clamp-2 max-w-md break-words font-display text-base uppercase leading-snug sm:text-lg">
-                    {result.title}
-                  </p>
-                  <p className="mt-1 font-display text-[10px] uppercase tracking-[0.25em] text-primary">
-                    {result.kind === "video" ? "MP4 VIDEO · AAC AUDIO" : "AUDIO TRACK"}
-                  </p>
-                </div>
+            <div className="mt-4 animate-fade-in">
+              {/* Success banner */}
+              <div className="mb-4 flex items-center gap-2 border-2 border-foreground bg-primary px-3 py-2 text-primary-foreground">
+                <Check className="h-4 w-4 shrink-0" />
+                <span className="font-display text-[11px] uppercase tracking-[0.2em]">
+                  File ready · pick a format
+                </span>
+              </div>
 
-                <div className="flex w-full flex-col gap-3 sm:flex-row sm:flex-wrap sm:justify-center">
-                  <button
-                    onClick={() => onDownload(result.kind)}
-                    disabled={converting}
-                    className="inline-flex w-full items-center justify-center gap-2 border-2 border-foreground bg-primary px-6 py-3 font-display text-xs uppercase tracking-wider text-primary-foreground shadow-[4px_4px_0_0_var(--foreground)] transition hover:-translate-y-0.5 hover:shadow-[6px_6px_0_0_var(--foreground)] disabled:opacity-50 disabled:hover:translate-y-0 sm:w-auto"
-                  >
-                    <Download className="h-4 w-4" />
-                    {result.kind === "video" ? "DOWNLOAD MP4" : "DOWNLOAD AUDIO"}
-                  </button>
-
-                  {result.kind === "video" && (
-                    <button
-                      onClick={() => onDownload("audio")}
-                      disabled={converting}
-                      className="inline-flex w-full items-center justify-center gap-2 border-2 border-foreground bg-background px-6 py-3 font-display text-xs uppercase tracking-wider text-foreground shadow-[4px_4px_0_0_var(--foreground)] transition hover:-translate-y-0.5 hover:bg-secondary hover:shadow-[6px_6px_0_0_var(--foreground)] disabled:opacity-50 disabled:hover:translate-y-0 sm:w-auto"
-                    >
-                      <Music className="h-4 w-4" />
-                      AUDIO ONLY (M4A)
-                    </button>
-                  )}
-
-                  <button
-                    onClick={() => onDownload("mp3")}
-                    disabled={converting}
-                    className="inline-flex w-full items-center justify-center gap-2 border-2 border-foreground bg-foreground px-6 py-3 font-display text-xs uppercase tracking-wider text-background shadow-[4px_4px_0_0_var(--foreground)] transition hover:-translate-y-0.5 hover:bg-primary hover:text-primary-foreground hover:shadow-[6px_6px_0_0_var(--foreground)] disabled:opacity-50 disabled:hover:translate-y-0 sm:w-auto"
-                  >
-                    {converting ? (
-                      <Loader2 className="h-4 w-4 animate-spin" />
-                    ) : (
-                      <Music className="h-4 w-4" />
-                    )}
-                    {converting ? `CONVERTING ${Math.round(convertProgress * 100)}%` : "DOWNLOAD MP3"}
-                  </button>
-                </div>
-
-                {converting && (
-                  <div className="w-full">
-                    <div className="h-2 w-full border-2 border-foreground bg-background">
-                      <div
-                        className="h-full bg-primary transition-all"
-                        style={{ width: `${Math.round(convertProgress * 100)}%` }}
-                      />
+              {/* Preview row — image + meta */}
+              <div className="border-2 border-foreground bg-background p-3 sm:p-4">
+                <div className="grid grid-cols-[80px_minmax(0,1fr)] items-center gap-3 sm:grid-cols-[128px_minmax(0,1fr)] sm:gap-4">
+                  {result.thumbnail ? (
+                    <img
+                      src={result.thumbnail}
+                      alt=""
+                      className="h-20 w-20 shrink-0 border-2 border-foreground object-cover sm:h-32 sm:w-32"
+                      
+                      loading="lazy"
+                    />
+                  ) : (
+                    <div className="grid h-20 w-20 shrink-0 place-items-center border-2 border-foreground bg-secondary sm:h-32 sm:w-32" >
+                      {result.kind === "video" ? <Video className="h-8 w-8" /> : <Music className="h-8 w-8" />}
                     </div>
-                    <p className="mt-2 font-display text-[10px] uppercase tracking-[0.2em] text-foreground/60">
-                      Converting in your browser · no upload
+                  )}
+                  <div className="min-w-0">
+                    <p className="font-display text-[9px] uppercase tracking-[0.25em] text-foreground/60">
+                      Your file
                     </p>
+                    <p className="mt-1 line-clamp-2 break-words font-display text-sm uppercase leading-snug sm:text-base">
+                      {result.title}
+                    </p>
+                    <div className="mt-2 inline-flex items-center gap-1.5 border-2 border-foreground bg-secondary px-2 py-1 font-display text-[9px] uppercase tracking-[0.2em]">
+                      {result.kind === "video" ? <Video className="h-3 w-3" /> : <Music className="h-3 w-3" />}
+                      {result.kind === "video" ? "MP4 · Video + audio" : "M4A · Audio"}
+                    </div>
                   </div>
-                )}
+                </div>
+              </div>
 
-
+              {/* Format grid */}
+              <div className="mt-3 grid gap-2 sm:grid-cols-2">
                 <button
-                  onClick={onOpenNewTab}
-                  className="inline-flex items-center justify-center gap-2 font-display text-[11px] uppercase tracking-[0.2em] text-foreground/80 underline underline-offset-4 hover:text-primary"
+                  onClick={() => onDownload(result.kind)}
+                  disabled={converting}
+                  className="group flex items-center gap-3 border-2 border-foreground bg-primary p-3 text-left text-primary-foreground shadow-[4px_4px_0_0_var(--foreground)] transition hover:-translate-y-0.5 hover:shadow-[6px_6px_0_0_var(--foreground)] disabled:opacity-50 disabled:hover:translate-y-0"
                 >
-                  <ExternalLink className="h-3.5 w-3.5" />
-                  Open direct link in new tab
+                  <div className="grid h-10 w-10 shrink-0 place-items-center border-2 border-primary-foreground/50 bg-primary-foreground/10">
+                    <Download className="h-4 w-4" />
+                  </div>
+                  <div className="min-w-0 flex-1">
+                    <div className="font-display text-xs uppercase tracking-wider">
+                      {result.kind === "video" ? "MP4 Video" : "M4A Audio"}
+                    </div>
+                    <div className="text-[10px] uppercase tracking-widest opacity-80">
+                      Original · fastest
+                    </div>
+                  </div>
                 </button>
 
-                <p className="text-xs text-foreground/60">
-                  Direct download from Smule's CDN · no re-hosting
-                </p>
+                {result.kind === "video" && (
+                  <button
+                    onClick={() => onDownload("audio")}
+                    disabled={converting}
+                    className="group flex items-center gap-3 border-2 border-foreground bg-background p-3 text-left shadow-[4px_4px_0_0_var(--foreground)] transition hover:-translate-y-0.5 hover:bg-secondary hover:shadow-[6px_6px_0_0_var(--foreground)] disabled:opacity-50 disabled:hover:translate-y-0"
+                  >
+                    <div className="grid h-10 w-10 shrink-0 place-items-center border-2 border-foreground bg-secondary">
+                      <Music className="h-4 w-4" />
+                    </div>
+                    <div className="min-w-0 flex-1">
+                      <div className="font-display text-xs uppercase tracking-wider">M4A Audio</div>
+                      <div className="text-[10px] uppercase tracking-widest text-foreground/60">
+                        Audio only · fastest
+                      </div>
+                    </div>
+                  </button>
+                )}
+
+                <button
+                  onClick={() => onDownload("mp3")}
+                  disabled={converting}
+                  className={`group flex items-center gap-3 border-2 border-foreground bg-foreground p-3 text-left text-background shadow-[4px_4px_0_0_var(--foreground)] transition hover:-translate-y-0.5 hover:bg-primary hover:text-primary-foreground hover:shadow-[6px_6px_0_0_var(--foreground)] disabled:opacity-50 disabled:hover:translate-y-0 ${result.kind === "audio" ? "sm:col-span-1" : "sm:col-span-2"}`}
+                >
+                  <div className="grid h-10 w-10 shrink-0 place-items-center border-2 border-background/50 bg-background/10">
+                    {converting ? <Loader2 className="h-4 w-4 animate-spin" /> : <Music className="h-4 w-4" />}
+                  </div>
+                  <div className="min-w-0 flex-1">
+                    <div className="font-display text-xs uppercase tracking-wider">
+                      {converting ? `Converting ${Math.round(convertProgress * 100)}%` : "MP3 Audio"}
+                    </div>
+                    <div className="text-[10px] uppercase tracking-widest opacity-70">
+                      Universal · in-browser convert
+                    </div>
+                  </div>
+                </button>
+              </div>
+
+              {converting && (
+                <div className="mt-3">
+                  <div className="h-2 w-full border-2 border-foreground bg-background">
+                    <div
+                      className="h-full bg-primary transition-all"
+                      style={{ width: `${Math.round(convertProgress * 100)}%` }}
+                    />
+                  </div>
+                  <p className="mt-2 font-display text-[10px] uppercase tracking-[0.2em] text-foreground/60">
+                    Converting in your browser · nothing uploaded
+                  </p>
+                </div>
+              )}
+
+              <div className="mt-3 flex flex-wrap items-center justify-between gap-2 border-t-2 border-dashed border-foreground/30 pt-3">
+                <button
+                  onClick={onOpenNewTab}
+                  className="inline-flex items-center gap-1.5 font-display text-[10px] uppercase tracking-[0.2em] text-foreground/70 underline underline-offset-4 hover:text-primary"
+                >
+                  <ExternalLink className="h-3 w-3" />
+                  Open direct CDN link
+                </button>
+                <span className="font-display text-[10px] uppercase tracking-[0.2em] text-foreground/60">
+                  Direct from Smule · no re-host
+                </span>
               </div>
             </div>
           )}
+
 
 
 
