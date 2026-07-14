@@ -360,84 +360,40 @@ function DownloaderModal({
             </ul>
           )}
 
-          {/* Result */}
+          {/* Ready — minimal link, no preview */}
           {done && result && !err && (
-            <div className="animate-fade-in">
-              <div className="flex flex-col gap-4 border-2 border-foreground bg-background p-4 sm:flex-row">
-                <div className="relative shrink-0">
-                  {result.thumbnail ? (
-                    <img
-                      src={result.thumbnail}
-                      alt={result.title}
-                      className="h-32 w-32 border-2 border-foreground object-cover"
-                      width={128}
-                      height={128}
-                      loading="lazy"
-                    />
-                  ) : (
-                    <div className="grid h-32 w-32 place-items-center border-2 border-foreground bg-secondary">
-                      {result.kind === "video" ? <Video className="h-8 w-8" /> : <Music className="h-8 w-8" />}
-                    </div>
-                  )}
-                  <span className="absolute -bottom-2 -right-2 inline-flex items-center gap-1 border-2 border-foreground bg-primary px-2 py-0.5 font-display text-[10px] uppercase tracking-wider text-primary-foreground">
-                    {result.kind === "video" ? <Video className="h-3 w-3" /> : <Music className="h-3 w-3" />}
-                    {result.kind === "video" ? "MP4" : "MP3"}
-                  </span>
-                </div>
+            <div className="mt-4 animate-fade-in border-2 border-foreground bg-background p-5 text-center">
+              <p className="font-display text-[10px] uppercase tracking-[0.25em] text-foreground/60">
+                Your file is ready
+              </p>
+              <p className="mt-1 font-display text-lg uppercase text-primary">
+                {result.kind === "video" ? "MP4 · VIDEO" : "MP3 · AUDIO"}
+              </p>
 
-                <div className="min-w-0 flex-1">
-                  <h3 className="font-display text-lg uppercase leading-tight break-words">
-                    {result.title}
-                  </h3>
-                  <p className="mt-1 text-xs text-foreground/60">
-                    Source · <span className="font-mono">{result.contentType}</span>
-                  </p>
-                  <p className="mt-2 text-xs text-foreground/70">
-                    File is served directly from Smule's CDN — original quality, nothing re-encoded.
-                  </p>
-                </div>
-              </div>
+              <button
+                onClick={onDownload}
+                disabled={countdown > 0}
+                className="mt-4 inline-flex items-center gap-2 border-2 border-foreground bg-primary px-6 py-3 font-display text-xs uppercase tracking-wider text-primary-foreground shadow-[4px_4px_0_0_var(--foreground)] transition hover:-translate-y-0.5 hover:shadow-[6px_6px_0_0_var(--foreground)] disabled:opacity-70 disabled:hover:translate-y-0"
+              >
+                {countdown > 0 ? (
+                  <>
+                    <Loader2 className="h-4 w-4 animate-spin" />
+                    OPENING IN {countdown}…
+                  </>
+                ) : (
+                  <>
+                    <Download className="h-4 w-4" />
+                    DOWNLOAD {result.kind === "video" ? "VIDEO" : "AUDIO"}
+                  </>
+                )}
+              </button>
 
-              <div className="mt-4 flex flex-wrap items-center gap-2">
-                <button
-                  onClick={onDownload}
-                  disabled={countdown > 0}
-                  className="inline-flex items-center gap-2 border-2 border-foreground bg-primary px-5 py-3 font-display text-xs uppercase tracking-wider text-primary-foreground shadow-[4px_4px_0_0_var(--foreground)] transition hover:-translate-y-0.5 hover:shadow-[6px_6px_0_0_var(--foreground)] disabled:opacity-70 disabled:hover:translate-y-0"
-                >
-                  {countdown > 0 ? (
-                    <>
-                      <Loader2 className="h-4 w-4 animate-spin" />
-                      STARTING IN {countdown}…
-                    </>
-                  ) : (
-                    <>
-                      <Download className="h-4 w-4" />
-                      DOWNLOAD {result.kind === "video" ? "MP4" : "MP3"}
-                    </>
-                  )}
-                </button>
-                <a
-                  href={result.streamUrl}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  className="inline-flex items-center gap-2 border-2 border-foreground bg-background px-4 py-3 font-display text-xs uppercase tracking-wider hover:bg-secondary"
-                >
-                  <ExternalLink className="h-3.5 w-3.5" />
-                  OPEN
-                </a>
-                <button
-                  onClick={onClose}
-                  className="ml-auto inline-flex items-center gap-2 border-2 border-foreground bg-background px-4 py-3 font-display text-xs uppercase tracking-wider hover:bg-secondary"
-                >
-                  DONE
-                </button>
-              </div>
+              <p className="mt-3 text-xs text-foreground/60">
+                Opens in a new tab · served direct from Smule's CDN
+              </p>
+            </div>
+          )}
 
-              {countdown > 0 && (
-                <p className="mt-3 text-xs text-foreground/60">
-                  Preparing your file… opens in a new tab in {countdown} second{countdown === 1 ? "" : "s"}.
-                </p>
-              )}
             </div>
           )}
 
