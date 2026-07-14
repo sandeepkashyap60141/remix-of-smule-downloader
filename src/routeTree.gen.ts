@@ -18,7 +18,6 @@ import { Route as MobileAppRouteImport } from './routes/mobile-app'
 import { Route as HelpCenterRouteImport } from './routes/help-center'
 import { Route as GoRouteImport } from './routes/go'
 import { Route as FaqRouteImport } from './routes/faq'
-import { Route as DownloadRouteImport } from './routes/download'
 import { Route as ContactRouteImport } from './routes/contact'
 import { Route as ChangelogRouteImport } from './routes/changelog'
 import { Route as BrowserExtensionRouteImport } from './routes/browser-extension'
@@ -72,11 +71,6 @@ const FaqRoute = FaqRouteImport.update({
   path: '/faq',
   getParentRoute: () => rootRouteImport,
 } as any)
-const DownloadRoute = DownloadRouteImport.update({
-  id: '/download',
-  path: '/download',
-  getParentRoute: () => rootRouteImport,
-} as any)
 const ContactRoute = ContactRouteImport.update({
   id: '/contact',
   path: '/contact',
@@ -120,7 +114,6 @@ export interface FileRoutesByFullPath {
   '/browser-extension': typeof BrowserExtensionRoute
   '/changelog': typeof ChangelogRoute
   '/contact': typeof ContactRoute
-  '/download': typeof DownloadRoute
   '/faq': typeof FaqRoute
   '/go': typeof GoRoute
   '/help-center': typeof HelpCenterRoute
@@ -139,7 +132,6 @@ export interface FileRoutesByTo {
   '/browser-extension': typeof BrowserExtensionRoute
   '/changelog': typeof ChangelogRoute
   '/contact': typeof ContactRoute
-  '/download': typeof DownloadRoute
   '/faq': typeof FaqRoute
   '/go': typeof GoRoute
   '/help-center': typeof HelpCenterRoute
@@ -159,7 +151,6 @@ export interface FileRoutesById {
   '/browser-extension': typeof BrowserExtensionRoute
   '/changelog': typeof ChangelogRoute
   '/contact': typeof ContactRoute
-  '/download': typeof DownloadRoute
   '/faq': typeof FaqRoute
   '/go': typeof GoRoute
   '/help-center': typeof HelpCenterRoute
@@ -180,7 +171,6 @@ export interface FileRouteTypes {
     | '/browser-extension'
     | '/changelog'
     | '/contact'
-    | '/download'
     | '/faq'
     | '/go'
     | '/help-center'
@@ -199,7 +189,6 @@ export interface FileRouteTypes {
     | '/browser-extension'
     | '/changelog'
     | '/contact'
-    | '/download'
     | '/faq'
     | '/go'
     | '/help-center'
@@ -218,7 +207,6 @@ export interface FileRouteTypes {
     | '/browser-extension'
     | '/changelog'
     | '/contact'
-    | '/download'
     | '/faq'
     | '/go'
     | '/help-center'
@@ -238,7 +226,6 @@ export interface RootRouteChildren {
   BrowserExtensionRoute: typeof BrowserExtensionRoute
   ChangelogRoute: typeof ChangelogRoute
   ContactRoute: typeof ContactRoute
-  DownloadRoute: typeof DownloadRoute
   FaqRoute: typeof FaqRoute
   GoRoute: typeof GoRoute
   HelpCenterRoute: typeof HelpCenterRoute
@@ -316,13 +303,6 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof FaqRouteImport
       parentRoute: typeof rootRouteImport
     }
-    '/download': {
-      id: '/download'
-      path: '/download'
-      fullPath: '/download'
-      preLoaderRoute: typeof DownloadRouteImport
-      parentRoute: typeof rootRouteImport
-    }
     '/contact': {
       id: '/contact'
       path: '/contact'
@@ -382,7 +362,6 @@ const rootRouteChildren: RootRouteChildren = {
   BrowserExtensionRoute: BrowserExtensionRoute,
   ChangelogRoute: ChangelogRoute,
   ContactRoute: ContactRoute,
-  DownloadRoute: DownloadRoute,
   FaqRoute: FaqRoute,
   GoRoute: GoRoute,
   HelpCenterRoute: HelpCenterRoute,

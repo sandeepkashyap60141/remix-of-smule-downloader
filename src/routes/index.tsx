@@ -147,7 +147,7 @@ function Marquee({ items }: { items: string[] }) {
   );
 }
 
-// Compact hero-only URL form: validates a Smule link, then routes to /download to complete
+// Compact hero-only URL form: validates a Smule link, then scrolls to the on-page downloader
 function HeroQuickForm() {
   const [url, setUrl] = useState("");
   const [loading, setLoading] = useState(false);
@@ -162,9 +162,13 @@ function HeroQuickForm() {
     }
     setErr(null);
     setLoading(true);
-    // Handoff to the full downloader page with the link prefilled
+    // Handoff to the full downloader section on this page with the link prefilled
     try { sessionStorage.setItem("smulegrab:pending-url", v); } catch { /* no-op */ }
-    setTimeout(() => { window.location.href = "/download"; }, 350);
+    setTimeout(() => {
+      const el = document.getElementById("downloader");
+      if (el) el.scrollIntoView({ behavior: "smooth", block: "start" });
+      setLoading(false);
+    }, 250);
   };
 
   return (
@@ -885,7 +889,7 @@ function Home() {
       </section>
 
       {/* FULL DOWNLOADER PREVIEW */}
-      <section className="border-y-2 border-foreground bg-foreground text-background">
+      <section id="downloader" className="scroll-mt-24 border-y-2 border-foreground bg-foreground text-background">
         <div className="mx-auto max-w-[1400px] px-4 sm:px-6 py-24">
           <div className="mx-auto max-w-2xl text-center">
             <span className="font-display text-xs uppercase tracking-widest text-primary">✦ TRY THE FULL TOOL</span>
@@ -944,7 +948,7 @@ function Home() {
               </p>
             </div>
             <div className="flex flex-col gap-3">
-              <Link to="/download" className="inline-flex items-center justify-center gap-2 border-2 border-foreground bg-background px-7 py-4 font-display text-sm uppercase tracking-wider text-foreground shadow-[4px_4px_0_0_var(--foreground)] transition hover:-translate-y-0.5">
+              <Link to="/" hash="downloader" className="inline-flex items-center justify-center gap-2 border-2 border-foreground bg-background px-7 py-4 font-display text-sm uppercase tracking-wider text-foreground shadow-[4px_4px_0_0_var(--foreground)] transition hover:-translate-y-0.5">
                 <Play className="h-4 w-4" /> START DOWNLOADING
               </Link>
               <Link to="/help-center" className="inline-flex items-center justify-center border-2 border-primary-foreground bg-transparent px-7 py-4 font-display text-sm uppercase tracking-wider hover:bg-primary-foreground hover:text-primary">

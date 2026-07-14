@@ -7,7 +7,7 @@ const cols = [
   {
     title: "PRODUCT",
     links: [
-      { to: "/download", label: "Downloader" },
+      { to: "/", label: "Downloader", hash: "downloader" },
       { to: "/audio-downloader", label: "Audio" },
       { to: "/video-downloader", label: "Video" },
       { to: "/profile-downloader", label: "Profile" },

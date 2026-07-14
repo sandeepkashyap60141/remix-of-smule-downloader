@@ -3,8 +3,8 @@ import { Menu, Shuffle, X, ArrowRight } from "lucide-react";
 import { useEffect, useState } from "react";
 import { LogoMark } from "./LogoMark";
 
-const nav = [
-  { to: "/download", label: "DOWNLOADER" },
+const nav: { to: string; label: string; hash?: string }[] = [
+  { to: "/", label: "DOWNLOADER", hash: "downloader" },
   { to: "/audio-downloader", label: "AUDIO" },
   { to: "/video-downloader", label: "VIDEO" },
   { to: "/profile-downloader", label: "PROFILE" },
@@ -38,8 +38,9 @@ export function Header() {
           <nav className="hidden items-center gap-5 lg:flex">
             {nav.map((n) => (
               <Link
-                key={n.to}
+                key={n.label}
                 to={n.to}
+                hash={n.hash}
                 className="font-display text-xs uppercase tracking-wider text-foreground transition hover:text-primary"
                 activeProps={{ className: "text-primary" }}
               >
@@ -50,7 +51,8 @@ export function Header() {
 
           <div className="flex shrink-0 items-center gap-2 sm:gap-3">
             <Link
-              to="/download"
+              to="/"
+              hash="downloader"
               className="hidden items-center gap-2 border-2 border-foreground bg-primary px-4 py-2 font-display text-xs uppercase tracking-wider text-primary-foreground shadow-[4px_4px_0_0_var(--foreground)] transition hover:-translate-y-0.5 hover:shadow-[6px_6px_0_0_var(--foreground)] sm:px-5 sm:py-2.5 md:inline-flex"
             >
               <Shuffle className="h-4 w-4" /> Try free
@@ -90,9 +92,10 @@ export function Header() {
             <p className="eyebrow mb-4">✦ MENU</p>
             <ul className="divide-y-2 divide-foreground border-y-2 border-foreground">
               {nav.map((n) => (
-                <li key={n.to}>
+                <li key={n.label}>
                   <Link
                     to={n.to}
+                    hash={n.hash}
                     onClick={() => setOpen(false)}
                     className="flex items-center justify-between gap-4 py-4 font-display text-2xl uppercase tracking-tight transition hover:text-primary"
                     activeProps={{ className: "text-primary" }}
@@ -106,7 +109,8 @@ export function Header() {
 
             <div className="mt-8 flex flex-col gap-3">
               <Link
-                to="/download"
+                to="/"
+                hash="downloader"
                 onClick={() => setOpen(false)}
                 className="inline-flex items-center justify-center gap-2 border-2 border-foreground bg-primary px-6 py-4 font-display text-sm uppercase tracking-wider text-primary-foreground shadow-[4px_4px_0_0_var(--foreground)]"
               >
