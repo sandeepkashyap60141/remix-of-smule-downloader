@@ -5,6 +5,10 @@ const BOT_UA =
 const BROWSER_UA =
   "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/124.0.0.0 Safari/537.36";
 const FB_UA = "facebookexternalhit/1.1 (+http://www.facebook.com/externalhit_uatext.php)";
+const TWITTER_UA = "Twitterbot/1.0";
+const DISCORD_UA = "Mozilla/5.0 (compatible; Discordbot/2.0; +https://discordapp.com)";
+const BING_UA =
+  "Mozilla/5.0 (compatible; bingbot/2.0; +http://www.bing.com/bingbot.htm)";
 
 const decode = (s: string) =>
   s
@@ -78,6 +82,10 @@ async function fetchWith(url: string, ua: string): Promise<string> {
       "user-agent": ua,
       accept: "text/html,application/xhtml+xml,application/xml;q=0.9,*/*;q=0.8",
       "accept-language": "en-US,en;q=0.9",
+      "accept-encoding": "gzip, deflate, br",
+      "cache-control": "no-cache",
+      pragma: "no-cache",
+      "upgrade-insecure-requests": "1",
     },
     redirect: "follow",
   });
@@ -85,9 +93,25 @@ async function fetchWith(url: string, ua: string): Promise<string> {
   return await res.text();
 }
 
-/** Try multiple UAs — if one is blocked/rate-limited, next takes over */
+/** Reader-proxy fallback — bypasses origin IP blocks */
+async function fetchViaReader(url: string): Promise<string> {
+  // Jina AI's free reader returns the fetched page. Ask for raw HTML so meta tags survive.
+  const proxyUrl = `https://r.jina.ai/${url}`;
+  const res = await fetch(proxyUrl, {
+    headers: {
+      "x-return-format": "html",
+      "user-agent": BROWSER_UA,
+      accept: "text/html,*/*;q=0.8",
+    },
+    redirect: "follow",
+  });
+  if (!res.ok) throw new Error(`Reader ${res.status}`);
+  return await res.text();
+}
+
+/** Try multiple UAs — if one is blocked/rate-limited, next takes over; then reader proxy */
 async function robustFetch(url: string): Promise<string> {
-  const uas = [BOT_UA, FB_UA, BROWSER_UA];
+  const uas = [BOT_UA, BING_UA, TWITTER_UA, DISCORD_UA, FB_UA, BROWSER_UA];
   let lastErr: unknown = null;
   for (const ua of uas) {
     try {
@@ -96,6 +120,13 @@ async function robustFetch(url: string): Promise<string> {
     } catch (e) {
       lastErr = e;
     }
+  }
+  // Final fallback — public reader proxy (different egress IP)
+  try {
+    const html = await fetchViaReader(url);
+    if (html && html.length > 500) return html;
+  } catch (e) {
+    lastErr = e;
   }
   throw lastErr instanceof Error ? lastErr : new Error("Could not load page");
 }
