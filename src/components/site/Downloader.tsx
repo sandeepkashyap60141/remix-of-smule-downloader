@@ -454,33 +454,36 @@ export function Downloader({ compact = false }: { compact?: boolean }) {
       </div>
 
       {history.length > 0 && !compact && (
-        <div className="mt-8">
-          <div className="mb-3 flex items-center justify-between">
+        <div className="mt-8 w-full min-w-0 overflow-hidden">
+          <div className="mb-3 flex items-center justify-between gap-3">
             <h4 className="font-display text-sm uppercase tracking-wider">RECENT</h4>
             <button
               onClick={() => persist([])}
-              className="font-display text-xs uppercase tracking-wider text-primary hover:underline"
+              className="shrink-0 font-display text-xs uppercase tracking-wider text-primary hover:underline"
             >
               CLEAR
             </button>
           </div>
           <ul className="grid gap-2">
             {history.slice(0, 5).map((h) => (
-              <li key={h.id} className="flex items-center gap-3 border-2 border-foreground bg-card p-3">
+              <li
+                key={h.id}
+                className="grid w-full min-w-0 grid-cols-[auto_minmax(0,1fr)_auto] items-center gap-3 border-2 border-foreground bg-card p-3"
+              >
                 {h.thumbnail ? (
-                  <img src={h.thumbnail} alt="" className="h-10 w-10 border border-foreground object-cover" width={40} height={40} loading="lazy" />
+                  <img src={h.thumbnail} alt="" className="h-10 w-10 shrink-0 border border-foreground object-cover" width={40} height={40} loading="lazy" />
                 ) : (
-                  <div className="grid h-10 w-10 place-items-center border border-foreground bg-secondary">
+                  <div className="grid h-10 w-10 shrink-0 place-items-center border border-foreground bg-secondary">
                     {h.kind === "video" ? <Video className="h-4 w-4" /> : <Music className="h-4 w-4" />}
                   </div>
                 )}
-                <div className="flex-1 min-w-0">
+                <div className="min-w-0">
                   <p className="truncate text-sm font-bold">{h.title}</p>
                   <p className="truncate text-xs text-foreground/60">{h.url}</p>
                 </div>
                 <button
                   onClick={() => { setUrl(h.url); }}
-                  className="font-display text-xs uppercase tracking-wider text-primary hover:underline"
+                  className="shrink-0 font-display text-xs uppercase tracking-wider text-primary hover:underline"
                 >
                   Reuse
                 </button>
