@@ -13,7 +13,6 @@ import { Route as VideoDownloaderRouteImport } from './routes/video-downloader'
 import { Route as SitemapDotxmlRouteImport } from './routes/sitemap[.]xml'
 import { Route as ReviewsRouteImport } from './routes/reviews'
 import { Route as ProfileDownloaderRouteImport } from './routes/profile-downloader'
-import { Route as PricingRouteImport } from './routes/pricing'
 import { Route as MobileAppRouteImport } from './routes/mobile-app'
 import { Route as HelpCenterRouteImport } from './routes/help-center'
 import { Route as GoRouteImport } from './routes/go'
@@ -44,11 +43,6 @@ const ReviewsRoute = ReviewsRouteImport.update({
 const ProfileDownloaderRoute = ProfileDownloaderRouteImport.update({
   id: '/profile-downloader',
   path: '/profile-downloader',
-  getParentRoute: () => rootRouteImport,
-} as any)
-const PricingRoute = PricingRouteImport.update({
-  id: '/pricing',
-  path: '/pricing',
   getParentRoute: () => rootRouteImport,
 } as any)
 const MobileAppRoute = MobileAppRouteImport.update({
@@ -118,7 +112,6 @@ export interface FileRoutesByFullPath {
   '/go': typeof GoRoute
   '/help-center': typeof HelpCenterRoute
   '/mobile-app': typeof MobileAppRoute
-  '/pricing': typeof PricingRoute
   '/profile-downloader': typeof ProfileDownloaderRoute
   '/reviews': typeof ReviewsRoute
   '/sitemap.xml': typeof SitemapDotxmlRoute
@@ -136,7 +129,6 @@ export interface FileRoutesByTo {
   '/go': typeof GoRoute
   '/help-center': typeof HelpCenterRoute
   '/mobile-app': typeof MobileAppRoute
-  '/pricing': typeof PricingRoute
   '/profile-downloader': typeof ProfileDownloaderRoute
   '/reviews': typeof ReviewsRoute
   '/sitemap.xml': typeof SitemapDotxmlRoute
@@ -155,7 +147,6 @@ export interface FileRoutesById {
   '/go': typeof GoRoute
   '/help-center': typeof HelpCenterRoute
   '/mobile-app': typeof MobileAppRoute
-  '/pricing': typeof PricingRoute
   '/profile-downloader': typeof ProfileDownloaderRoute
   '/reviews': typeof ReviewsRoute
   '/sitemap.xml': typeof SitemapDotxmlRoute
@@ -175,7 +166,6 @@ export interface FileRouteTypes {
     | '/go'
     | '/help-center'
     | '/mobile-app'
-    | '/pricing'
     | '/profile-downloader'
     | '/reviews'
     | '/sitemap.xml'
@@ -193,7 +183,6 @@ export interface FileRouteTypes {
     | '/go'
     | '/help-center'
     | '/mobile-app'
-    | '/pricing'
     | '/profile-downloader'
     | '/reviews'
     | '/sitemap.xml'
@@ -211,7 +200,6 @@ export interface FileRouteTypes {
     | '/go'
     | '/help-center'
     | '/mobile-app'
-    | '/pricing'
     | '/profile-downloader'
     | '/reviews'
     | '/sitemap.xml'
@@ -230,7 +218,6 @@ export interface RootRouteChildren {
   GoRoute: typeof GoRoute
   HelpCenterRoute: typeof HelpCenterRoute
   MobileAppRoute: typeof MobileAppRoute
-  PricingRoute: typeof PricingRoute
   ProfileDownloaderRoute: typeof ProfileDownloaderRoute
   ReviewsRoute: typeof ReviewsRoute
   SitemapDotxmlRoute: typeof SitemapDotxmlRoute
@@ -266,13 +253,6 @@ declare module '@tanstack/react-router' {
       path: '/profile-downloader'
       fullPath: '/profile-downloader'
       preLoaderRoute: typeof ProfileDownloaderRouteImport
-      parentRoute: typeof rootRouteImport
-    }
-    '/pricing': {
-      id: '/pricing'
-      path: '/pricing'
-      fullPath: '/pricing'
-      preLoaderRoute: typeof PricingRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/mobile-app': {
@@ -366,7 +346,6 @@ const rootRouteChildren: RootRouteChildren = {
   GoRoute: GoRoute,
   HelpCenterRoute: HelpCenterRoute,
   MobileAppRoute: MobileAppRoute,
-  PricingRoute: PricingRoute,
   ProfileDownloaderRoute: ProfileDownloaderRoute,
   ReviewsRoute: ReviewsRoute,
   SitemapDotxmlRoute: SitemapDotxmlRoute,
