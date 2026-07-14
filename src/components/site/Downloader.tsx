@@ -146,7 +146,8 @@ export function Downloader({ compact = false }: { compact?: boolean }) {
       (result.kind === "video" && mode === "audio" ? "&audio=1" : "");
     const destinationAbs = new URL(destination, window.location.origin).toString();
     const title = result.title || "Smule download";
-    const kindLabel = result.kind === "video" ? "MP4 · VIDEO" : "MP3 · AUDIO";
+    const kindLabel =
+      effectiveKind === "video" ? "MP4 · VIDEO" : mode === "audio" && result.kind === "video" ? "M4A · AUDIO ONLY" : "M4A · AUDIO";
 
     const win = window.open("about:blank", "_blank");
     if (!win) {
