@@ -2,14 +2,15 @@ import { createFileRoute, Link } from "@tanstack/react-router";
 import { PageHeader } from "../components/site/PageHeader";
 import { Check } from "lucide-react";
 
-const tiers = [
+const tiers: { name: string; price: string; tag: string; features: string[]; cta: string; to: "/" | "/contact"; hash?: string; glow: boolean }[] = [
   {
     name: "Free",
     price: "$0",
     tag: "Forever",
     features: ["Unlimited previews", "Audio direct from Smule CDN", "Video direct from Smule CDN", "Private local history", "Dark mode", "PWA install"],
     cta: "Start free",
-    to: "/download" as const,
+    to: "/",
+    hash: "downloader",
     glow: false,
   },
   {
@@ -18,7 +19,8 @@ const tiers = [
     tag: "per month",
     features: ["Everything in Free", "Bulk profile downloads", "WAV & M4A exports", "History export (JSON/CSV)", "Priority queue", "Priority support"],
     cta: "Go Pro",
-    to: "/download" as const,
+    to: "/",
+    hash: "downloader",
     glow: true,
   },
   {
@@ -27,7 +29,7 @@ const tiers = [
     tag: "per month",
     features: ["Everything in Pro", "Team seats (up to 5)", "Shared library", "API access (soon)", "Custom branding", "Dedicated support"],
     cta: "Contact sales",
-    to: "/contact" as const,
+    to: "/contact",
     glow: false,
   },
 ];
@@ -66,7 +68,7 @@ function PricingPage() {
                   </li>
                 ))}
               </ul>
-              <Link to={t.to} className={`mt-8 inline-flex w-full items-center justify-center rounded-full px-5 py-3 text-sm font-semibold ${t.glow ? "bg-white text-plum" : "bg-foreground text-background"}`}>
+              <Link to={t.to} hash={t.hash} className={`mt-8 inline-flex w-full items-center justify-center rounded-full px-5 py-3 text-sm font-semibold ${t.glow ? "bg-white text-plum" : "bg-foreground text-background"}`}>
                 {t.cta}
               </Link>
             </div>
