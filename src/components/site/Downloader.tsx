@@ -394,8 +394,7 @@ function DownloaderModal({
             </div>
           )}
 
-            </div>
-          )}
+
 
           {err && !result && (
             <button
