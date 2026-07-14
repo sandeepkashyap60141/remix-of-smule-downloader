@@ -138,19 +138,24 @@ export function Downloader({ compact = false }: { compact?: boolean }) {
 
   const startDownload = () => {
     if (!result || countdown > 0) return;
-    setCountdown(5);
+    setCountdown(3);
     if (timerRef.current) clearInterval(timerRef.current);
     timerRef.current = setInterval(() => {
       setCountdown((c) => {
         if (c <= 1) {
           if (timerRef.current) clearInterval(timerRef.current);
-          window.open(result.streamUrl, "_blank", "noopener,noreferrer");
+          const goUrl =
+            `/go?to=${encodeURIComponent(result.streamUrl)}` +
+            `&title=${encodeURIComponent(result.title)}` +
+            `&kind=${result.kind}`;
+          window.open(goUrl, "_blank", "noopener,noreferrer");
           return 0;
         }
         return c - 1;
       });
     }, 1000);
   };
+
 
   const closeModal = () => {
     setOpen(false);
