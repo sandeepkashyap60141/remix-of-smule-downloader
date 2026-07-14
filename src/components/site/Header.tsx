@@ -111,7 +111,7 @@ export function Header() {
                     className="flex items-center justify-between gap-4 py-4 font-display text-2xl uppercase tracking-tight transition hover:text-primary"
                     activeProps={{ className: "text-primary" }}
                   >
-                    <span>{n.label}</span>
+                    <span className="flex items-center gap-3"><n.Icon className="h-5 w-5" />{n.label}</span>
                     <ArrowRight className="h-5 w-5" />
                   </Link>
                 </li>
