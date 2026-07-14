@@ -32,28 +32,45 @@ export const Route = createFileRoute("/api/public/download")({
           return new Response("Bad URL", { status: 400 });
         }
 
-        let upstream: Response;
-        try {
-          upstream = await fetch(to, {
-            headers: {
-              "user-agent":
-                "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/124.0.0.0 Safari/537.36",
-              accept: "*/*",
-              "accept-language": "en-US,en;q=0.9",
-              referer: "https://www.smule.com/",
-              origin: "https://www.smule.com",
-            },
-            redirect: "follow",
-          });
-        } catch (e) {
-          console.error("download proxy fetch failed", e);
-          // Fallback: redirect the browser directly to the CDN URL so the user still gets the file
-          return Response.redirect(to, 302);
+        // Smule's `redir` endpoint gates non-bot UAs with a Cloudflare
+        // challenge — Googlebot passes through to the real CDN. Try bot UAs
+        // first, fall back to a browser UA for direct-CDN URLs.
+        const uas = [
+          "Mozilla/5.0 (compatible; Googlebot/2.1; +http://www.google.com/bot.html)",
+          "Mozilla/5.0 (compatible; bingbot/2.0; +http://www.bing.com/bingbot.htm)",
+          "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/124.0.0.0 Safari/537.36",
+        ];
+
+        let upstream: Response | null = null;
+        let lastStatus = 0;
+        for (const ua of uas) {
+          try {
+            const r = await fetch(to, {
+              headers: {
+                "user-agent": ua,
+                accept: "*/*",
+                "accept-language": "en-US,en;q=0.9",
+                referer: "https://www.smule.com/",
+              },
+              redirect: "follow",
+            });
+            lastStatus = r.status;
+            const ct = r.headers.get("content-type") || "";
+            // Reject CF challenge / HTML responses — we want media bytes only.
+            if (r.ok && !/text\/html/i.test(ct)) {
+              upstream = r;
+              break;
+            }
+            // Drain body so the connection can be reused
+            try { await r.arrayBuffer(); } catch {}
+          } catch (e) {
+            console.error("download proxy fetch attempt failed", e);
+          }
         }
 
-        if (!upstream.ok) {
-          console.error("download proxy upstream not ok", upstream.status, to);
-          return new Response(`Upstream ${upstream.status}`, { status: 502 });
+        if (!upstream) {
+          console.error("download proxy: all UAs blocked", lastStatus, to);
+          return new Response(`Upstream ${lastStatus || 502}`, { status: 502 });
         }
 
         // Buffer the full body — streaming with pass-through content-length
