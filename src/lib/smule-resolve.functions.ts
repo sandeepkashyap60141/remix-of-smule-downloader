@@ -38,7 +38,7 @@ async function botFetch(url: string): Promise<string> {
 }
 
 export const resolveSmule = createServerFn({ method: "POST" })
-  .inputValidator((input: { url: string }) => {
+  .validator((input: { url: string }) => {
     if (!input?.url || typeof input.url !== "string") throw new Error("URL required");
     const u = input.url.trim();
     if (!/^https?:\/\/(www\.)?smule\.com\//i.test(u)) throw new Error("Not a Smule URL");
