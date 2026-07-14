@@ -96,15 +96,15 @@ async function fetchWith(url: string, ua: string): Promise<string> {
 /** Reader-proxy fallback — bypasses origin IP blocks. Retries on 429. */
 async function fetchViaReader(url: string): Promise<string> {
   const proxyUrl = `https://r.jina.ai/${url}`;
+  const jinaKey = process.env.JINA_API_KEY;
   for (let attempt = 0; attempt < 3; attempt++) {
-    const res = await fetch(proxyUrl, {
-      headers: {
-        "x-return-format": "html",
-        "user-agent": BROWSER_UA,
-        accept: "text/html,*/*;q=0.8",
-      },
-      redirect: "follow",
-    });
+    const headers: Record<string, string> = {
+      "x-return-format": "html",
+      "user-agent": BROWSER_UA,
+      accept: "text/html,*/*;q=0.8",
+    };
+    if (jinaKey) headers.authorization = `Bearer ${jinaKey}`;
+    const res = await fetch(proxyUrl, { headers, redirect: "follow" });
     if (res.ok) return await res.text();
     if (res.status === 429 || res.status >= 500) {
       await new Promise((r) => setTimeout(r, 700 + attempt * 800));
