@@ -166,25 +166,35 @@ export function Downloader({ compact = false }: { compact?: boolean }) {
 <meta name="viewport" content="width=device-width,initial-scale=1"/>
 <style>
   *{box-sizing:border-box}
-  html,body{margin:0;height:100%;background:#0f0f0f;color:#fafafa;font-family:ui-sans-serif,system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+  html,body{margin:0;height:100%;background:#f2e8d0;color:#1c1712;font-family:ui-sans-serif,system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
   .wrap{min-height:100%;display:flex;align-items:center;justify-content:center;padding:24px}
-  .card{width:100%;max-width:460px;background:#171717;border:2px solid #fafafa;box-shadow:10px 10px 0 0 #fafafa;padding:28px;text-align:center}
-  .logo{display:inline-flex;align-items:center;gap:10px;font-weight:800;letter-spacing:.25em;font-size:11px;text-transform:uppercase;color:#fafafa;margin-bottom:18px}
-  .logo .dot{width:14px;height:14px;background:#ef4444;border:2px solid #fafafa;display:inline-block}
-  .count{width:110px;height:110px;margin:8px auto 14px;border:2px solid #fafafa;background:#ef4444;color:#fff;display:grid;place-items:center;font-size:44px;font-weight:900;box-shadow:6px 6px 0 0 #fafafa;position:relative}
-  .spin{position:absolute;inset:-14px;border:3px solid transparent;border-top-color:#fafafa;border-right-color:#fafafa;border-radius:50%;animation:sp 1s linear infinite}
+  .card{width:100%;max-width:460px;background:#faf1d9;border:2px solid #1c1712;box-shadow:10px 10px 0 0 #1c1712;padding:28px;text-align:center}
+  .logo{display:inline-flex;align-items:center;gap:10px;font-weight:800;letter-spacing:.25em;font-size:11px;text-transform:uppercase;color:#1c1712;margin-bottom:18px}
+  .badge{width:34px;height:34px;background:#e56a2c;border:2px solid #1c1712;box-shadow:3px 3px 0 0 #1c1712;display:inline-grid;place-items:center}
+  .count{width:110px;height:110px;margin:8px auto 14px;border:2px solid #1c1712;background:#e56a2c;color:#faf1d9;display:grid;place-items:center;font-size:44px;font-weight:900;box-shadow:6px 6px 0 0 #1c1712;position:relative}
+  .spin{position:absolute;inset:-14px;border:3px solid transparent;border-top-color:#1c1712;border-right-color:#1c1712;border-radius:50%;animation:sp 1s linear infinite}
   @keyframes sp{to{transform:rotate(360deg)}}
   .title{font-size:16px;font-weight:800;text-transform:uppercase;letter-spacing:.05em;margin:6px 0 4px;word-break:break-word}
-  .kind{font-size:10px;letter-spacing:.25em;text-transform:uppercase;color:#ef4444;margin-bottom:14px}
-  .msg{font-size:13px;color:#d4d4d4}
-  .bar{height:10px;border:2px solid #fafafa;margin:16px 0 10px;background:#0f0f0f;overflow:hidden}
-  .fill{height:100%;width:0;background:#ef4444;transition:width 1s linear}
+  .kind{font-size:10px;letter-spacing:.25em;text-transform:uppercase;color:#e56a2c;margin-bottom:14px}
+  .msg{font-size:13px;color:#3a3128}
+  .bar{height:10px;border:2px solid #1c1712;margin:16px 0 10px;background:#f2e8d0;overflow:hidden}
+  .fill{height:100%;width:0;background:#e56a2c;transition:width 1s linear}
   .icon{display:inline-block;width:16px;height:16px;vertical-align:-3px;margin-right:6px}
-  a.fallback{display:inline-block;margin-top:14px;color:#fafafa;font-size:12px;text-decoration:underline}
+  a.fallback{display:inline-block;margin-top:14px;color:#1c1712;font-size:12px;text-decoration:underline}
 </style></head>
 <body>
   <div class="wrap"><div class="card">
-    <div class="logo"><span class="dot"></span> Smule Downloader</div>
+    <div class="logo">
+      <span class="badge">
+        <svg viewBox="0 0 32 32" width="20" height="20" fill="none">
+          <rect x="11" y="4" width="10" height="12" rx="5" stroke="#faf1d9" stroke-width="2.5"/>
+          <path d="M13 9 H19 M13 12 H19" stroke="#faf1d9" stroke-width="1.5" stroke-linecap="square"/>
+          <path d="M16 16 V24" stroke="#faf1d9" stroke-width="3" stroke-linecap="square"/>
+          <path d="M9 22 L16 29 L23 22" stroke="#faf1d9" stroke-width="3" stroke-linejoin="miter" stroke-linecap="square" fill="none"/>
+        </svg>
+      </span>
+      Smule Downloader
+    </div>
     <div class="count"><div class="spin"></div><span id="n">5</span></div>
     <div class="title">${safeTitle}</div>
     <div class="kind">${kindLabel}</div>
@@ -209,6 +219,7 @@ export function Downloader({ compact = false }: { compact?: boolean }) {
     },1000);
   })();
 </script></body></html>`;
+
 
     try {
       win.document.open();
