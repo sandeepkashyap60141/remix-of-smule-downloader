@@ -3,7 +3,8 @@ import { Twitter, Github, Youtube, Instagram } from "lucide-react";
 import { LogoMark } from "./LogoMark";
 
 
-const cols = [
+type FooterLink = { to: string; label: string; hash?: string };
+const cols: { title: string; links: FooterLink[] }[] = [
   {
     title: "PRODUCT",
     links: [
@@ -33,7 +34,7 @@ const cols = [
       { to: "/contact", label: "Contact us" },
     ],
   },
-] as const;
+];
 
 export function Footer() {
   return (
