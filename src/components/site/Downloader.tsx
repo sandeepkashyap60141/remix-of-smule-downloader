@@ -139,86 +139,27 @@ export function Downloader({ compact = false }: { compact?: boolean }) {
     }
   };
 
-  const startDownload = async (mode: "video" | "audio" | "mp3" = result?.kind ?? "audio") => {
+  const startDownload = (mode: "video" | "audio" = result?.kind ?? "audio") => {
     if (!result) return;
-    const wantsMp3 = mode === "mp3";
-    const effectiveKind = wantsMp3 ? "audio" : (result.kind === "audio" ? "audio" : mode);
-    const ext = wantsMp3 ? "mp3" : (effectiveKind === "video" ? "mp4" : "m4a");
+    const effectiveKind = result.kind === "audio" ? "audio" : mode;
+    const ext = effectiveKind === "video" ? "mp4" : "m4a";
     const proxyUrl =
       `/api/public/download?to=${encodeURIComponent(result.streamUrl)}` +
       `&title=${encodeURIComponent(result.title)}` +
       `&kind=${effectiveKind}` +
-      (result.kind === "video" && (mode === "audio" || wantsMp3) ? "&audio=1" : "");
+      (result.kind === "video" && mode === "audio" ? "&audio=1" : "");
     const safeTitle = (result.title || "smule").replace(/[\\/:*?"<>|]+/g, " ").trim().slice(0, 120);
     const filename = `${safeTitle}.${ext}`;
 
-    // For plain audio/video → let the browser stream the download natively.
-    // This avoids the "download stuck at Resume" issue that comes from
-    // loading the whole blob into memory before saving.
-    if (!wantsMp3) {
-      const a = document.createElement("a");
-      a.href = proxyUrl;
-      a.download = filename;
-      a.rel = "noopener";
-      document.body.appendChild(a);
-      a.click();
-      document.body.removeChild(a);
-      return;
-    }
-
-    // MP3 path — we need the bytes in-memory to transcode with ffmpeg.wasm.
-    // Pre-warm the converter FIRST so we don't spend time downloading if
-    // ffmpeg can't even load (CDN blocked, offline, etc).
-    setMp3Err("");
-    let convertToMp3: (b: Blob, cb?: (p: number) => void) => Promise<Blob>;
-    let ensureMp3Ready: () => Promise<void>;
-    try {
-      const mod = await import("@/lib/mp3-convert");
-      convertToMp3 = mod.convertToMp3;
-      ensureMp3Ready = mod.ensureMp3Ready;
-    } catch {
-      setMp3Err("Couldn't load the MP3 converter. Please refresh and try again.");
-      return;
-    }
-
-    try {
-      await ensureMp3Ready();
-    } catch (e) {
-      setConvertProgress(0);
-      const msg = e instanceof Error ? e.message : "The MP3 converter isn't available right now.";
-      setMp3Err(msg);
-      toast.error("MP3 converter unavailable", {
-        description: "Try the M4A download — it's the same audio, no conversion needed.",
-      });
-      return;
-    }
-
-    setConverting(true);
-    setConvertProgress(0);
-    try {
-      const res = await fetch(proxyUrl);
-      if (!res.ok) throw new Error(`Couldn't fetch the source file (HTTP ${res.status}).`);
-      const blob = await res.blob();
-      if (!blob.size) throw new Error("The source file came back empty.");
-      const mp3 = await convertToMp3(blob, (p) => setConvertProgress(p));
-      const blobUrl = URL.createObjectURL(mp3);
-      const a = document.createElement("a");
-      a.href = blobUrl;
-      a.download = filename;
-      document.body.appendChild(a);
-      a.click();
-      document.body.removeChild(a);
-      setTimeout(() => URL.revokeObjectURL(blobUrl), 4000);
-      toast.success("MP3 ready", { description: filename });
-    } catch (e) {
-      const msg = e instanceof Error ? e.message : "MP3 conversion failed.";
-      setMp3Err(msg);
-      toast.error("MP3 conversion failed", { description: msg });
-    } finally {
-      setConverting(false);
-      setConvertProgress(0);
-    }
-
+    // Let the browser stream the download natively — avoids the "Resume"
+    // stuck-state that comes from buffering into a Blob first.
+    const a = document.createElement("a");
+    a.href = proxyUrl;
+    a.download = filename;
+    a.rel = "noopener";
+    document.body.appendChild(a);
+    a.click();
+    document.body.removeChild(a);
   };
 
 
