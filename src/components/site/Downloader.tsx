@@ -137,23 +137,83 @@ export function Downloader({ compact = false }: { compact?: boolean }) {
   };
 
   const startDownload = () => {
-    if (!result || countdown > 0) return;
-    setCountdown(3);
-    if (timerRef.current) clearInterval(timerRef.current);
-    timerRef.current = setInterval(() => {
-      setCountdown((c) => {
-        if (c <= 1) {
-          if (timerRef.current) clearInterval(timerRef.current);
-          const goUrl =
-            `/go?to=${encodeURIComponent(result.streamUrl)}` +
-            `&title=${encodeURIComponent(result.title)}` +
-            `&kind=${result.kind}`;
-          window.open(goUrl, "_blank", "noopener,noreferrer");
-          return 0;
-        }
-        return c - 1;
-      });
-    }, 1000);
+    if (!result) return;
+    const destination =
+      `/api/public/download?to=${encodeURIComponent(result.streamUrl)}` +
+      `&title=${encodeURIComponent(result.title)}` +
+      `&kind=${result.kind}`;
+    const destinationAbs = new URL(destination, window.location.origin).toString();
+    const title = result.title || "Smule download";
+    const kindLabel = result.kind === "video" ? "MP4 · VIDEO" : "MP3 · AUDIO";
+
+    const win = window.open("about:blank", "_blank");
+    if (!win) {
+      setModalErr("Popup blocked. Please allow popups for this site and try again.");
+      return;
+    }
+
+    const safeTitle = title.replace(/[<>&"']/g, (c) =>
+      ({ "<": "&lt;", ">": "&gt;", "&": "&amp;", '"': "&quot;", "'": "&#39;" }[c]!),
+    );
+    const destJson = JSON.stringify(destinationAbs);
+
+    const html = `<!doctype html><html lang="en"><head><meta charset="utf-8"/>
+<title>Preparing your download…</title>
+<meta name="robots" content="noindex,nofollow"/>
+<meta name="viewport" content="width=device-width,initial-scale=1"/>
+<style>
+  *{box-sizing:border-box}
+  html,body{margin:0;height:100%;background:#0f0f0f;color:#fafafa;font-family:ui-sans-serif,system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+  .wrap{min-height:100%;display:flex;align-items:center;justify-content:center;padding:24px}
+  .card{width:100%;max-width:460px;background:#171717;border:2px solid #fafafa;box-shadow:10px 10px 0 0 #fafafa;padding:28px;text-align:center}
+  .logo{display:inline-flex;align-items:center;gap:10px;font-weight:800;letter-spacing:.25em;font-size:11px;text-transform:uppercase;color:#fafafa;margin-bottom:18px}
+  .logo .dot{width:14px;height:14px;background:#ef4444;border:2px solid #fafafa;display:inline-block}
+  .count{width:110px;height:110px;margin:8px auto 14px;border:2px solid #fafafa;background:#ef4444;color:#fff;display:grid;place-items:center;font-size:44px;font-weight:900;box-shadow:6px 6px 0 0 #fafafa;position:relative}
+  .spin{position:absolute;inset:-14px;border:3px solid transparent;border-top-color:#fafafa;border-right-color:#fafafa;border-radius:50%;animation:sp 1s linear infinite}
+  @keyframes sp{to{transform:rotate(360deg)}}
+  .title{font-size:16px;font-weight:800;text-transform:uppercase;letter-spacing:.05em;margin:6px 0 4px;word-break:break-word}
+  .kind{font-size:10px;letter-spacing:.25em;text-transform:uppercase;color:#ef4444;margin-bottom:14px}
+  .msg{font-size:13px;color:#d4d4d4}
+  .bar{height:10px;border:2px solid #fafafa;margin:16px 0 10px;background:#0f0f0f;overflow:hidden}
+  .fill{height:100%;width:0;background:#ef4444;transition:width 1s linear}
+  .icon{display:inline-block;width:16px;height:16px;vertical-align:-3px;margin-right:6px}
+  a.fallback{display:inline-block;margin-top:14px;color:#fafafa;font-size:12px;text-decoration:underline}
+</style></head>
+<body>
+  <div class="wrap"><div class="card">
+    <div class="logo"><span class="dot"></span> Smule Downloader</div>
+    <div class="count"><div class="spin"></div><span id="n">5</span></div>
+    <div class="title">${safeTitle}</div>
+    <div class="kind">${kindLabel}</div>
+    <div class="bar"><div class="fill" id="fill"></div></div>
+    <div class="msg">
+      <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
+      Preparing your download…
+    </div>
+    <a class="fallback" id="fallback" href="#">Click here if the download doesn't start</a>
+  </div></div>
+<script>
+  (function(){
+    var DEST=${destJson};
+    var n=5;var el=document.getElementById('n');var fill=document.getElementById('fill');
+    var fb=document.getElementById('fallback');fb.setAttribute('href',DEST);
+    fill.style.width='0%';
+    var t=setInterval(function(){
+      n-=1;
+      if(n<=0){clearInterval(t);el.textContent='0';fill.style.width='100%';window.location.replace(DEST);return;}
+      el.textContent=String(n);
+      fill.style.width=((5-n)/5*100)+'%';
+    },1000);
+  })();
+</script></body></html>`;
+
+    try {
+      win.document.open();
+      win.document.write(html);
+      win.document.close();
+    } catch {
+      win.location.href = destinationAbs;
+    }
   };
 
 
