@@ -59,6 +59,8 @@ export function Downloader({ compact = false }: { compact?: boolean }) {
   const [modalErr, setModalErr] = useState("");
   const [result, setResult] = useState<Resolved | null>(null);
   const [countdown, setCountdown] = useState(0);
+  const [converting, setConverting] = useState(false);
+  const [convertProgress, setConvertProgress] = useState(0);
   const timerRef = useRef<ReturnType<typeof setInterval> | null>(null);
 
   useEffect(() => {
@@ -136,22 +138,20 @@ export function Downloader({ compact = false }: { compact?: boolean }) {
     }
   };
 
-  const startDownload = async (mode: "video" | "audio" = result?.kind ?? "audio") => {
+  const startDownload = async (mode: "video" | "audio" | "mp3" = result?.kind ?? "audio") => {
     if (!result) return;
-    const effectiveKind = result.kind === "audio" ? "audio" : mode;
-    const ext = effectiveKind === "video" ? "mp4" : "m4a";
+    const wantsMp3 = mode === "mp3";
+    const effectiveKind = wantsMp3 ? "audio" : (result.kind === "audio" ? "audio" : mode);
+    const ext = wantsMp3 ? "mp3" : (effectiveKind === "video" ? "mp4" : "m4a");
     const proxyUrl =
       `/api/public/download?to=${encodeURIComponent(result.streamUrl)}` +
       `&title=${encodeURIComponent(result.title)}` +
       `&kind=${effectiveKind}` +
-      (result.kind === "video" && mode === "audio" ? "&audio=1" : "");
-    const filename = `${(result.title || "smule").replace(/[\\/:*?"<>|]+/g, " ").trim().slice(0, 120)}.${ext}`;
+      (result.kind === "video" && (mode === "audio" || wantsMp3) ? "&audio=1" : "");
+    const safeTitle = (result.title || "smule").replace(/[\\/:*?"<>|]+/g, " ").trim().slice(0, 120);
+    const filename = `${safeTitle}.${ext}`;
 
-    try {
-      const res = await fetch(proxyUrl);
-      if (!res.ok) throw new Error(`HTTP ${res.status}`);
-      const blob = await res.blob();
-      if (!blob.size) throw new Error("Empty file");
+    const triggerDownload = (blob: Blob) => {
       const blobUrl = URL.createObjectURL(blob);
       const a = document.createElement("a");
       a.href = blobUrl;
@@ -160,7 +160,35 @@ export function Downloader({ compact = false }: { compact?: boolean }) {
       a.click();
       document.body.removeChild(a);
       setTimeout(() => URL.revokeObjectURL(blobUrl), 4000);
+    };
+
+    try {
+      const res = await fetch(proxyUrl);
+      if (!res.ok) throw new Error(`HTTP ${res.status}`);
+      const blob = await res.blob();
+      if (!blob.size) throw new Error("Empty file");
+
+      if (wantsMp3) {
+        setConverting(true);
+        setConvertProgress(0);
+        try {
+          const { convertToMp3 } = await import("@/lib/mp3-convert.client");
+          const mp3 = await convertToMp3(blob, (p) => setConvertProgress(p));
+          triggerDownload(mp3);
+        } finally {
+          setConverting(false);
+          setConvertProgress(0);
+        }
+        return;
+      }
+
+      triggerDownload(blob);
     } catch (e) {
+      if (wantsMp3) {
+        setConverting(false);
+        setModalErr(e instanceof Error ? e.message : "MP3 conversion failed.");
+        return;
+      }
       // Fallback — hit the proxy directly (browser handles content-disposition)
       const a = document.createElement("a");
       a.href = proxyUrl;
