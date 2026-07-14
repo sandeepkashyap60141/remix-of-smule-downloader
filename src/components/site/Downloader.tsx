@@ -671,6 +671,9 @@ function DownloaderModal({
                     <X className="h-3 w-3" />
                   </button>
                 </div>
+              )}
+
+
 
 
               <div className="mt-3 flex flex-wrap items-center justify-between gap-2 border-t-2 border-dashed border-foreground/30 pt-3">
