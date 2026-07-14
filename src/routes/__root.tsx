@@ -77,11 +77,11 @@ export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()(
     meta: [
       { charSet: "utf-8" },
       { name: "viewport", content: "width=device-width, initial-scale=1" },
-      { title: "Smule Downloader — Fast, free Smule downloader for audio & video" },
+      { title: "Smule Downloader — Save Smule Songs, MP3 & Videos | Smule Downloader" },
       {
         name: "description",
         content:
-          "Smule Downloader is the fastest way to save Smule performances as MP3 or MP4. Clean UI, private, works on any device. Files stream from Smule's own CDN — we never re-host content.",
+          "Smule Downloader is a free Smule downloader — paste any Smule link to grab Smule songs, Smule MP3 audio and Smule videos, streamed directly from Smule's own CDN.",
       },
       {
         name: "keywords",
@@ -97,6 +97,12 @@ export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()(
       { name: "twitter:card", content: "summary_large_image" },
       { name: "twitter:site", content: "@smulegrab" },
       { name: "twitter:creator", content: "@smulegrab" },
+      { property: "og:title", content: "Smule Downloader — Save Smule Songs, MP3 & Videos | Smule Downloader" },
+      { name: "twitter:title", content: "Smule Downloader — Save Smule Songs, MP3 & Videos | Smule Downloader" },
+      { property: "og:description", content: "Smule Downloader is a free Smule downloader — paste any Smule link to grab Smule songs, Smule MP3 audio and Smule videos, streamed directly from Smule's own CDN." },
+      { name: "twitter:description", content: "Smule Downloader is a free Smule downloader — paste any Smule link to grab Smule songs, Smule MP3 audio and Smule videos, streamed directly from Smule's own CDN." },
+      { property: "og:image", content: "/og-cover.webp" },
+      { name: "twitter:image", content: "/og-cover.webp" },
     ],
     links: [
       { rel: "stylesheet", href: appCss },
