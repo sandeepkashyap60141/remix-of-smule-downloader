@@ -505,13 +505,12 @@ function DownloaderModal({
               </div>
 
               {/* Format grid */}
-              <div className="mt-3 grid gap-2 sm:grid-cols-2">
+              <div className="mt-4 grid gap-3 sm:grid-cols-2">
                 <button
                   onClick={() => onDownload(result.kind)}
-                  disabled={converting}
-                  className="group flex items-center gap-3 border-2 border-foreground bg-primary p-3 text-left text-primary-foreground shadow-[4px_4px_0_0_var(--foreground)] transition hover:-translate-y-0.5 hover:shadow-[6px_6px_0_0_var(--foreground)] disabled:opacity-50 disabled:hover:translate-y-0"
+                  className="group flex items-center gap-3 border-2 border-foreground bg-primary p-4 text-left text-primary-foreground shadow-[4px_4px_0_0_var(--foreground)] transition hover:-translate-y-0.5 hover:shadow-[6px_6px_0_0_var(--foreground)]"
                 >
-                  <div className="grid h-10 w-10 shrink-0 place-items-center border-2 border-primary-foreground/50 bg-primary-foreground/10">
+                  <div className="grid h-11 w-11 shrink-0 place-items-center border-2 border-primary-foreground/50 bg-primary-foreground/10">
                     <Download className="h-4 w-4" />
                   </div>
                   <div className="min-w-0 flex-1">
@@ -527,10 +526,9 @@ function DownloaderModal({
                 {result.kind === "video" && (
                   <button
                     onClick={() => onDownload("audio")}
-                    disabled={converting}
-                    className="group flex items-center gap-3 border-2 border-foreground bg-background p-3 text-left shadow-[4px_4px_0_0_var(--foreground)] transition hover:-translate-y-0.5 hover:bg-secondary hover:shadow-[6px_6px_0_0_var(--foreground)] disabled:opacity-50 disabled:hover:translate-y-0"
+                    className="group flex items-center gap-3 border-2 border-foreground bg-background p-4 text-left shadow-[4px_4px_0_0_var(--foreground)] transition hover:-translate-y-0.5 hover:bg-secondary hover:shadow-[6px_6px_0_0_var(--foreground)]"
                   >
-                    <div className="grid h-10 w-10 shrink-0 place-items-center border-2 border-foreground bg-secondary">
+                    <div className="grid h-11 w-11 shrink-0 place-items-center border-2 border-foreground bg-secondary">
                       <Music className="h-4 w-4" />
                     </div>
                     <div className="min-w-0 flex-1">
@@ -541,61 +539,9 @@ function DownloaderModal({
                     </div>
                   </button>
                 )}
-
-                <button
-                  onClick={() => onDownload("mp3")}
-                  disabled={converting}
-                  className={`group flex items-center gap-3 border-2 border-foreground bg-foreground p-3 text-left text-background shadow-[4px_4px_0_0_var(--foreground)] transition hover:-translate-y-0.5 hover:bg-primary hover:text-primary-foreground hover:shadow-[6px_6px_0_0_var(--foreground)] disabled:opacity-50 disabled:hover:translate-y-0 ${result.kind === "audio" ? "sm:col-span-1" : "sm:col-span-2"}`}
-                >
-                  <div className="grid h-10 w-10 shrink-0 place-items-center border-2 border-background/50 bg-background/10">
-                    {converting ? <Loader2 className="h-4 w-4 animate-spin" /> : <Music className="h-4 w-4" />}
-                  </div>
-                  <div className="min-w-0 flex-1">
-                    <div className="font-display text-xs uppercase tracking-wider">
-                      {converting ? `Converting ${Math.round(convertProgress * 100)}%` : "MP3 Audio"}
-                    </div>
-                    <div className="text-[10px] uppercase tracking-widest opacity-70">
-                      Universal · in-browser convert
-                    </div>
-                  </div>
-                </button>
               </div>
 
-              {converting && (
-                <div className="mt-3">
-                  <div className="h-2 w-full border-2 border-foreground bg-background">
-                    <div
-                      className="h-full bg-primary transition-all"
-                      style={{ width: `${Math.round(convertProgress * 100)}%` }}
-                    />
-                  </div>
-                  <p className="mt-2 font-display text-[10px] uppercase tracking-[0.2em] text-foreground/60">
-                    Converting in your browser · nothing uploaded
-                  </p>
-                </div>
-              )}
 
-              {mp3Err && !converting && (
-                <div className="mt-3 flex items-start gap-3 border-2 border-foreground bg-secondary p-3">
-                  <AlertTriangle className="mt-0.5 h-4 w-4 shrink-0 text-primary" />
-                  <div className="min-w-0 flex-1">
-                    <p className="font-display text-[10px] uppercase tracking-[0.2em] text-primary">
-                      MP3 conversion issue
-                    </p>
-                    <p className="mt-1 text-xs text-foreground/80">{mp3Err}</p>
-                    <p className="mt-1 text-[11px] text-foreground/60">
-                      Tip: use <strong>M4A Audio</strong> above — it's the same audio track, no conversion needed.
-                    </p>
-                  </div>
-                  <button
-                    onClick={onDismissMp3Err}
-                    aria-label="Dismiss"
-                    className="grid h-6 w-6 shrink-0 place-items-center border-2 border-foreground bg-background hover:bg-primary hover:text-primary-foreground"
-                  >
-                    <X className="h-3 w-3" />
-                  </button>
-                </div>
-              )}
 
 
 
