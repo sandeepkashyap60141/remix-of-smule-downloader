@@ -417,6 +417,9 @@ export function Downloader({ compact = false }: { compact?: boolean }) {
           onOpenNewTab={openInNewTab}
           converting={converting}
           convertProgress={convertProgress}
+          mp3Err={mp3Err}
+          onDismissMp3Err={() => setMp3Err("")}
+
         />
       )}
 
