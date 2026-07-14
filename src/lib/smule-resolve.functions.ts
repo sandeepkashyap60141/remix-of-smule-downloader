@@ -93,23 +93,40 @@ async function fetchWith(url: string, ua: string): Promise<string> {
   return await res.text();
 }
 
-/** Reader-proxy fallback — bypasses origin IP blocks */
+/** Reader-proxy fallback — bypasses origin IP blocks. Retries on 429. */
 async function fetchViaReader(url: string): Promise<string> {
-  // Jina AI's free reader returns the fetched page. Ask for raw HTML so meta tags survive.
   const proxyUrl = `https://r.jina.ai/${url}`;
+  for (let attempt = 0; attempt < 3; attempt++) {
+    const res = await fetch(proxyUrl, {
+      headers: {
+        "x-return-format": "html",
+        "user-agent": BROWSER_UA,
+        accept: "text/html,*/*;q=0.8",
+      },
+      redirect: "follow",
+    });
+    if (res.ok) return await res.text();
+    if (res.status === 429 || res.status >= 500) {
+      await new Promise((r) => setTimeout(r, 700 + attempt * 800));
+      continue;
+    }
+    throw new Error(`Reader ${res.status}`);
+  }
+  throw new Error("Reader busy");
+}
+
+/** Google web cache — usually reachable when origin blocks Worker IPs */
+async function fetchViaGoogleCache(url: string): Promise<string> {
+  const proxyUrl = `https://webcache.googleusercontent.com/search?q=cache:${encodeURIComponent(url)}`;
   const res = await fetch(proxyUrl, {
-    headers: {
-      "x-return-format": "html",
-      "user-agent": BROWSER_UA,
-      accept: "text/html,*/*;q=0.8",
-    },
+    headers: { "user-agent": BROWSER_UA, accept: "text/html,*/*;q=0.8" },
     redirect: "follow",
   });
-  if (!res.ok) throw new Error(`Reader ${res.status}`);
+  if (!res.ok) throw new Error(`Cache ${res.status}`);
   return await res.text();
 }
 
-/** Try multiple UAs — if one is blocked/rate-limited, next takes over; then reader proxy */
+/** Try direct UAs first, then reader proxies with retry, then Google cache */
 async function robustFetch(url: string): Promise<string> {
   const uas = [BOT_UA, BING_UA, TWITTER_UA, DISCORD_UA, FB_UA, BROWSER_UA];
   let lastErr: unknown = null;
@@ -121,9 +138,14 @@ async function robustFetch(url: string): Promise<string> {
       lastErr = e;
     }
   }
-  // Final fallback — public reader proxy (different egress IP)
   try {
     const html = await fetchViaReader(url);
+    if (html && html.length > 500) return html;
+  } catch (e) {
+    lastErr = e;
+  }
+  try {
+    const html = await fetchViaGoogleCache(url);
     if (html && html.length > 500) return html;
   } catch (e) {
     lastErr = e;
