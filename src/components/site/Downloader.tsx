@@ -184,12 +184,9 @@ export function Downloader({ compact = false }: { compact?: boolean }) {
       return;
     }
 
-    setConverting(true);
-    setConvertProgress(0);
     try {
       await ensureMp3Ready();
     } catch (e) {
-      setConverting(false);
       setConvertProgress(0);
       const msg = e instanceof Error ? e.message : "The MP3 converter isn't available right now.";
       setMp3Err(msg);
@@ -199,6 +196,8 @@ export function Downloader({ compact = false }: { compact?: boolean }) {
       return;
     }
 
+    setConverting(true);
+    setConvertProgress(0);
     try {
       const res = await fetch(proxyUrl);
       if (!res.ok) throw new Error(`Couldn't fetch the source file (HTTP ${res.status}).`);

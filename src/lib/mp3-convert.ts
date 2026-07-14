@@ -1,5 +1,5 @@
-// Client-side MP4 → MP3 conversion via ffmpeg.wasm (single-thread build).
-// Lazy-loaded — only pulled in when the user actually asks for MP3.
+// Client-side M4A/MP4 → MP3 conversion without external converter CDNs.
+// The browser decodes the audio track, then lamejs encodes MP3 locally.
 
 export class Mp3ConvertError extends Error {
   code: "LOAD" | "TRANSCODE" | "EMPTY";
@@ -10,62 +10,75 @@ export class Mp3ConvertError extends Error {
   }
 }
 
-let ffmpegPromise: Promise<any> | null = null;
+type LameModule = {
+  Mp3Encoder: new (channels: number, sampleRate: number, kbps: number) => {
+    encodeBuffer(left: Int16Array, right?: Int16Array): Uint8Array;
+    flush(): Uint8Array;
+  };
+};
 
-const CORE_CDNS = [
-  "https://cdn.jsdelivr.net/npm/@ffmpeg/core@0.12.10/dist/umd",
-  "https://unpkg.com/@ffmpeg/core@0.12.10/dist/umd",
-  "https://cdn.jsdelivr.net/npm/@ffmpeg/core@0.12.6/dist/umd",
-];
+let encoderPromise: Promise<LameModule> | null = null;
 
-async function fetchToBlobURL(url: string, mime: string): Promise<string> {
-  const res = await fetch(url);
-  if (!res.ok) throw new Error(`HTTP ${res.status} for ${url}`);
-  const buf = await res.arrayBuffer();
-  return URL.createObjectURL(new Blob([buf], { type: mime }));
+function getAudioContextCtor(): typeof AudioContext | null {
+  if (typeof window === "undefined") return null;
+  return window.AudioContext ?? null;
 }
 
-async function getFFmpeg() {
-  if (ffmpegPromise) return ffmpegPromise;
-  ffmpegPromise = (async () => {
-    let mod: typeof import("@ffmpeg/ffmpeg");
-    try {
-      mod = await import("@ffmpeg/ffmpeg");
-    } catch (e) {
+async function getEncoder() {
+  if (encoderPromise) return encoderPromise;
+  encoderPromise = import("@breezystack/lamejs")
+    .then((mod) => mod as LameModule)
+    .catch((e) => {
+      encoderPromise = null;
       throw new Mp3ConvertError(
         "LOAD",
-        "Couldn't load the MP3 converter module. Please refresh and try again.",
+        "Couldn't load the local MP3 encoder. Please refresh and try again.",
       );
-    }
-    const { FFmpeg } = mod;
-    const ffmpeg = new FFmpeg();
+    });
+  return encoderPromise;
+}
 
-    let lastErr: unknown = null;
-    for (const base of CORE_CDNS) {
-      try {
-        const coreURL = await fetchToBlobURL(`${base}/ffmpeg-core.js`, "text/javascript");
-        const wasmURL = await fetchToBlobURL(`${base}/ffmpeg-core.wasm`, "application/wasm");
-        await ffmpeg.load({ coreURL, wasmURL });
-        return ffmpeg;
-      } catch (e) {
-        lastErr = e;
-      }
-    }
-    ffmpegPromise = null; // allow retry next time
+async function decodeAudio(blob: Blob): Promise<AudioBuffer> {
+  const AudioContextCtor = getAudioContextCtor();
+  if (!AudioContextCtor) {
+    throw new Mp3ConvertError("LOAD", "This browser doesn't support in-browser audio conversion.");
+  }
+
+  const ctx = new AudioContextCtor();
+  try {
+    const bytes = await blob.arrayBuffer();
+    return await ctx.decodeAudioData(bytes.slice(0));
+  } catch {
     throw new Mp3ConvertError(
-      "LOAD",
-      "Couldn't reach the MP3 converter engine. Check your connection or an ad-blocker blocking cdn.jsdelivr.net / unpkg.com.",
+      "TRANSCODE",
+      "This Smule file could not be decoded for MP3 conversion. Use M4A Audio instead.",
     );
-  })().catch((e) => {
-    ffmpegPromise = null;
-    throw e;
-  });
-  return ffmpegPromise;
+  } finally {
+    try { await ctx.close(); } catch {}
+  }
+}
+
+function floatTo16BitPcm(input: Float32Array): Int16Array {
+  const output = new Int16Array(input.length);
+  for (let i = 0; i < input.length; i += 1) {
+    const sample = Math.max(-1, Math.min(1, input[i] ?? 0));
+    output[i] = sample < 0 ? sample * 0x8000 : sample * 0x7fff;
+  }
+  return output;
+}
+
+function toBlobPart(chunk: Uint8Array): BlobPart {
+  const copy = new Uint8Array(chunk.byteLength);
+  copy.set(chunk);
+  return copy.buffer;
 }
 
 /** Warm the converter up so the button knows if MP3 is even available. */
 export async function ensureMp3Ready(): Promise<void> {
-  await getFFmpeg();
+  if (!getAudioContextCtor()) {
+    throw new Mp3ConvertError("LOAD", "This browser doesn't support in-browser MP3 conversion.");
+  }
+  await getEncoder();
 }
 
 export async function convertToMp3(
@@ -76,52 +89,38 @@ export async function convertToMp3(
     throw new Mp3ConvertError("EMPTY", "The source file is empty — nothing to convert.");
   }
 
-  const ffmpeg = await getFFmpeg();
-
-  const progressHandler = ({ progress }: { progress: number }) => {
-    if (onProgress) onProgress(Math.min(1, Math.max(0, progress)));
-  };
-  ffmpeg.on("progress", progressHandler);
-
   try {
-    const inputName = "in.mp4";
-    const outputName = "out.mp3";
-    const buf = new Uint8Array(await input.arrayBuffer());
-    await ffmpeg.writeFile(inputName, buf);
-    let code: number | undefined;
-    try {
-      code = await ffmpeg.exec([
-        "-i", inputName,
-        "-vn",
-        "-c:a", "libmp3lame",
-        "-q:a", "2",
-        outputName,
-      ]);
-    } catch (e) {
-      throw new Mp3ConvertError(
-        "TRANSCODE",
-        "The MP3 converter couldn't read this file. Try downloading the original M4A instead.",
-      );
+    const [{ Mp3Encoder }, audio] = await Promise.all([getEncoder(), decodeAudio(input)]);
+    const channels = Math.min(2, Math.max(1, audio.numberOfChannels || 1));
+    const sampleRate = audio.sampleRate || 44100;
+    const left = floatTo16BitPcm(audio.getChannelData(0));
+    const right = channels > 1 ? floatTo16BitPcm(audio.getChannelData(1)) : undefined;
+    const encoder = new Mp3Encoder(channels, sampleRate, 128);
+    const chunks: Uint8Array[] = [];
+    const blockSize = 1152;
+    for (let i = 0; i < left.length; i += blockSize) {
+      const leftChunk = left.subarray(i, i + blockSize);
+      const rightChunk = right?.subarray(i, i + blockSize);
+      const mp3buf = channels > 1 ? encoder.encodeBuffer(leftChunk, rightChunk) : encoder.encodeBuffer(leftChunk);
+      if (mp3buf.length > 0) chunks.push(mp3buf);
+      if (onProgress && (i === 0 || i % (blockSize * 32) === 0)) {
+        onProgress(Math.min(0.98, i / left.length));
+        await new Promise((resolve) => setTimeout(resolve, 0));
+      }
     }
-    if (code !== undefined && code !== 0) {
-      throw new Mp3ConvertError(
-        "TRANSCODE",
-        "Conversion failed midway. Try the M4A download instead — it's the same audio without re-encoding.",
-      );
-    }
-    let data: Uint8Array;
-    try {
-      data = (await ffmpeg.readFile(outputName)) as Uint8Array;
-    } catch {
-      throw new Mp3ConvertError("TRANSCODE", "Could not read the converted MP3. Please try again.");
-    }
-    try { await ffmpeg.deleteFile(inputName); } catch {}
-    try { await ffmpeg.deleteFile(outputName); } catch {}
-    if (!data || !data.byteLength) {
+    const final = encoder.flush();
+    if (final.length > 0) chunks.push(final);
+    onProgress?.(1);
+    const size = chunks.reduce((total, chunk) => total + chunk.byteLength, 0);
+    if (!size) {
       throw new Mp3ConvertError("EMPTY", "Converter returned an empty file. Try again or use M4A.");
     }
-    return new Blob([data.buffer as ArrayBuffer], { type: "audio/mpeg" });
-  } finally {
-    ffmpeg.off("progress", progressHandler);
+    return new Blob(chunks.map(toBlobPart), { type: "audio/mpeg" });
+  } catch (e) {
+    if (e instanceof Mp3ConvertError) throw e;
+    throw new Mp3ConvertError(
+      "TRANSCODE",
+      "MP3 conversion failed in this browser. Try M4A Audio — it's the same source audio.",
+    );
   }
 }
