@@ -172,7 +172,7 @@ export function Downloader({ compact = false }: { compact?: boolean }) {
         setConverting(true);
         setConvertProgress(0);
         try {
-          const { convertToMp3 } = await import("@/lib/mp3-convert.client");
+          const { convertToMp3 } = await import("@/lib/mp3-convert");
           const mp3 = await convertToMp3(blob, (p) => setConvertProgress(p));
           triggerDownload(mp3);
         } finally {
