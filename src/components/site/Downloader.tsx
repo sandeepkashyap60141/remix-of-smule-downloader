@@ -151,45 +151,10 @@ export function Downloader({ compact = false }: { compact?: boolean }) {
     const safeTitle = (result.title || "smule").replace(/[\\/:*?"<>|]+/g, " ").trim().slice(0, 120);
     const filename = `${safeTitle}.${ext}`;
 
-    const triggerDownload = (blob: Blob) => {
-      const blobUrl = URL.createObjectURL(blob);
-      const a = document.createElement("a");
-      a.href = blobUrl;
-      a.download = filename;
-      document.body.appendChild(a);
-      a.click();
-      document.body.removeChild(a);
-      setTimeout(() => URL.revokeObjectURL(blobUrl), 4000);
-    };
-
-    try {
-      const res = await fetch(proxyUrl);
-      if (!res.ok) throw new Error(`HTTP ${res.status}`);
-      const blob = await res.blob();
-      if (!blob.size) throw new Error("Empty file");
-
-      if (wantsMp3) {
-        setConverting(true);
-        setConvertProgress(0);
-        try {
-          const { convertToMp3 } = await import("@/lib/mp3-convert");
-          const mp3 = await convertToMp3(blob, (p) => setConvertProgress(p));
-          triggerDownload(mp3);
-        } finally {
-          setConverting(false);
-          setConvertProgress(0);
-        }
-        return;
-      }
-
-      triggerDownload(blob);
-    } catch (e) {
-      if (wantsMp3) {
-        setConverting(false);
-        setModalErr(e instanceof Error ? e.message : "MP3 conversion failed.");
-        return;
-      }
-      // Fallback — hit the proxy directly (browser handles content-disposition)
+    // For plain audio/video → let the browser stream the download natively.
+    // This avoids the "download stuck at Resume" issue that comes from
+    // loading the whole blob into memory before saving.
+    if (!wantsMp3) {
       const a = document.createElement("a");
       a.href = proxyUrl;
       a.download = filename;
@@ -197,8 +162,35 @@ export function Downloader({ compact = false }: { compact?: boolean }) {
       document.body.appendChild(a);
       a.click();
       document.body.removeChild(a);
+      return;
+    }
+
+    // MP3 path — we need the bytes in-memory to transcode with ffmpeg.wasm.
+    try {
+      setConverting(true);
+      setConvertProgress(0);
+      const res = await fetch(proxyUrl);
+      if (!res.ok) throw new Error(`HTTP ${res.status}`);
+      const blob = await res.blob();
+      if (!blob.size) throw new Error("Empty file");
+      const { convertToMp3 } = await import("@/lib/mp3-convert");
+      const mp3 = await convertToMp3(blob, (p) => setConvertProgress(p));
+      const blobUrl = URL.createObjectURL(mp3);
+      const a = document.createElement("a");
+      a.href = blobUrl;
+      a.download = filename;
+      document.body.appendChild(a);
+      a.click();
+      document.body.removeChild(a);
+      setTimeout(() => URL.revokeObjectURL(blobUrl), 4000);
+    } catch (e) {
+      setModalErr(e instanceof Error ? e.message : "MP3 conversion failed.");
+    } finally {
+      setConverting(false);
+      setConvertProgress(0);
     }
   };
+
 
   const openInNewTab = () => {
     if (!result) return;
