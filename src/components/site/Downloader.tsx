@@ -440,6 +440,8 @@ function DownloaderModal({
   onOpenNewTab,
   converting,
   convertProgress,
+  mp3Err,
+  onDismissMp3Err,
 }: {
   onClose: () => void;
   step: number;
@@ -450,8 +452,11 @@ function DownloaderModal({
   onOpenNewTab: () => void;
   converting: boolean;
   convertProgress: number;
+  mp3Err: string;
+  onDismissMp3Err: () => void;
 }) {
   const done = step >= STEPS.length;
+
 
 
 
