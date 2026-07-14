@@ -86,8 +86,8 @@ export function Footer() {
               <h4 className="font-display text-sm uppercase tracking-wider text-primary">{c.title}</h4>
               <ul className="mt-4 space-y-3 text-sm">
                 {c.links.map((l) => (
-                  <li key={l.to}>
-                    <Link to={l.to} className="text-background/80 transition hover:text-primary">
+                  <li key={l.to + (l.hash ?? "")}>
+                    <Link to={l.to} hash={l.hash} className="text-background/80 transition hover:text-primary">
                       {l.label}
                     </Link>
                   </li>
