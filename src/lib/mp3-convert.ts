@@ -10,8 +10,6 @@ export class Mp3ConvertError extends Error {
   }
 }
 
-let ffmpegPromise: Promise<any> | null = null;
-
 type LameModule = {
   Mp3Encoder: new (channels: number, sampleRate: number, kbps: number) => {
     encodeBuffer(left: Int16Array, right?: Int16Array): Int8Array;
@@ -69,6 +67,12 @@ function floatTo16BitPcm(input: Float32Array): Int16Array {
   return output;
 }
 
+function toBlobPart(chunk: Int8Array): BlobPart {
+  const copy = new Uint8Array(chunk.byteLength);
+  copy.set(chunk);
+  return copy.buffer;
+}
+
 /** Warm the converter up so the button knows if MP3 is even available. */
 export async function ensureMp3Ready(): Promise<void> {
   if (!getAudioContextCtor()) {
@@ -111,7 +115,7 @@ export async function convertToMp3(
     if (!size) {
       throw new Mp3ConvertError("EMPTY", "Converter returned an empty file. Try again or use M4A.");
     }
-    return new Blob(chunks, { type: "audio/mpeg" });
+    return new Blob(chunks.map(toBlobPart), { type: "audio/mpeg" });
   } catch (e) {
     if (e instanceof Mp3ConvertError) throw e;
     throw new Mp3ConvertError(
