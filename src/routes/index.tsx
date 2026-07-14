@@ -452,9 +452,9 @@ function Home() {
         <div className="mx-auto grid max-w-[1280px] gap-12 px-4 py-24 sm:px-6 lg:grid-cols-[1fr_1.2fr] lg:items-start">
           <div>
             <span className="font-display text-xs uppercase tracking-widest text-primary">✦ ABOUT SMULE DOWNLOADER</span>
-            <h2 className="mt-3 font-display text-5xl uppercase leading-none md:text-6xl">
+            <h2 className="mt-3 font-display text-[2rem] uppercase leading-none break-words sm:text-5xl md:text-6xl">
               THE HONEST<br />
-              <span className="text-primary">SMULE DOWNLOADER.</span>
+              <span className="text-primary">SMULE<br className="sm:hidden" /> DOWNLOADER.</span>
             </h2>
             <div className="mt-6 inline-flex items-center gap-2 border-2 border-foreground bg-secondary px-3 py-1.5 font-display text-[10px] uppercase tracking-widest shadow-[3px_3px_0_0_var(--foreground)]">
               <Shield className="h-3 w-3 text-primary" /> CDN-ONLY · NO RE-HOSTING
