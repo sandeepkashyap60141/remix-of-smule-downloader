@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState } from "react";
 import { useServerFn } from "@tanstack/react-start";
+import { toast } from "sonner";
 import {
   Link2,
   Loader2,
@@ -16,6 +17,7 @@ import {
   Sparkles,
 } from "lucide-react";
 import { resolveSmule } from "@/lib/smule-resolve.functions";
+
 
 type Resolved = {
   title: string;
@@ -61,7 +63,9 @@ export function Downloader({ compact = false }: { compact?: boolean }) {
   const [countdown, setCountdown] = useState(0);
   const [converting, setConverting] = useState(false);
   const [convertProgress, setConvertProgress] = useState(0);
+  const [mp3Err, setMp3Err] = useState("");
   const timerRef = useRef<ReturnType<typeof setInterval> | null>(null);
+
 
   useEffect(() => {
     try {
@@ -166,14 +170,40 @@ export function Downloader({ compact = false }: { compact?: boolean }) {
     }
 
     // MP3 path — we need the bytes in-memory to transcode with ffmpeg.wasm.
+    // Pre-warm the converter FIRST so we don't spend time downloading if
+    // ffmpeg can't even load (CDN blocked, offline, etc).
+    setMp3Err("");
+    let convertToMp3: (b: Blob, cb?: (p: number) => void) => Promise<Blob>;
+    let ensureMp3Ready: () => Promise<void>;
     try {
-      setConverting(true);
+      const mod = await import("@/lib/mp3-convert");
+      convertToMp3 = mod.convertToMp3;
+      ensureMp3Ready = mod.ensureMp3Ready;
+    } catch {
+      setMp3Err("Couldn't load the MP3 converter. Please refresh and try again.");
+      return;
+    }
+
+    setConverting(true);
+    setConvertProgress(0);
+    try {
+      await ensureMp3Ready();
+    } catch (e) {
+      setConverting(false);
       setConvertProgress(0);
+      const msg = e instanceof Error ? e.message : "The MP3 converter isn't available right now.";
+      setMp3Err(msg);
+      toast.error("MP3 converter unavailable", {
+        description: "Try the M4A download — it's the same audio, no conversion needed.",
+      });
+      return;
+    }
+
+    try {
       const res = await fetch(proxyUrl);
-      if (!res.ok) throw new Error(`HTTP ${res.status}`);
+      if (!res.ok) throw new Error(`Couldn't fetch the source file (HTTP ${res.status}).`);
       const blob = await res.blob();
-      if (!blob.size) throw new Error("Empty file");
-      const { convertToMp3 } = await import("@/lib/mp3-convert");
+      if (!blob.size) throw new Error("The source file came back empty.");
       const mp3 = await convertToMp3(blob, (p) => setConvertProgress(p));
       const blobUrl = URL.createObjectURL(mp3);
       const a = document.createElement("a");
@@ -183,12 +213,16 @@ export function Downloader({ compact = false }: { compact?: boolean }) {
       a.click();
       document.body.removeChild(a);
       setTimeout(() => URL.revokeObjectURL(blobUrl), 4000);
+      toast.success("MP3 ready", { description: filename });
     } catch (e) {
-      setModalErr(e instanceof Error ? e.message : "MP3 conversion failed.");
+      const msg = e instanceof Error ? e.message : "MP3 conversion failed.";
+      setMp3Err(msg);
+      toast.error("MP3 conversion failed", { description: msg });
     } finally {
       setConverting(false);
       setConvertProgress(0);
     }
+
   };
 
 
@@ -383,6 +417,9 @@ export function Downloader({ compact = false }: { compact?: boolean }) {
           onOpenNewTab={openInNewTab}
           converting={converting}
           convertProgress={convertProgress}
+          mp3Err={mp3Err}
+          onDismissMp3Err={() => setMp3Err("")}
+
         />
       )}
 
@@ -403,6 +440,8 @@ function DownloaderModal({
   onOpenNewTab,
   converting,
   convertProgress,
+  mp3Err,
+  onDismissMp3Err,
 }: {
   onClose: () => void;
   step: number;
@@ -413,8 +452,11 @@ function DownloaderModal({
   onOpenNewTab: () => void;
   converting: boolean;
   convertProgress: number;
+  mp3Err: string;
+  onDismissMp3Err: () => void;
 }) {
   const done = step >= STEPS.length;
+
 
 
 
@@ -608,6 +650,31 @@ function DownloaderModal({
                   </p>
                 </div>
               )}
+
+              {mp3Err && !converting && (
+                <div className="mt-3 flex items-start gap-3 border-2 border-foreground bg-secondary p-3">
+                  <AlertTriangle className="mt-0.5 h-4 w-4 shrink-0 text-primary" />
+                  <div className="min-w-0 flex-1">
+                    <p className="font-display text-[10px] uppercase tracking-[0.2em] text-primary">
+                      MP3 conversion issue
+                    </p>
+                    <p className="mt-1 text-xs text-foreground/80">{mp3Err}</p>
+                    <p className="mt-1 text-[11px] text-foreground/60">
+                      Tip: use <strong>M4A Audio</strong> above — it's the same audio track, no conversion needed.
+                    </p>
+                  </div>
+                  <button
+                    onClick={onDismissMp3Err}
+                    aria-label="Dismiss"
+                    className="grid h-6 w-6 shrink-0 place-items-center border-2 border-foreground bg-background hover:bg-primary hover:text-primary-foreground"
+                  >
+                    <X className="h-3 w-3" />
+                  </button>
+                </div>
+              )}
+
+
+
 
               <div className="mt-3 flex flex-wrap items-center justify-between gap-2 border-t-2 border-dashed border-foreground/30 pt-3">
                 <button
