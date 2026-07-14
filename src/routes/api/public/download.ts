@@ -17,6 +17,7 @@ export const Route = createFileRoute("/api/public/download")({
         const to = url.searchParams.get("to") || "";
         const title = url.searchParams.get("title") || "smule";
         const kind = url.searchParams.get("kind") === "video" ? "video" : "audio";
+        const audioOnly = url.searchParams.get("audio") === "1";
 
         if (!/^https?:\/\//i.test(to)) {
           return new Response("Missing or invalid `to`", { status: 400 });
@@ -45,7 +46,7 @@ export const Route = createFileRoute("/api/public/download")({
         }
 
         const ct = upstream.headers.get("content-type") || (kind === "video" ? "video/mp4" : "audio/mp4");
-        const ext = kind === "video" ? "mp4" : /mpeg/i.test(ct) ? "mp3" : "m4a";
+        const ext = audioOnly ? "m4a" : kind === "video" ? "mp4" : /mpeg/i.test(ct) ? "mp3" : "m4a";
         const filename = sanitizeFilename(title, ext);
 
         const headers = new Headers();

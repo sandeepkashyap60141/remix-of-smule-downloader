@@ -136,15 +136,18 @@ export function Downloader({ compact = false }: { compact?: boolean }) {
     }
   };
 
-  const startDownload = () => {
+  const startDownload = (mode: "video" | "audio" = result?.kind ?? "audio") => {
     if (!result) return;
+    const effectiveKind = result.kind === "audio" ? "audio" : mode;
     const destination =
       `/api/public/download?to=${encodeURIComponent(result.streamUrl)}` +
       `&title=${encodeURIComponent(result.title)}` +
-      `&kind=${result.kind}`;
+      `&kind=${effectiveKind}` +
+      (result.kind === "video" && mode === "audio" ? "&audio=1" : "");
     const destinationAbs = new URL(destination, window.location.origin).toString();
     const title = result.title || "Smule download";
-    const kindLabel = result.kind === "video" ? "MP4 · VIDEO" : "MP3 · AUDIO";
+    const kindLabel =
+      effectiveKind === "video" ? "MP4 · VIDEO" : mode === "audio" && result.kind === "video" ? "M4A · AUDIO ONLY" : "M4A · AUDIO";
 
     const win = window.open("about:blank", "_blank");
     if (!win) {
@@ -338,7 +341,7 @@ function DownloaderModal({
   result: Resolved | null;
   err: string;
   countdown: number;
-  onDownload: () => void;
+  onDownload: (mode?: "video" | "audio") => void;
 }) {
   const done = step >= STEPS.length;
 
@@ -422,44 +425,56 @@ function DownloaderModal({
 
           {/* Ready — preview + download */}
           {done && result && !err && (
-            <div className="mt-4 animate-fade-in border-2 border-foreground bg-background p-4 sm:p-5">
-              <div className="flex flex-col gap-4 sm:flex-row sm:items-center">
+            <div className="mt-4 animate-fade-in border-2 border-foreground bg-background p-4 sm:p-6">
+              <div className="flex flex-col items-center gap-4 text-center">
                 {result.thumbnail ? (
                   <img
                     src={result.thumbnail}
                     alt=""
-                    className="h-40 w-full shrink-0 border-2 border-foreground object-cover sm:h-24 sm:w-24"
+                    className="h-40 w-40 shrink-0 border-2 border-foreground object-cover sm:h-44 sm:w-44"
                     loading="lazy"
                   />
                 ) : (
-                  <div className="grid h-40 w-full shrink-0 place-items-center border-2 border-foreground bg-secondary sm:h-24 sm:w-24">
-                    {result.kind === "video" ? <Video className="h-8 w-8" /> : <Music className="h-8 w-8" />}
+                  <div className="grid h-40 w-40 shrink-0 place-items-center border-2 border-foreground bg-secondary sm:h-44 sm:w-44">
+                    {result.kind === "video" ? <Video className="h-10 w-10" /> : <Music className="h-10 w-10" />}
                   </div>
                 )}
-                <div className="min-w-0 flex-1 text-center sm:text-left">
+                <div className="w-full min-w-0">
                   <p className="font-display text-[10px] uppercase tracking-[0.25em] text-foreground/60">
                     Your file is ready
                   </p>
-                  <p className="mt-1 line-clamp-2 break-words font-display text-base uppercase leading-snug sm:text-lg">
+                  <p className="mx-auto mt-1 line-clamp-2 max-w-md break-words font-display text-base uppercase leading-snug sm:text-lg">
                     {result.title}
                   </p>
                   <p className="mt-1 font-display text-[10px] uppercase tracking-[0.25em] text-primary">
-                    {result.kind === "video" ? "MP4 · VIDEO" : "MP3 · AUDIO"}
+                    {result.kind === "video" ? "MP4 VIDEO · AAC AUDIO" : "AUDIO TRACK"}
                   </p>
                 </div>
+
+                <div className="flex w-full flex-col gap-3 sm:flex-row sm:justify-center">
+                  <button
+                    onClick={() => onDownload(result.kind)}
+                    className="inline-flex w-full items-center justify-center gap-2 border-2 border-foreground bg-primary px-6 py-3 font-display text-xs uppercase tracking-wider text-primary-foreground shadow-[4px_4px_0_0_var(--foreground)] transition hover:-translate-y-0.5 hover:shadow-[6px_6px_0_0_var(--foreground)] sm:w-auto"
+                  >
+                    <Download className="h-4 w-4" />
+                    {result.kind === "video" ? "DOWNLOAD MP4" : "DOWNLOAD AUDIO"}
+                  </button>
+
+                  {result.kind === "video" && (
+                    <button
+                      onClick={() => onDownload("audio")}
+                      className="inline-flex w-full items-center justify-center gap-2 border-2 border-foreground bg-background px-6 py-3 font-display text-xs uppercase tracking-wider text-foreground shadow-[4px_4px_0_0_var(--foreground)] transition hover:-translate-y-0.5 hover:bg-secondary hover:shadow-[6px_6px_0_0_var(--foreground)] sm:w-auto"
+                    >
+                      <Music className="h-4 w-4" />
+                      AUDIO ONLY (M4A)
+                    </button>
+                  )}
+                </div>
+
+                <p className="text-xs text-foreground/60">
+                  Opens in a new tab · forced download from Smule's CDN
+                </p>
               </div>
-
-              <button
-                onClick={onDownload}
-                className="mt-4 inline-flex w-full items-center justify-center gap-2 border-2 border-foreground bg-primary px-6 py-3 font-display text-xs uppercase tracking-wider text-primary-foreground shadow-[4px_4px_0_0_var(--foreground)] transition hover:-translate-y-0.5 hover:shadow-[6px_6px_0_0_var(--foreground)] sm:w-auto"
-              >
-                <Download className="h-4 w-4" />
-                DOWNLOAD {result.kind === "video" ? "VIDEO" : "AUDIO"}
-              </button>
-
-              <p className="mt-3 text-xs text-foreground/60">
-                Opens in a new tab · served direct from Smule's CDN
-              </p>
             </div>
           )}
 
