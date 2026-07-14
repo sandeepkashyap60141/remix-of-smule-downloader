@@ -68,7 +68,7 @@ function PricingPage() {
                   </li>
                 ))}
               </ul>
-              <Link to={t.to} className={`mt-8 inline-flex w-full items-center justify-center rounded-full px-5 py-3 text-sm font-semibold ${t.glow ? "bg-white text-plum" : "bg-foreground text-background"}`}>
+              <Link to={t.to} hash={t.hash} className={`mt-8 inline-flex w-full items-center justify-center rounded-full px-5 py-3 text-sm font-semibold ${t.glow ? "bg-white text-plum" : "bg-foreground text-background"}`}>
                 {t.cta}
               </Link>
             </div>
