@@ -136,12 +136,14 @@ export function Downloader({ compact = false }: { compact?: boolean }) {
     }
   };
 
-  const startDownload = () => {
+  const startDownload = (mode: "video" | "audio" = result?.kind ?? "audio") => {
     if (!result) return;
+    const effectiveKind = result.kind === "audio" ? "audio" : mode;
     const destination =
       `/api/public/download?to=${encodeURIComponent(result.streamUrl)}` +
       `&title=${encodeURIComponent(result.title)}` +
-      `&kind=${result.kind}`;
+      `&kind=${effectiveKind}` +
+      (result.kind === "video" && mode === "audio" ? "&audio=1" : "");
     const destinationAbs = new URL(destination, window.location.origin).toString();
     const title = result.title || "Smule download";
     const kindLabel = result.kind === "video" ? "MP4 · VIDEO" : "MP3 · AUDIO";
