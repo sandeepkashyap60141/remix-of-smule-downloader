@@ -35,14 +35,14 @@ export function Header() {
             </span>
           </Link>
 
-          <nav className="hidden items-center gap-5 lg:flex">
+          <nav className="hidden lg:flex items-center gap-1 border-2 border-foreground bg-card px-1.5 py-1.5 shadow-[3px_3px_0_0_var(--foreground)]">
             {nav.map((n) => (
               <Link
                 key={n.label}
                 to={n.to}
                 hash={n.hash}
-                className="font-display text-xs uppercase tracking-wider text-foreground transition hover:text-primary"
-                activeProps={{ className: "text-primary" }}
+                className="font-display text-[11px] uppercase tracking-[0.14em] text-foreground px-3 py-2 transition-colors hover:text-primary-foreground hover:bg-foreground"
+                activeProps={{ className: "text-primary-foreground bg-primary shadow-[inset_0_-3px_0_0_var(--foreground)]" }}
               >
                 {n.label}
               </Link>
