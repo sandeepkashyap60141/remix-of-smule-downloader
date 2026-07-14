@@ -341,7 +341,7 @@ function DownloaderModal({
   result: Resolved | null;
   err: string;
   countdown: number;
-  onDownload: () => void;
+  onDownload: (mode?: "video" | "audio") => void;
 }) {
   const done = step >= STEPS.length;
 
