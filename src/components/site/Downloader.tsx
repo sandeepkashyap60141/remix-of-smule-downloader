@@ -360,8 +360,10 @@ export function Downloader({ compact = false }: { compact?: boolean }) {
           err={modalErr}
           countdown={countdown}
           onDownload={startDownload}
+          onOpenNewTab={openInNewTab}
         />
       )}
+
     </div>
   );
 }
