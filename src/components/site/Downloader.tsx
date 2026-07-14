@@ -61,9 +61,6 @@ export function Downloader({ compact = false }: { compact?: boolean }) {
   const [modalErr, setModalErr] = useState("");
   const [result, setResult] = useState<Resolved | null>(null);
   const [countdown, setCountdown] = useState(0);
-  const [converting, setConverting] = useState(false);
-  const [convertProgress, setConvertProgress] = useState(0);
-  const [mp3Err, setMp3Err] = useState("");
   const timerRef = useRef<ReturnType<typeof setInterval> | null>(null);
 
 
