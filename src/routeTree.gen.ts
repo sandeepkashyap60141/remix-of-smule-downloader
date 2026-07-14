@@ -16,6 +16,7 @@ import { Route as ProfileDownloaderRouteImport } from './routes/profile-download
 import { Route as PricingRouteImport } from './routes/pricing'
 import { Route as MobileAppRouteImport } from './routes/mobile-app'
 import { Route as HelpCenterRouteImport } from './routes/help-center'
+import { Route as GoRouteImport } from './routes/go'
 import { Route as FaqRouteImport } from './routes/faq'
 import { Route as DownloadRouteImport } from './routes/download'
 import { Route as ContactRouteImport } from './routes/contact'
@@ -58,6 +59,11 @@ const MobileAppRoute = MobileAppRouteImport.update({
 const HelpCenterRoute = HelpCenterRouteImport.update({
   id: '/help-center',
   path: '/help-center',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const GoRoute = GoRouteImport.update({
+  id: '/go',
+  path: '/go',
   getParentRoute: () => rootRouteImport,
 } as any)
 const FaqRoute = FaqRouteImport.update({
@@ -110,6 +116,7 @@ export interface FileRoutesByFullPath {
   '/contact': typeof ContactRoute
   '/download': typeof DownloadRoute
   '/faq': typeof FaqRoute
+  '/go': typeof GoRoute
   '/help-center': typeof HelpCenterRoute
   '/mobile-app': typeof MobileAppRoute
   '/pricing': typeof PricingRoute
@@ -127,6 +134,7 @@ export interface FileRoutesByTo {
   '/contact': typeof ContactRoute
   '/download': typeof DownloadRoute
   '/faq': typeof FaqRoute
+  '/go': typeof GoRoute
   '/help-center': typeof HelpCenterRoute
   '/mobile-app': typeof MobileAppRoute
   '/pricing': typeof PricingRoute
@@ -145,6 +153,7 @@ export interface FileRoutesById {
   '/contact': typeof ContactRoute
   '/download': typeof DownloadRoute
   '/faq': typeof FaqRoute
+  '/go': typeof GoRoute
   '/help-center': typeof HelpCenterRoute
   '/mobile-app': typeof MobileAppRoute
   '/pricing': typeof PricingRoute
@@ -164,6 +173,7 @@ export interface FileRouteTypes {
     | '/contact'
     | '/download'
     | '/faq'
+    | '/go'
     | '/help-center'
     | '/mobile-app'
     | '/pricing'
@@ -181,6 +191,7 @@ export interface FileRouteTypes {
     | '/contact'
     | '/download'
     | '/faq'
+    | '/go'
     | '/help-center'
     | '/mobile-app'
     | '/pricing'
@@ -198,6 +209,7 @@ export interface FileRouteTypes {
     | '/contact'
     | '/download'
     | '/faq'
+    | '/go'
     | '/help-center'
     | '/mobile-app'
     | '/pricing'
@@ -216,6 +228,7 @@ export interface RootRouteChildren {
   ContactRoute: typeof ContactRoute
   DownloadRoute: typeof DownloadRoute
   FaqRoute: typeof FaqRoute
+  GoRoute: typeof GoRoute
   HelpCenterRoute: typeof HelpCenterRoute
   MobileAppRoute: typeof MobileAppRoute
   PricingRoute: typeof PricingRoute
@@ -274,6 +287,13 @@ declare module '@tanstack/react-router' {
       path: '/help-center'
       fullPath: '/help-center'
       preLoaderRoute: typeof HelpCenterRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/go': {
+      id: '/go'
+      path: '/go'
+      fullPath: '/go'
+      preLoaderRoute: typeof GoRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/faq': {
@@ -344,6 +364,7 @@ const rootRouteChildren: RootRouteChildren = {
   ContactRoute: ContactRoute,
   DownloadRoute: DownloadRoute,
   FaqRoute: FaqRoute,
+  GoRoute: GoRoute,
   HelpCenterRoute: HelpCenterRoute,
   MobileAppRoute: MobileAppRoute,
   PricingRoute: PricingRoute,
