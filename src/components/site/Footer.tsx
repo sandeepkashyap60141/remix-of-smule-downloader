@@ -20,7 +20,7 @@ const cols: { title: string; links: FooterLink[] }[] = [
     title: "COMPANY",
     links: [
       { to: "/about", label: "About" },
-      { to: "/pricing", label: "Pricing" },
+      
       { to: "/reviews", label: "Reviews" },
       { to: "/changelog", label: "Changelog" },
       { to: "/contact", label: "Contact" },
