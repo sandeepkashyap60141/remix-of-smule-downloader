@@ -44,7 +44,7 @@ const STEPS = [
   { icon: Sparkles, label: "Resolving CDN stream", detail: "Grabbing twitter:player:stream…" },
 ] as const;
 
-const STEP_MS = 900;
+const STEP_MS = 2500;
 
 export function Downloader({ compact = false }: { compact?: boolean }) {
   const resolve = useServerFn(resolveSmule);
