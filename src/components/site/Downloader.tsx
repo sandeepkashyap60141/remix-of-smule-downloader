@@ -389,8 +389,11 @@ export function Downloader({ compact = false }: { compact?: boolean }) {
           countdown={countdown}
           onDownload={startDownload}
           onOpenNewTab={openInNewTab}
+          converting={converting}
+          convertProgress={convertProgress}
         />
       )}
+
 
     </div>
   );
@@ -406,16 +409,21 @@ function DownloaderModal({
   countdown,
   onDownload,
   onOpenNewTab,
+  converting,
+  convertProgress,
 }: {
   onClose: () => void;
   step: number;
   result: Resolved | null;
   err: string;
   countdown: number;
-  onDownload: (mode?: "video" | "audio") => void;
+  onDownload: (mode?: "video" | "audio" | "mp3") => void;
   onOpenNewTab: () => void;
+  converting: boolean;
+  convertProgress: number;
 }) {
   const done = step >= STEPS.length;
+
 
 
   return (
@@ -524,10 +532,11 @@ function DownloaderModal({
                   </p>
                 </div>
 
-                <div className="flex w-full flex-col gap-3 sm:flex-row sm:justify-center">
+                <div className="flex w-full flex-col gap-3 sm:flex-row sm:flex-wrap sm:justify-center">
                   <button
                     onClick={() => onDownload(result.kind)}
-                    className="inline-flex w-full items-center justify-center gap-2 border-2 border-foreground bg-primary px-6 py-3 font-display text-xs uppercase tracking-wider text-primary-foreground shadow-[4px_4px_0_0_var(--foreground)] transition hover:-translate-y-0.5 hover:shadow-[6px_6px_0_0_var(--foreground)] sm:w-auto"
+                    disabled={converting}
+                    className="inline-flex w-full items-center justify-center gap-2 border-2 border-foreground bg-primary px-6 py-3 font-display text-xs uppercase tracking-wider text-primary-foreground shadow-[4px_4px_0_0_var(--foreground)] transition hover:-translate-y-0.5 hover:shadow-[6px_6px_0_0_var(--foreground)] disabled:opacity-50 disabled:hover:translate-y-0 sm:w-auto"
                   >
                     <Download className="h-4 w-4" />
                     {result.kind === "video" ? "DOWNLOAD MP4" : "DOWNLOAD AUDIO"}
@@ -536,13 +545,42 @@ function DownloaderModal({
                   {result.kind === "video" && (
                     <button
                       onClick={() => onDownload("audio")}
-                      className="inline-flex w-full items-center justify-center gap-2 border-2 border-foreground bg-background px-6 py-3 font-display text-xs uppercase tracking-wider text-foreground shadow-[4px_4px_0_0_var(--foreground)] transition hover:-translate-y-0.5 hover:bg-secondary hover:shadow-[6px_6px_0_0_var(--foreground)] sm:w-auto"
+                      disabled={converting}
+                      className="inline-flex w-full items-center justify-center gap-2 border-2 border-foreground bg-background px-6 py-3 font-display text-xs uppercase tracking-wider text-foreground shadow-[4px_4px_0_0_var(--foreground)] transition hover:-translate-y-0.5 hover:bg-secondary hover:shadow-[6px_6px_0_0_var(--foreground)] disabled:opacity-50 disabled:hover:translate-y-0 sm:w-auto"
                     >
                       <Music className="h-4 w-4" />
                       AUDIO ONLY (M4A)
                     </button>
                   )}
+
+                  <button
+                    onClick={() => onDownload("mp3")}
+                    disabled={converting}
+                    className="inline-flex w-full items-center justify-center gap-2 border-2 border-foreground bg-foreground px-6 py-3 font-display text-xs uppercase tracking-wider text-background shadow-[4px_4px_0_0_var(--foreground)] transition hover:-translate-y-0.5 hover:bg-primary hover:text-primary-foreground hover:shadow-[6px_6px_0_0_var(--foreground)] disabled:opacity-50 disabled:hover:translate-y-0 sm:w-auto"
+                  >
+                    {converting ? (
+                      <Loader2 className="h-4 w-4 animate-spin" />
+                    ) : (
+                      <Music className="h-4 w-4" />
+                    )}
+                    {converting ? `CONVERTING ${Math.round(convertProgress * 100)}%` : "DOWNLOAD MP3"}
+                  </button>
                 </div>
+
+                {converting && (
+                  <div className="w-full">
+                    <div className="h-2 w-full border-2 border-foreground bg-background">
+                      <div
+                        className="h-full bg-primary transition-all"
+                        style={{ width: `${Math.round(convertProgress * 100)}%` }}
+                      />
+                    </div>
+                    <p className="mt-2 font-display text-[10px] uppercase tracking-[0.2em] text-foreground/60">
+                      Converting in your browser · no upload
+                    </p>
+                  </div>
+                )}
+
 
                 <button
                   onClick={onOpenNewTab}
