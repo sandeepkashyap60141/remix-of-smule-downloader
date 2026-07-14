@@ -230,7 +230,7 @@ type ResolveResult = {
 };
 
 export const resolveSmule = createServerFn({ method: "POST" })
-  .validator((input: { url: string }) => {
+  .inputValidator((input: { url: string }) => {
     if (!input?.url || typeof input.url !== "string") throw new Error("URL required");
     const u = input.url.trim();
     if (!/^https?:\/\/(www\.)?smule\.com\//i.test(u)) throw new Error("Not a Smule URL");
