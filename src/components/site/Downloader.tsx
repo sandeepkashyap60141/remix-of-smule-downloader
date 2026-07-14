@@ -377,6 +377,7 @@ function DownloaderModal({
   err,
   countdown,
   onDownload,
+  onOpenNewTab,
 }: {
   onClose: () => void;
   step: number;
@@ -384,8 +385,10 @@ function DownloaderModal({
   err: string;
   countdown: number;
   onDownload: (mode?: "video" | "audio") => void;
+  onOpenNewTab: () => void;
 }) {
   const done = step >= STEPS.length;
+
 
   return (
     <div
