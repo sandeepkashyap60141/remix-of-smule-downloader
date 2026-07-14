@@ -360,20 +360,39 @@ function DownloaderModal({
             </ul>
           )}
 
-          {/* Ready — minimal link, no preview */}
+          {/* Ready — preview + download */}
           {done && result && !err && (
-            <div className="mt-4 animate-fade-in border-2 border-foreground bg-background p-5 text-center">
-              <p className="font-display text-[10px] uppercase tracking-[0.25em] text-foreground/60">
-                Your file is ready
-              </p>
-              <p className="mt-1 font-display text-lg uppercase text-primary">
-                {result.kind === "video" ? "MP4 · VIDEO" : "MP3 · AUDIO"}
-              </p>
+            <div className="mt-4 animate-fade-in border-2 border-foreground bg-background p-4 sm:p-5">
+              <div className="flex flex-col gap-4 sm:flex-row sm:items-center">
+                {result.thumbnail ? (
+                  <img
+                    src={result.thumbnail}
+                    alt=""
+                    className="h-40 w-full shrink-0 border-2 border-foreground object-cover sm:h-24 sm:w-24"
+                    loading="lazy"
+                  />
+                ) : (
+                  <div className="grid h-40 w-full shrink-0 place-items-center border-2 border-foreground bg-secondary sm:h-24 sm:w-24">
+                    {result.kind === "video" ? <Video className="h-8 w-8" /> : <Music className="h-8 w-8" />}
+                  </div>
+                )}
+                <div className="min-w-0 flex-1 text-center sm:text-left">
+                  <p className="font-display text-[10px] uppercase tracking-[0.25em] text-foreground/60">
+                    Your file is ready
+                  </p>
+                  <p className="mt-1 line-clamp-2 break-words font-display text-base uppercase leading-snug sm:text-lg">
+                    {result.title}
+                  </p>
+                  <p className="mt-1 font-display text-[10px] uppercase tracking-[0.25em] text-primary">
+                    {result.kind === "video" ? "MP4 · VIDEO" : "MP3 · AUDIO"}
+                  </p>
+                </div>
+              </div>
 
               <button
                 onClick={onDownload}
                 disabled={countdown > 0}
-                className="mt-4 inline-flex items-center gap-2 border-2 border-foreground bg-primary px-6 py-3 font-display text-xs uppercase tracking-wider text-primary-foreground shadow-[4px_4px_0_0_var(--foreground)] transition hover:-translate-y-0.5 hover:shadow-[6px_6px_0_0_var(--foreground)] disabled:opacity-70 disabled:hover:translate-y-0"
+                className="mt-4 inline-flex w-full items-center justify-center gap-2 border-2 border-foreground bg-primary px-6 py-3 font-display text-xs uppercase tracking-wider text-primary-foreground shadow-[4px_4px_0_0_var(--foreground)] transition hover:-translate-y-0.5 hover:shadow-[6px_6px_0_0_var(--foreground)] disabled:opacity-70 disabled:hover:translate-y-0 sm:w-auto"
               >
                 {countdown > 0 ? (
                   <>
