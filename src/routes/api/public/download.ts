@@ -51,34 +51,28 @@ export const Route = createFileRoute("/api/public/download")({
                 accept: "*/*",
                 "accept-language": "en-US,en;q=0.9",
                 referer: "https://www.smule.com/",
+                // Forward Range so browsers can resume/seek
+                ...(request.headers.get("range")
+                  ? { range: request.headers.get("range")! }
+                  : {}),
               },
               redirect: "follow",
             });
             lastStatus = r.status;
             const ct = r.headers.get("content-type") || "";
-            // Reject CF challenge / HTML responses — we want media bytes only.
-            if (r.ok && !/text\/html/i.test(ct)) {
+            if ((r.ok || r.status === 206) && !/text\/html/i.test(ct) && r.body) {
               upstream = r;
               break;
             }
-            // Drain body so the connection can be reused
             try { await r.arrayBuffer(); } catch {}
           } catch (e) {
             console.error("download proxy fetch attempt failed", e);
           }
         }
 
-        if (!upstream) {
+        if (!upstream || !upstream.body) {
           console.error("download proxy: all UAs blocked", lastStatus, to);
           return new Response(`Upstream ${lastStatus || 502}`, { status: 502 });
-        }
-
-        // Buffer the full body — streaming with pass-through content-length
-        // can result in empty files on some edge runtimes.
-        const buf = await upstream.arrayBuffer();
-        if (!buf.byteLength) {
-          console.error("download proxy empty body", to);
-          return new Response("Empty upstream body", { status: 502 });
         }
 
         const ct = upstream.headers.get("content-type") || (kind === "video" ? "video/mp4" : "audio/mp4");
@@ -91,12 +85,21 @@ export const Route = createFileRoute("/api/public/download")({
           "content-disposition",
           `attachment; filename="${filename}"; filename*=UTF-8''${encodeURIComponent(filename)}`,
         );
-        headers.set("content-length", String(buf.byteLength));
+        const cl = upstream.headers.get("content-length");
+        if (cl) headers.set("content-length", cl);
+        const cr = upstream.headers.get("content-range");
+        if (cr) headers.set("content-range", cr);
+        const ar = upstream.headers.get("accept-ranges");
+        headers.set("accept-ranges", ar || "bytes");
         headers.set("cache-control", "no-store");
         headers.set("x-content-type-options", "nosniff");
         headers.set("access-control-allow-origin", "*");
 
-        return new Response(buf, { status: 200, headers });
+        // Stream the body straight through — no buffering. This lets large
+        // videos complete reliably on edge runtimes and gives real browser
+        // progress instead of a stuck "Resume" state.
+        return new Response(upstream.body, { status: upstream.status, headers });
+
 
       },
     },
