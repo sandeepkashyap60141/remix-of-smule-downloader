@@ -451,20 +451,10 @@ function DownloaderModal({
 
               <button
                 onClick={onDownload}
-                disabled={countdown > 0}
-                className="mt-4 inline-flex w-full items-center justify-center gap-2 border-2 border-foreground bg-primary px-6 py-3 font-display text-xs uppercase tracking-wider text-primary-foreground shadow-[4px_4px_0_0_var(--foreground)] transition hover:-translate-y-0.5 hover:shadow-[6px_6px_0_0_var(--foreground)] disabled:opacity-70 disabled:hover:translate-y-0 sm:w-auto"
+                className="mt-4 inline-flex w-full items-center justify-center gap-2 border-2 border-foreground bg-primary px-6 py-3 font-display text-xs uppercase tracking-wider text-primary-foreground shadow-[4px_4px_0_0_var(--foreground)] transition hover:-translate-y-0.5 hover:shadow-[6px_6px_0_0_var(--foreground)] sm:w-auto"
               >
-                {countdown > 0 ? (
-                  <>
-                    <Loader2 className="h-4 w-4 animate-spin" />
-                    OPENING IN {countdown}…
-                  </>
-                ) : (
-                  <>
-                    <Download className="h-4 w-4" />
-                    DOWNLOAD {result.kind === "video" ? "VIDEO" : "AUDIO"}
-                  </>
-                )}
+                <Download className="h-4 w-4" />
+                DOWNLOAD {result.kind === "video" ? "VIDEO" : "AUDIO"}
               </button>
 
               <p className="mt-3 text-xs text-foreground/60">
