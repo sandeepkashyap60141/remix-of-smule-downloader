@@ -1,6 +1,6 @@
 import { createFileRoute } from "@tanstack/react-router";
 import { useEffect, useState } from "react";
-import { Download, ExternalLink, ShieldCheck, Loader2 } from "lucide-react";
+import { Download, ExternalLink, ShieldCheck, Loader2, ArrowRight, Music, Video } from "lucide-react";
 import { LogoMark } from "../components/site/LogoMark";
 
 export const Route = createFileRoute("/go")({
@@ -43,97 +43,139 @@ function GoPage() {
   }, [count, safe, forceUrl]);
 
   const pct = ((START - count) / START) * 100;
+  const circumference = 2 * Math.PI * 54;
+  const dash = (pct / 100) * circumference;
 
   return (
-    <section className="mx-auto flex min-h-[calc(100vh-4rem)] max-w-2xl items-center px-6 py-16">
-      <div className="w-full border-2 border-foreground bg-card shadow-[10px_10px_0_0_var(--foreground)] animate-scale-in">
-        {/* Header */}
-        <div className="flex items-center gap-3 border-b-2 border-foreground bg-primary px-5 py-4 text-primary-foreground">
-          <LogoMark size={40} tone="light" />
-          <div className="min-w-0">
-            <div className="font-display text-[10px] uppercase tracking-[0.25em] opacity-80">
-              Smule Downloader
-            </div>
-            <div className="font-display text-lg uppercase leading-tight">
-              Preparing your file…
-            </div>
+    <section className="mx-auto flex min-h-[calc(100vh-4rem)] max-w-3xl items-center px-4 py-8 sm:px-6 sm:py-16">
+      <div className="w-full">
+        {!safe ? (
+          <div className="border-2 border-foreground bg-card p-6 shadow-[8px_8px_0_0_var(--foreground)]">
+            <p className="font-display text-sm uppercase tracking-wider">
+              No download link provided.
+            </p>
+            <p className="mt-2 text-sm text-foreground/70">
+              Head back and paste a Smule URL to get started.
+            </p>
           </div>
-        </div>
-
-        <div className="p-6">
-          {!safe ? (
-            <div className="border-2 border-foreground bg-background p-4 text-sm">
-              No download link provided. Head back and paste a Smule URL to get started.
-            </div>
-          ) : (
-            <>
-              {/* Big countdown */}
-              <div className="flex flex-col items-center gap-4 border-2 border-foreground bg-background p-6 text-center">
-                <div className="grid h-24 w-24 place-items-center border-2 border-foreground bg-secondary shadow-[4px_4px_0_0_var(--foreground)]">
-                  {redirected ? (
-                    <Loader2 className="h-10 w-10 animate-spin" />
-                  ) : (
-                    <span className="font-display text-5xl leading-none">{count}</span>
-                  )}
+        ) : (
+          <div className="grid gap-4 md:grid-cols-[minmax(0,1fr)_260px]">
+            {/* Main card */}
+            <div className="border-2 border-foreground bg-card shadow-[8px_8px_0_0_var(--foreground)] animate-scale-in">
+              {/* Brand strip */}
+              <div className="flex items-center justify-between border-b-2 border-foreground bg-background px-4 py-3">
+                <div className="flex items-center gap-2">
+                  <LogoMark size={32} tone="dark" />
+                  <span className="font-display text-[10px] uppercase tracking-[0.25em]">
+                    Smule Downloader
+                  </span>
                 </div>
-                <div>
-                  <p className="font-display text-xs uppercase tracking-widest text-foreground/60">
-                    Redirecting to Smule CDN
-                  </p>
-                  <p className="mt-1 font-display text-lg uppercase break-words">
-                    {title || "Your download"}
-                  </p>
-                  <p className="mt-1 font-display text-[10px] uppercase tracking-widest text-primary">
-                    {kind === "video" ? "MP4 · VIDEO" : "MP3 · AUDIO"}
-                  </p>
-                </div>
-
-                {/* Progress bar */}
-                <div className="relative h-3 w-full border-2 border-foreground bg-background">
-                  <div
-                    className="h-full bg-primary transition-all duration-1000 ease-linear"
-                    style={{ width: `${pct}%` }}
-                  />
-                </div>
-
-                <p className="text-xs text-foreground/60">
-                  {redirected
-                    ? "Opening now…"
-                    : `Your download starts in ${count} second${count === 1 ? "" : "s"}.`}
-                </p>
-              </div>
-
-              {/* Actions */}
-              <div className="mt-4 flex flex-wrap items-center gap-2">
-                <a
-                  href={forceUrl}
-                  className="inline-flex items-center gap-2 border-2 border-foreground bg-primary px-5 py-3 font-display text-xs uppercase tracking-wider text-primary-foreground shadow-[4px_4px_0_0_var(--foreground)] transition hover:-translate-y-0.5 hover:shadow-[6px_6px_0_0_var(--foreground)]"
-                >
-                  <Download className="h-4 w-4" />
-                  Force download
-                </a>
-                <a
-                  href={safe}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  className="inline-flex items-center gap-2 border-2 border-foreground bg-background px-4 py-3 font-display text-xs uppercase tracking-wider hover:bg-secondary"
-                >
-                  <ExternalLink className="h-3.5 w-3.5" />
-                  Open CDN link
-                </a>
-                <span className="ml-auto inline-flex items-center gap-2 border-2 border-foreground bg-secondary px-3 py-2 font-display text-[10px] uppercase tracking-widest">
-                  <ShieldCheck className="h-3.5 w-3.5 text-primary" />
-                  Direct from Smule CDN
+                <span className="hidden items-center gap-1.5 border-2 border-foreground bg-secondary px-2 py-1 font-display text-[9px] uppercase tracking-widest sm:inline-flex">
+                  <ShieldCheck className="h-3 w-3 text-primary" />
+                  Direct CDN
                 </span>
               </div>
 
-              <p className="mt-4 text-xs text-foreground/60">
-                We never re-host or transcode. This link is served directly by Smule's own CDN —
-                you're being handed off in {count} second{count === 1 ? "" : "s"}.
+              {/* Countdown ring */}
+              <div className="flex flex-col items-center gap-4 px-4 py-8 text-center sm:px-8">
+                <div className="relative h-32 w-32 sm:h-40 sm:w-40">
+                  <svg viewBox="0 0 120 120" className="h-full w-full -rotate-90">
+                    <circle
+                      cx="60"
+                      cy="60"
+                      r="54"
+                      fill="none"
+                      stroke="currentColor"
+                      strokeWidth="4"
+                      className="text-foreground/15"
+                    />
+                    <circle
+                      cx="60"
+                      cy="60"
+                      r="54"
+                      fill="none"
+                      stroke="currentColor"
+                      strokeWidth="6"
+                      strokeLinecap="square"
+                      className="text-primary transition-[stroke-dashoffset] duration-1000 ease-linear"
+                      strokeDasharray={circumference}
+                      strokeDashoffset={circumference - dash}
+                    />
+                  </svg>
+                  <div className="absolute inset-0 grid place-items-center">
+                    {redirected ? (
+                      <Loader2 className="h-8 w-8 animate-spin" />
+                    ) : (
+                      <div className="flex flex-col items-center">
+                        <span className="font-display text-4xl font-black leading-none sm:text-5xl">
+                          {count}
+                        </span>
+                        <span className="mt-1 font-display text-[9px] uppercase tracking-[0.25em] text-foreground/60">
+                          seconds
+                        </span>
+                      </div>
+                    )}
+                  </div>
+                </div>
+
+                <div className="w-full min-w-0">
+                  <p className="font-display text-[10px] uppercase tracking-[0.25em] text-foreground/60">
+                    {redirected ? "Opening now" : "Handing off to Smule CDN"}
+                  </p>
+                  <p className="mx-auto mt-1 line-clamp-2 max-w-md break-words font-display text-base uppercase leading-snug sm:text-lg">
+                    {title || "Your download"}
+                  </p>
+                  <div className="mt-2 inline-flex items-center gap-1.5 border-2 border-foreground bg-secondary px-2 py-1 font-display text-[9px] uppercase tracking-[0.2em]">
+                    {kind === "video" ? <Video className="h-3 w-3" /> : <Music className="h-3 w-3" />}
+                    {kind === "video" ? "MP4 · Video" : "M4A · Audio"}
+                  </div>
+                </div>
+
+                <a
+                  href={forceUrl}
+                  className="mt-2 inline-flex w-full items-center justify-center gap-2 border-2 border-foreground bg-primary px-5 py-3 font-display text-xs uppercase tracking-wider text-primary-foreground shadow-[4px_4px_0_0_var(--foreground)] transition hover:-translate-y-0.5 hover:shadow-[6px_6px_0_0_var(--foreground)] sm:w-auto"
+                >
+                  <Download className="h-4 w-4" />
+                  Download now
+                  <ArrowRight className="h-4 w-4" />
+                </a>
+              </div>
+            </div>
+
+            {/* Side panel */}
+            <aside className="flex flex-col gap-3">
+              <div className="border-2 border-foreground bg-secondary p-4 shadow-[6px_6px_0_0_var(--foreground)]">
+                <div className="flex items-center gap-2">
+                  <ShieldCheck className="h-4 w-4 text-primary" />
+                  <span className="font-display text-[10px] uppercase tracking-[0.25em]">
+                    Safe & direct
+                  </span>
+                </div>
+                <p className="mt-2 text-xs leading-relaxed text-foreground/70">
+                  This file comes straight from Smule's own CDN. We never
+                  re-host or transcode — you're just being handed off.
+                </p>
+              </div>
+
+              <a
+                href={safe}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="flex items-center justify-between gap-2 border-2 border-foreground bg-background p-3 font-display text-[10px] uppercase tracking-[0.2em] hover:bg-secondary"
+              >
+                <span className="inline-flex items-center gap-2">
+                  <ExternalLink className="h-3.5 w-3.5" />
+                  Open in new tab
+                </span>
+                <ArrowRight className="h-3.5 w-3.5" />
+              </a>
+
+              <p className="text-center font-display text-[10px] uppercase tracking-[0.2em] text-foreground/50">
+                Redirecting in {count}s
               </p>
-            </>
-          )}
-        </div>
+            </aside>
+          </div>
+        )}
       </div>
     </section>
   );
