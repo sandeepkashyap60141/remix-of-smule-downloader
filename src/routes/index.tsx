@@ -420,7 +420,7 @@ function Home() {
         <div className="flex flex-col items-start justify-between gap-6 md:flex-row md:items-end">
           <div>
             <span className="font-display text-xs uppercase tracking-widest text-primary">✦ PICK A MODE</span>
-            <h2 className="mt-3 font-display text-5xl uppercase leading-none md:text-7xl">
+            <h2 className="mt-3 font-display text-4xl uppercase leading-none md:text-5xl">
               ONE TOOL.<br /> THREE WAYS.
             </h2>
           </div>
@@ -458,7 +458,7 @@ function Home() {
         <div className="mx-auto grid max-w-[1280px] gap-12 px-4 py-24 sm:px-6 lg:grid-cols-[1fr_1.2fr] lg:items-start">
           <div>
             <span className="font-display text-xs uppercase tracking-widest text-primary">✦ ABOUT SMULE DOWNLOADER</span>
-            <h2 className="mt-3 font-display text-[2rem] uppercase leading-none break-words sm:text-5xl md:text-6xl">
+            <h2 className="mt-3 font-display text-[1.75rem] uppercase leading-none break-words sm:text-5xl md:text-5xl">
               THE HONEST<br />
               <span className="text-primary">SMULE<br className="sm:hidden" /> DOWNLOADER.</span>
             </h2>
@@ -522,7 +522,7 @@ function Home() {
           </div>
           <div>
             <span className="font-display text-xs uppercase tracking-widest text-primary">✦ FOR THE SINGER IN YOU</span>
-            <h2 className="mt-3 font-display text-5xl uppercase leading-none md:text-7xl">
+            <h2 className="mt-3 font-display text-4xl uppercase leading-none md:text-5xl">
               KEEP THE<br /> TAKE THAT<br /> HIT DIFFERENT.
             </h2>
             <p className="mt-6 max-w-lg text-body">
@@ -557,7 +557,7 @@ function Home() {
       <section className="mx-auto max-w-[1400px] px-4 sm:px-6 py-24">
         <div className="mx-auto max-w-2xl text-center">
           <span className="font-display text-xs uppercase tracking-widest text-primary">✦ WHY SMULE DOWNLOADER</span>
-          <h2 className="mt-3 font-display text-5xl uppercase leading-none md:text-7xl">
+          <h2 className="mt-3 font-display text-4xl uppercase leading-none md:text-5xl">
             BUILT LIKE<br /> A CASSETTE.
           </h2>
           <p className="mt-6 text-body">Chunky. Reliable. Something you keep on the shelf.</p>
@@ -600,7 +600,7 @@ function Home() {
         <div className="mx-auto max-w-[1400px] px-4 sm:px-6 py-24">
           <div className="mx-auto max-w-2xl text-center">
             <span className="font-display text-xs uppercase tracking-widest text-primary">✦ HOW IT WORKS</span>
-            <h2 className="mt-3 font-display text-5xl uppercase leading-none text-background md:text-7xl">
+            <h2 className="mt-3 font-display text-4xl uppercase leading-none text-background md:text-5xl">
               THREE STEPS.<br /> THAT'S IT.
             </h2>
           </div>
@@ -625,7 +625,7 @@ function Home() {
         <div className="grid gap-12 lg:grid-cols-[1.2fr_1fr] lg:items-center">
           <div>
             <span className="font-display text-xs uppercase tracking-widest text-primary">✦ TRENDING THIS WEEK</span>
-            <h2 className="mt-3 font-display text-5xl uppercase leading-none md:text-6xl">
+            <h2 className="mt-3 font-display text-4xl uppercase leading-none md:text-5xl">
               WHAT THE<br /> ROOM IS<br /> SAVING.
             </h2>
             <p className="mt-6 max-w-md text-body">
@@ -673,7 +673,7 @@ function Home() {
         <div className="mx-auto max-w-[1400px] px-4 sm:px-6 py-24">
           <div className="mx-auto max-w-2xl text-center">
             <span className="font-display text-xs uppercase tracking-widest text-primary">✦ EVERY GENRE</span>
-            <h2 className="mt-3 font-display text-5xl uppercase leading-none md:text-7xl">
+            <h2 className="mt-3 font-display text-4xl uppercase leading-none md:text-5xl">
               IF IT'S ON<br /> SMULE, IT'S<br /> ON THE MENU.
             </h2>
             <p className="mt-6 text-body">
@@ -709,7 +709,7 @@ function Home() {
           </div>
           <div>
             <span className="font-display text-xs uppercase tracking-widest text-primary">✦ THE COMMUNITY</span>
-            <h2 className="mt-3 font-display text-5xl uppercase leading-none md:text-6xl">
+            <h2 className="mt-3 font-display text-4xl uppercase leading-none md:text-5xl">
               A LITTLE CORNER<br /> OF THE INTERNET<br /> BUILT FOR VOICES.
             </h2>
             <p className="mt-6 max-w-lg text-body">
@@ -750,7 +750,7 @@ function Home() {
         <div className="mx-auto max-w-[1400px] px-4 sm:px-6 py-24">
           <div className="mx-auto max-w-2xl text-center">
             <span className="font-display text-xs uppercase tracking-widest text-primary">✦ REVIEWS</span>
-            <h2 className="mt-3 font-display text-5xl uppercase leading-none md:text-7xl">
+            <h2 className="mt-3 font-display text-4xl uppercase leading-none md:text-5xl">
               LOVED BY<br /> LOUD SINGERS.
             </h2>
           </div>
@@ -785,7 +785,7 @@ function Home() {
         <div className="mx-auto grid max-w-[1400px] gap-12 px-6 py-24 lg:grid-cols-[1.1fr_1fr] lg:items-center">
           <div>
             <span className="font-display text-xs uppercase tracking-widest text-primary">✦ EVERYWHERE YOU SING</span>
-            <h2 className="mt-3 font-display text-5xl uppercase leading-none md:text-6xl">
+            <h2 className="mt-3 font-display text-4xl uppercase leading-none md:text-5xl">
               BROWSER.<br /> MOBILE.<br /> DESKTOP.
             </h2>
             <p className="mt-6 max-w-md text-body">
@@ -827,7 +827,7 @@ function Home() {
             <div className="mb-4 inline-flex items-center gap-2 border-2 border-foreground bg-primary px-3 py-1 font-display text-[10px] uppercase tracking-widest text-primary-foreground shadow-[3px_3px_0_0_var(--foreground)]">
               <Sparkles className="h-3 w-3" /> New · Chrome extension v1.1
             </div>
-            <h2 className="font-display text-5xl uppercase leading-[0.95] md:text-7xl">
+            <h2 className="font-display text-4xl uppercase leading-[0.95] md:text-5xl">
               THE EXTENSION,<br />
               <span className="relative inline-block">
                 <span className="relative z-10 text-primary">SUPERCHARGED.</span>
@@ -882,7 +882,7 @@ function Home() {
       <section className="mx-auto max-w-[1400px] px-4 sm:px-6 py-24">
         <div className="mx-auto max-w-3xl text-center">
           <p className="eyebrow">✦ SAFETY FIRST</p>
-          <h2 className="mt-4 font-display text-5xl uppercase leading-[0.95] md:text-7xl">
+          <h2 className="mt-4 font-display text-4xl uppercase leading-[0.95] md:text-5xl">
             NO DIRECT<br />
             <span className="relative inline-block">
               <span className="relative z-10 text-primary">DOWNLOAD LINKS.</span>
@@ -955,7 +955,7 @@ function Home() {
         <div className="mx-auto max-w-[1400px] px-4 sm:px-6 py-24">
           <div className="mx-auto max-w-2xl text-center">
             <span className="font-display text-xs uppercase tracking-widest text-primary">✦ TRY THE FULL TOOL</span>
-            <h2 className="mt-3 font-display text-5xl uppercase leading-none text-background md:text-7xl">
+            <h2 className="mt-3 font-display text-4xl uppercase leading-none text-background md:text-5xl">
               PREVIEW BEFORE<br /> YOU SAVE.
             </h2>
             <p className="mt-6 text-background/70">
@@ -972,7 +972,7 @@ function Home() {
       <section className="mx-auto max-w-4xl px-4 sm:px-6 py-24">
         <div className="text-center">
           <span className="font-display text-xs uppercase tracking-widest text-primary">✦ FAQ</span>
-          <h2 className="mt-3 font-display text-5xl uppercase leading-none md:text-7xl">
+          <h2 className="mt-3 font-display text-4xl uppercase leading-none md:text-5xl">
             QUICK<br /> ANSWERS.
           </h2>
         </div>
@@ -1002,7 +1002,7 @@ function Home() {
         <div className="relative border-2 border-foreground bg-primary p-10 text-primary-foreground shadow-[10px_10px_0_0_var(--foreground)] md:p-16">
           <div className="grid gap-8 md:grid-cols-[2fr_1fr] md:items-center">
             <div>
-              <h2 className="font-display text-4xl uppercase leading-none md:text-6xl">
+              <h2 className="font-display text-4xl uppercase leading-none md:text-5xl">
                 READY TO<br /> GRAB IT?
               </h2>
               <p className="mt-6 max-w-lg text-primary-foreground/90">
@@ -1027,7 +1027,7 @@ function Home() {
           <div className="flex flex-col gap-3 border-b-2 border-dashed border-foreground pb-6 md:flex-row md:items-end md:justify-between">
             <div>
               <span className="font-display text-xs uppercase tracking-widest text-primary">✦ PEOPLE ALSO SEARCH FOR</span>
-              <h2 className="mt-3 font-display text-3xl uppercase leading-none md:text-5xl">
+              <h2 className="mt-3 font-display text-2xl uppercase leading-none md:text-4xl">
                 RELATED SEARCHES
               </h2>
             </div>
