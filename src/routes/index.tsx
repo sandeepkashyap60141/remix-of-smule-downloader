@@ -719,9 +719,10 @@ function Home() {
             </p>
             <div className="mt-8 grid grid-cols-3 gap-4">
               {[
-                { n: "143K", l: "Singers" },
-                { n: "2.1M", l: "Songs saved" },
-                { n: "89", l: "Countries" },
+                { n: "2.4K+", l: "Singers" },
+                { n: "12K+", l: "Songs saved" },
+                { n: "49+", l: "Countries" },
+
               ].map((s) => (
                 <div key={s.l} className="border-2 border-foreground bg-card p-4 text-center shadow-[3px_3px_0_0_var(--foreground)]">
                   <div className="font-display text-3xl uppercase">{s.n}</div>
@@ -736,10 +737,11 @@ function Home() {
       {/* COUNTERS */}
       <section className="mx-auto max-w-[1400px] px-4 sm:px-6 pb-24">
         <div className="grid grid-cols-2 gap-4 border-2 border-foreground bg-secondary p-5 shadow-[6px_6px_0_0_var(--foreground)] sm:gap-8 sm:p-8 md:grid-cols-4 md:gap-10 md:p-10 md:shadow-[8px_8px_0_0_var(--foreground)]">
-          <Counter value={2100000} suffix="+" label="Songs saved" />
-          <Counter value={143000} suffix="+" label="Happy singers" />
-          <Counter value={98} suffix="%" label="Satisfaction rate" />
-          <Counter value={12} label="Formats supported" />
+          <Counter value={12000} suffix="+" label="Songs saved" />
+          <Counter value={2400} suffix="+" label="Happy singers" />
+          <Counter value={49} suffix="+" label="Countries" />
+          <Counter value={8} label="Formats supported" />
+
         </div>
       </section>
 
