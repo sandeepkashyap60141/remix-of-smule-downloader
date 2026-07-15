@@ -817,7 +817,65 @@ function Home() {
         </div>
       </section>
 
+      {/* CHROME EXTENSION FEATURES — v1.1 highlights */}
+      <section className="border-b-2 border-foreground bg-background">
+        <div className="mx-auto max-w-[1400px] px-4 sm:px-6 py-24">
+          <div className="mx-auto max-w-3xl text-center">
+            <div className="mb-4 inline-flex items-center gap-2 border-2 border-foreground bg-primary px-3 py-1 font-display text-[10px] uppercase tracking-widest text-primary-foreground shadow-[3px_3px_0_0_var(--foreground)]">
+              <Sparkles className="h-3 w-3" /> New · Chrome extension v1.1
+            </div>
+            <h2 className="font-display text-5xl uppercase leading-[0.95] md:text-7xl">
+              THE EXTENSION,<br />
+              <span className="relative inline-block">
+                <span className="relative z-10 text-primary">SUPERCHARGED.</span>
+                <span aria-hidden className="absolute inset-x-0 bottom-1 z-0 h-3 bg-secondary" />
+              </span>
+            </h2>
+            <p className="text-body mx-auto mt-6 max-w-2xl text-base md:text-lg">
+              Live detection dots, bulk playlist scraping, one-click grab — the Chrome extension now does
+              what the web can't. Everything runs locally in your browser. Zero tracking.
+            </p>
+            <span className="heading-accent mx-auto mt-8 block" />
+          </div>
+
+          <div className="mt-14 grid gap-5 md:grid-cols-3">
+            {[
+              { I: Radar, t: "LIVE DETECTION DOTS", d: "Green pulse the second Smule loads audio or video. No refresh, no guessing." },
+              { I: ListMusic, t: "PLAYLIST BULK GRAB", d: "Open any /playlist/ URL — auto-scrolls and collects every performance with thumbnails." },
+              { I: Video, t: "VIDEO CDN CAPTURE", d: "Uses chrome.webRequest to grab MP4 URLs that dynamic-load — impossible from the web." },
+              { I: MousePointerClick, t: "ONE-CLICK GRAB", d: "Each playlist row has a Grab button that opens the performance and captures its media." },
+              { I: Copy, t: "COPY CDN LINK", d: "Tap Copy next to any detected URL — perfect for scripts, wget, or download managers." },
+              { I: Shield, t: "ZERO TRACKING", d: "No analytics, no accounts, no server calls. Manifest V3, source available." },
+            ].map(({ I, t, d }) => (
+              <div key={t} className="group border-2 border-foreground bg-card p-6 shadow-[4px_4px_0_0_var(--foreground)] transition hover:-translate-y-1 hover:shadow-[6px_6px_0_0_var(--primary)]">
+                <div className="mb-4 inline-grid h-11 w-11 place-items-center border-2 border-foreground bg-primary text-primary-foreground">
+                  <I className="h-5 w-5" />
+                </div>
+                <h3 className="font-display text-lg uppercase leading-tight">{t}</h3>
+                <p className="mt-2 text-sm text-foreground/70">{d}</p>
+              </div>
+            ))}
+          </div>
+
+          <div className="mt-12 flex flex-wrap items-center justify-center gap-4">
+            <Link
+              to="/browser-extension"
+              className="inline-flex items-center gap-2 border-2 border-foreground bg-primary px-7 py-4 font-display text-xs uppercase tracking-wider text-primary-foreground shadow-[4px_4px_0_0_var(--foreground)] transition hover:-translate-y-0.5 hover:shadow-[6px_6px_0_0_var(--foreground)]"
+            >
+              <Download className="h-4 w-4" /> GET EXTENSION v1.1
+            </Link>
+            <Link
+              to="/browser-extension"
+              className="inline-flex items-center gap-2 font-display text-xs uppercase tracking-widest text-foreground/70 underline underline-offset-4 hover:text-primary"
+            >
+              See all features <ArrowRight className="h-3 w-3" />
+            </Link>
+          </div>
+        </div>
+      </section>
+
       {/* SAFETY & TRUST — how we handle files, no misleading claims */}
+
       <section className="mx-auto max-w-[1400px] px-4 sm:px-6 py-24">
         <div className="mx-auto max-w-3xl text-center">
           <p className="eyebrow">✦ SAFETY FIRST</p>
