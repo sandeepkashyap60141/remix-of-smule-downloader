@@ -108,11 +108,11 @@ export function Header() {
                     to={n.to}
                     hash={n.hash}
                     onClick={() => setOpen(false)}
-                    className="flex items-center justify-between gap-4 py-4 font-display text-2xl uppercase tracking-tight transition hover:text-primary"
+                    className="flex items-center justify-between gap-4 py-3 font-display text-base uppercase tracking-tight transition hover:text-primary"
                     activeProps={{ className: "text-primary" }}
                   >
-                    <span className="flex items-center gap-3"><n.Icon className="h-5 w-5" />{n.label}</span>
-                    <ArrowRight className="h-5 w-5" />
+                    <span className="flex items-center gap-3"><n.Icon className="h-4 w-4" />{n.label}</span>
+                    <ArrowRight className="h-4 w-4" />
                   </Link>
                 </li>
               ))}
