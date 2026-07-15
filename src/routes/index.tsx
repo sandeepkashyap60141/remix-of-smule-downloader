@@ -4,8 +4,10 @@ import {
   Zap, Shield, Music, Video, Download, ArrowRight, Star, Check,
   Sparkles, Globe, Chrome, Smartphone, Plus, Minus, Link2, Loader2,
   Play, Heart, Headphones, Radio, Mic2, Clock, Users, TrendingUp,
-  ListMusic, Radar, MousePointerClick, Copy,
+  ListMusic, Radar, MousePointerClick, Copy, BookOpen, Calendar,
 } from "lucide-react";
+
+import { posts } from "../lib/blog-posts";
 
 import { Downloader } from "../components/site/Downloader";
 
@@ -1021,8 +1023,71 @@ function Home() {
         </div>
       </section>
 
+      {/* Blog / From the blog */}
+      <section className="border-y-2 border-foreground bg-secondary">
+        <div className="mx-auto max-w-[1400px] px-4 sm:px-6 py-24">
+          <div className="mb-10 flex flex-col gap-4 md:flex-row md:items-end md:justify-between">
+            <div>
+              <span className="font-display text-xs uppercase tracking-widest text-primary">✦ FROM THE BLOG</span>
+              <h2 className="mt-3 font-display text-3xl uppercase leading-none md:text-5xl">
+                GUIDES, TIPS<br className="hidden md:block" /> &amp; TUTORIALS
+              </h2>
+              <p className="mt-4 max-w-lg text-sm text-body-muted md:text-base">
+                Deep dives on downloading, archiving, and getting the best out of every Smule performance — written for real singers.
+              </p>
+            </div>
+            <Link
+              to="/blog"
+              className="group inline-flex w-fit items-center gap-2 border-2 border-foreground bg-background px-5 py-3 font-display text-xs uppercase tracking-wider shadow-[4px_4px_0_0_var(--foreground)] transition hover:-translate-y-0.5 hover:shadow-[6px_6px_0_0_var(--foreground)]"
+            >
+              <BookOpen className="h-4 w-4" />
+              All articles
+              <ArrowRight className="h-4 w-4 transition-transform group-hover:translate-x-1" />
+            </Link>
+          </div>
+
+          <div className="grid gap-6 md:grid-cols-2 lg:grid-cols-3">
+            {posts.slice(0, 3).map((p, i) => (
+              <Link
+                key={p.slug}
+                to="/blog/$slug"
+                params={{ slug: p.slug }}
+                className={`group flex flex-col border-2 border-foreground bg-card shadow-[5px_5px_0_0_var(--foreground)] transition hover:-translate-y-1 hover:shadow-[8px_8px_0_0_var(--foreground)] ${i === 0 ? "md:col-span-2 lg:col-span-1" : ""}`}
+              >
+                <div className="relative overflow-hidden border-b-2 border-foreground">
+                  <img
+                    src={p.cover}
+                    alt={p.title}
+                    width={1280}
+                    height={720}
+                    loading="lazy"
+                    className="aspect-video w-full object-cover transition-transform duration-500 group-hover:scale-105"
+                  />
+                  <span className="absolute left-3 top-3 border-2 border-foreground bg-primary px-2 py-1 font-display text-[10px] uppercase tracking-widest text-primary-foreground shadow-[2px_2px_0_0_var(--foreground)]">
+                    {p.category}
+                  </span>
+                </div>
+                <div className="flex flex-1 flex-col p-5">
+                  <div className="mb-2 flex items-center gap-3 font-display text-[10px] uppercase tracking-widest text-body-muted">
+                    <span className="inline-flex items-center gap-1"><Calendar className="h-3 w-3" />{p.dateLabel}</span>
+                    <span>·</span>
+                    <span className="inline-flex items-center gap-1"><Clock className="h-3 w-3" />{p.readTime}</span>
+                  </div>
+                  <h3 className="font-display text-lg uppercase leading-tight">{p.title}</h3>
+                  <p className="mt-2 line-clamp-3 text-sm text-body-muted">{p.excerpt}</p>
+                  <span className="mt-4 inline-flex items-center gap-1.5 font-display text-[11px] uppercase tracking-widest text-primary">
+                    Read guide <ArrowRight className="h-3.5 w-3.5 transition-transform group-hover:translate-x-1" />
+                  </span>
+                </div>
+              </Link>
+            ))}
+          </div>
+        </div>
+      </section>
+
       {/* People also search for */}
       <section className="mx-auto max-w-[1400px] px-4 sm:px-6 pb-24">
+
         <div className="border-2 border-foreground bg-card p-6 shadow-[6px_6px_0_0_var(--foreground)] md:p-10">
           <div className="flex flex-col gap-3 border-b-2 border-dashed border-foreground pb-6 md:flex-row md:items-end md:justify-between">
             <div>
