@@ -4,8 +4,10 @@ import {
   Zap, Shield, Music, Video, Download, ArrowRight, Star, Check,
   Sparkles, Globe, Chrome, Smartphone, Plus, Minus, Link2, Loader2,
   Play, Heart, Headphones, Radio, Mic2, Clock, Users, TrendingUp,
-  ListMusic, Radar, MousePointerClick, Copy,
+  ListMusic, Radar, MousePointerClick, Copy, BookOpen, Calendar,
 } from "lucide-react";
+
+import { posts } from "../lib/blog-posts";
 
 import { Downloader } from "../components/site/Downloader";
 
