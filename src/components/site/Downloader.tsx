@@ -61,6 +61,7 @@ export function Downloader({ compact = false }: { compact?: boolean }) {
   const [modalErr, setModalErr] = useState("");
   const [result, setResult] = useState<Resolved | null>(null);
   const [countdown, setCountdown] = useState(0);
+  const [submitting, setSubmitting] = useState(false);
   const timerRef = useRef<ReturnType<typeof setInterval> | null>(null);
 
 
@@ -89,17 +90,30 @@ export function Downloader({ compact = false }: { compact?: boolean }) {
   const submit = async (e: React.FormEvent) => {
     e.preventDefault();
     setInlineErr("");
+    if (submitting || open) return;
     if (!isSmuleUrl(url)) {
       setInlineErr("That's not a valid Smule URL. Try smule.com/recording/…");
       return;
     }
 
-    // Open modal + reset
-    setOpen(true);
-    setStep(0);
+    // Show a brief loading state on the button before opening the modal —
+    // feels more deliberate than an instant popup.
+    setSubmitting(true);
+    const currentUrl = url.trim();
+
+    // Kick off the network request in parallel with the button-loading delay
+    const fetchPromise = resolve({ data: { url: currentUrl } }) as Promise<Resolved>;
+    const preDelay = new Promise<void>((r) => setTimeout(r, 2200));
+
+    await preDelay;
+
+    // Fully reset any previous run before opening
     setResult(null);
     setModalErr("");
+    setStep(0);
     setCountdown(0);
+    setOpen(true);
+    setSubmitting(false);
 
     // Advance steps on a timer regardless of fetch speed (nice UX)
     const stepPromise = new Promise<void>((res) => {
@@ -114,8 +128,6 @@ export function Downloader({ compact = false }: { compact?: boolean }) {
       }, STEP_MS);
     });
 
-    const fetchPromise = resolve({ data: { url: url.trim() } }) as Promise<Resolved>;
-
     try {
       const [r] = await Promise.all([fetchPromise, stepPromise]);
       setResult(r);
@@ -123,13 +135,13 @@ export function Downloader({ compact = false }: { compact?: boolean }) {
         [
           {
             id: crypto.randomUUID(),
-            url: url.trim(),
+            url: currentUrl,
             title: r.title,
             thumbnail: r.thumbnail,
             kind: r.kind,
             savedAt: Date.now(),
           },
-          ...history.filter((h) => h.url !== url.trim()),
+          ...history.filter((h) => h.url !== currentUrl),
         ].slice(0, 20),
       );
     } catch (err) {
@@ -438,10 +450,20 @@ export function Downloader({ compact = false }: { compact?: boolean }) {
           </div>
           <button
             type="submit"
-            className="inline-flex items-center justify-center gap-2 border-2 border-foreground bg-primary px-6 py-4 font-display text-xs uppercase tracking-wider text-primary-foreground shadow-[4px_4px_0_0_var(--foreground)] transition hover:-translate-y-0.5 hover:shadow-[6px_6px_0_0_var(--foreground)]"
+            disabled={submitting}
+            className="inline-flex items-center justify-center gap-2 border-2 border-foreground bg-primary px-6 py-4 font-display text-xs uppercase tracking-wider text-primary-foreground shadow-[4px_4px_0_0_var(--foreground)] transition hover:-translate-y-0.5 hover:shadow-[6px_6px_0_0_var(--foreground)] disabled:cursor-not-allowed disabled:opacity-80 disabled:hover:translate-y-0 disabled:hover:shadow-[4px_4px_0_0_var(--foreground)]"
           >
-            <Download className="h-4 w-4" />
-            GET IT
+            {submitting ? (
+              <>
+                <Loader2 className="h-4 w-4 animate-spin" />
+                PREPARING…
+              </>
+            ) : (
+              <>
+                <Download className="h-4 w-4" />
+                GET IT
+              </>
+            )}
           </button>
         </form>
 
