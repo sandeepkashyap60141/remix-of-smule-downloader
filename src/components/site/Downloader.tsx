@@ -450,10 +450,20 @@ export function Downloader({ compact = false }: { compact?: boolean }) {
           </div>
           <button
             type="submit"
-            className="inline-flex items-center justify-center gap-2 border-2 border-foreground bg-primary px-6 py-4 font-display text-xs uppercase tracking-wider text-primary-foreground shadow-[4px_4px_0_0_var(--foreground)] transition hover:-translate-y-0.5 hover:shadow-[6px_6px_0_0_var(--foreground)]"
+            disabled={submitting}
+            className="inline-flex items-center justify-center gap-2 border-2 border-foreground bg-primary px-6 py-4 font-display text-xs uppercase tracking-wider text-primary-foreground shadow-[4px_4px_0_0_var(--foreground)] transition hover:-translate-y-0.5 hover:shadow-[6px_6px_0_0_var(--foreground)] disabled:cursor-not-allowed disabled:opacity-80 disabled:hover:translate-y-0 disabled:hover:shadow-[4px_4px_0_0_var(--foreground)]"
           >
-            <Download className="h-4 w-4" />
-            GET IT
+            {submitting ? (
+              <>
+                <Loader2 className="h-4 w-4 animate-spin" />
+                PREPARING…
+              </>
+            ) : (
+              <>
+                <Download className="h-4 w-4" />
+                GET IT
+              </>
+            )}
           </button>
         </form>
 
