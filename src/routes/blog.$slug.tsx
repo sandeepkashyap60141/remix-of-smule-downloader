@@ -107,7 +107,8 @@ function NotFound() {
 }
 
 function BlogArticle() {
-  const { post } = Route.useLoaderData();
+  const { post: loaded } = Route.useLoaderData() as { post: import("../lib/blog-posts").BlogPost };
+  const post = loaded;
   const related = posts.filter((p) => p.slug !== post.slug).slice(0, 3);
   const [tocOpen, setTocOpen] = useState(false);
 
