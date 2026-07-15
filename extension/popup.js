@@ -206,16 +206,35 @@ function tileRow(item, actionLabel = "Grab", isPlaylistTile = false) {
   const wrap = document.createElement("div");
   wrap.style.cssText = "display:flex;flex-direction:column;gap:4px;";
   const act = document.createElement("button");
-  act.textContent = actionLabel;
   act.className = "tiny";
-  act.onclick = isPlaylistTile
-    ? () => send({ type: "OPEN_TAB", url: item.url, active: true })
-    : () => send({ type: "QUEUE_ADD", items: [item] }).then(() => { act.textContent = "✓ Queued"; refreshQueue(); });
-  const open = document.createElement("button");
-  open.textContent = "Open";
-  open.className = "ghost tiny";
-  open.onclick = () => send({ type: "OPEN_TAB", url: item.url, active: false });
-  wrap.append(act, open);
+  if (isPlaylistTile) {
+    // Playlist-of-playlists tile → just open it
+    act.textContent = "Open";
+    act.onclick = () => send({ type: "OPEN_TAB", url: item.url, active: true });
+    wrap.append(act);
+  } else {
+    // Recording tile → primary = Download (queue + run), secondary = Open
+    act.textContent = "⬇ Download";
+    act.onclick = async () => {
+      act.disabled = true;
+      act.textContent = "Downloading…";
+      await send({ type: "QUEUE_ADD", items: [item] });
+      await send({ type: "QUEUE_RUN" });
+      refreshQueue();
+      setTimeout(() => { act.textContent = "✓ Started"; }, 300);
+    };
+    const queueBtn = document.createElement("button");
+    queueBtn.textContent = "+ Queue";
+    queueBtn.className = "ghost tiny";
+    queueBtn.onclick = () => send({ type: "QUEUE_ADD", items: [item] })
+      .then(() => { queueBtn.textContent = "✓ Queued"; refreshQueue(); });
+    const open = document.createElement("button");
+    open.textContent = "Open";
+    open.className = "ghost tiny";
+    open.onclick = () => send({ type: "OPEN_TAB", url: item.url, active: false });
+    wrap.append(act, queueBtn, open);
+  }
+
 
   row.append(thumb, meta, wrap);
   return row;
