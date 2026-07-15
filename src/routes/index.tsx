@@ -719,9 +719,10 @@ function Home() {
             </p>
             <div className="mt-8 grid grid-cols-3 gap-4">
               {[
-                { n: "143K", l: "Singers" },
-                { n: "2.1M", l: "Songs saved" },
-                { n: "89", l: "Countries" },
+                { n: "2.4K+", l: "Singers" },
+                { n: "12K+", l: "Songs saved" },
+                { n: "49+", l: "Countries" },
+
               ].map((s) => (
                 <div key={s.l} className="border-2 border-foreground bg-card p-4 text-center shadow-[3px_3px_0_0_var(--foreground)]">
                   <div className="font-display text-3xl uppercase">{s.n}</div>
