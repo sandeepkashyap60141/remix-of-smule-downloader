@@ -673,8 +673,8 @@ function DownloaderModal({
                 </div>
               </div>
 
-              {/* Format grid */}
-              <div className="mt-4 grid gap-3 sm:grid-cols-2">
+              {/* Format grid — single CDN button for audio, dual for video */}
+              <div className={`mt-4 grid gap-3 ${result.kind === "video" ? "sm:grid-cols-2" : ""}`}>
                 <button
                   onClick={() => onDownload(result.kind)}
                   className="group flex items-center gap-3 border-2 border-foreground bg-primary p-4 text-left text-primary-foreground shadow-[4px_4px_0_0_var(--foreground)] transition hover:-translate-y-0.5 hover:shadow-[6px_6px_0_0_var(--foreground)]"
@@ -684,10 +684,10 @@ function DownloaderModal({
                   </div>
                   <div className="min-w-0 flex-1">
                     <div className="font-display text-xs uppercase tracking-wider">
-                      {result.kind === "video" ? "MP4 Video" : "M4A Audio"}
+                      {result.kind === "video" ? "MP4 Video" : "Download Audio · CDN"}
                     </div>
                     <div className="text-[10px] uppercase tracking-widest opacity-80">
-                      Original · fastest
+                      {result.kind === "video" ? "Original · fastest" : "Direct M4A · original quality"}
                     </div>
                   </div>
                 </button>
