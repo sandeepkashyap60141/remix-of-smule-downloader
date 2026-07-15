@@ -4,65 +4,248 @@
     <meta charset="utf-8" />
     <title>Smule Downloader</title>
     <style>
-      :root { color-scheme: light; }
+      :root {
+        color-scheme: light;
+        --cream: #FAF5EC;
+        --card: #FFFDF6;
+        --ink: #1a1a1a;
+        --ink-2: #3a3128;
+        --muted: #6b6459;
+        --orange: #E85D3F;
+        --orange-2: #d55031;
+        --lemon: #F4C948;
+        --green: #4CAF50;
+        --border: #1a1a1a;
+      }
+      * { box-sizing: border-box; }
       body {
-        width: 360px;
+        width: 380px;
         margin: 0;
         font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
-        background: #FAF5EC;
-        color: #1a1a1a;
+        background: var(--cream);
+        color: var(--ink);
       }
+      /* HEADER */
       header {
-        padding: 14px 16px;
-        background: #1a1a1a;
-        color: #FAF5EC;
-        border-bottom: 3px solid #E85D3F;
+        position: relative;
+        padding: 14px 16px 12px;
+        background: var(--ink);
+        color: var(--cream);
+        border-bottom: 3px solid var(--orange);
+        overflow: hidden;
       }
-      h1 { margin: 0; font-size: 14px; letter-spacing: 0.12em; text-transform: uppercase; }
-      .sub { margin-top: 4px; font-size: 11px; opacity: 0.7; }
-      main { padding: 12px 16px 16px; }
-      .section { margin-top: 12px; }
-      .label { font-size: 10px; font-weight: 700; letter-spacing: 0.15em; text-transform: uppercase; color: #666; margin-bottom: 6px; }
+      header::before {
+        content:""; position:absolute; inset:0; opacity:.08; pointer-events:none;
+        background-image: repeating-linear-gradient(45deg, transparent 0 10px, var(--cream) 10px 11px);
+      }
+      .brand { display:flex; align-items:center; gap:10px; position:relative; }
+      .mark {
+        width:30px; height:30px; background:var(--orange); border:2px solid var(--cream);
+        display:grid; place-items:center; box-shadow:2px 2px 0 0 var(--cream);
+      }
+      .mark svg { width:16px; height:16px; }
+      .brand-text h1 { margin:0; font-size:13px; letter-spacing:0.18em; text-transform:uppercase; font-weight:900; }
+      .brand-text .tag { font-size:9px; opacity:0.7; letter-spacing:0.2em; text-transform:uppercase; }
+      .page-title {
+        margin-top:10px; font-size:11px; opacity:0.85; line-height:1.35;
+        white-space:nowrap; overflow:hidden; text-overflow:ellipsis;
+        position:relative;
+      }
+
+      /* STATUS STRIP */
+      .status {
+        display:grid; grid-template-columns: 1fr 1fr; gap:0;
+        border-bottom:2px solid var(--border); background: var(--card);
+      }
+      .stat {
+        display:flex; align-items:center; gap:8px;
+        padding:10px 14px; font-size:10px; text-transform:uppercase;
+        letter-spacing:0.15em; font-weight:800;
+      }
+      .stat + .stat { border-left:2px solid var(--border); }
+      .dot { width:9px; height:9px; border-radius:50%; background:#ccc; box-shadow:0 0 0 2px var(--card), 0 0 0 3px var(--border); }
+      .dot.on { background: var(--green); animation: pulse 1.6s ease-in-out infinite; }
+      .dot.playlist { background: var(--lemon); }
+      @keyframes pulse { 0%,100% { opacity:1; } 50% { opacity:0.55; } }
+      .stat .count { margin-left:auto; font-size:11px; background:var(--ink); color:var(--cream); padding:2px 6px; border-radius:2px; }
+      .stat .count.hidden { display:none; }
+
+      /* TABS */
+      .tabs { display:flex; background: var(--cream); border-bottom:2px solid var(--border); }
+      .tab {
+        flex:1; padding:10px 12px; text-align:center; font-size:10px;
+        letter-spacing:0.18em; text-transform:uppercase; font-weight:800;
+        cursor:pointer; background:transparent; border:none;
+        color:var(--muted); position:relative;
+      }
+      .tab.active { color:var(--ink); background:var(--card); }
+      .tab.active::after {
+        content:""; position:absolute; left:0; right:0; bottom:-2px; height:3px; background:var(--orange);
+      }
+      .tab + .tab { border-left:2px solid var(--border); }
+      .tab .badge {
+        display:inline-block; margin-left:6px; font-size:9px; padding:1px 5px;
+        background:var(--orange); color:#fff; border-radius:2px; vertical-align:middle;
+      }
+
+      main { padding:12px 14px 14px; }
+      .pane { display:none; }
+      .pane.active { display:block; animation: fade .2s ease; }
+      @keyframes fade { from { opacity:0; transform: translateY(2px); } to { opacity:1; transform:none; } }
+
+      .section { margin-top:10px; }
+      .section:first-child { margin-top:0; }
+      .label {
+        font-size:10px; font-weight:800; letter-spacing:0.18em;
+        text-transform:uppercase; color:var(--muted); margin-bottom:6px;
+        display:flex; align-items:center; gap:6px;
+      }
+      .label .kind-icon { width:12px; height:12px; }
+
       .row {
-        display: flex; gap: 6px; align-items: center;
-        border: 2px solid #1a1a1a;
-        background: #fff;
-        padding: 8px 10px;
-        margin-bottom: 6px;
+        display:grid; grid-template-columns: 1fr auto auto; gap:6px; align-items:center;
+        border:2px solid var(--border); background:var(--card);
+        padding:8px 10px; margin-bottom:6px;
+        box-shadow: 3px 3px 0 0 var(--border);
+        transition: transform .1s ease, box-shadow .1s ease;
       }
+      .row:hover { transform: translate(-1px,-1px); box-shadow: 4px 4px 0 0 var(--border); }
       .url {
-        flex: 1; font-size: 11px; overflow: hidden; text-overflow: ellipsis;
-        white-space: nowrap; direction: rtl; text-align: left;
+        font-size:10px; overflow:hidden; text-overflow:ellipsis;
+        white-space:nowrap; direction:rtl; text-align:left; font-family: ui-monospace, monospace;
       }
       button {
-        border: 2px solid #1a1a1a; background: #E85D3F; color: #fff;
-        font-size: 11px; font-weight: 700; text-transform: uppercase; letter-spacing: 0.1em;
-        padding: 6px 10px; cursor: pointer;
+        border:2px solid var(--border); background:var(--orange); color:#fff;
+        font-size:10px; font-weight:800; text-transform:uppercase; letter-spacing:0.12em;
+        padding:6px 10px; cursor:pointer; font-family: inherit;
+        transition: transform .1s ease, box-shadow .1s ease;
       }
-      button.ghost { background: #fff; color: #1a1a1a; }
-      button:hover { transform: translate(-1px,-1px); box-shadow: 2px 2px 0 #1a1a1a; }
-      .empty { font-size: 12px; padding: 16px; text-align: center; color: #666; border: 2px dashed #1a1a1a; }
-      .foot { margin-top: 12px; font-size: 10px; color: #666; text-align: center; }
+      button.ghost { background:var(--card); color:var(--ink); }
+      button:hover { transform: translate(-1px,-1px); box-shadow: 2px 2px 0 0 var(--border); }
+      button:active { transform: translate(0,0); box-shadow: none; }
+
+      .empty {
+        font-size:11px; padding:18px 14px; text-align:center; color:var(--muted);
+        border:2px dashed var(--border); background:var(--card);
+        line-height:1.5;
+      }
+      .empty b { color:var(--ink); }
+
+      /* PLAYLIST */
+      .pl-toolbar {
+        display:flex; justify-content:space-between; align-items:center;
+        margin-bottom:8px; font-size:10px; text-transform:uppercase;
+        letter-spacing:0.15em; color:var(--muted); font-weight:800;
+      }
+      .pl-toolbar .count-pill {
+        background:var(--ink); color:var(--cream); padding:2px 8px;
+        border-radius:2px; font-size:10px;
+      }
+      .pl-item {
+        display:grid; grid-template-columns: 44px 1fr auto; gap:10px; align-items:center;
+        border:2px solid var(--border); background:var(--card);
+        padding:6px 8px; margin-bottom:6px;
+        box-shadow: 3px 3px 0 0 var(--border);
+      }
+      .pl-item:hover { transform: translate(-1px,-1px); box-shadow: 4px 4px 0 0 var(--border); }
+      .pl-thumb {
+        width:44px; height:44px; border:2px solid var(--border); object-fit:cover;
+        background:var(--cream); display:grid; place-items:center;
+      }
+      .pl-meta { min-width:0; }
+      .pl-title {
+        font-size:11px; font-weight:700; line-height:1.25;
+        display:-webkit-box; -webkit-line-clamp:2; -webkit-box-orient:vertical;
+        overflow:hidden;
+      }
+      .pl-url {
+        font-size:9px; color:var(--muted); overflow:hidden;
+        text-overflow:ellipsis; white-space:nowrap;
+        font-family: ui-monospace, monospace; margin-top:2px;
+      }
+      .load-more {
+        width:100%; margin-top:4px; padding:10px; background:var(--ink); color:var(--cream);
+      }
+      .load-more:disabled { opacity:0.5; cursor:default; }
+
+      .foot {
+        margin-top:12px; padding-top:10px; border-top:1px dashed var(--border);
+        font-size:9px; color:var(--muted); text-align:center;
+        letter-spacing:0.1em; text-transform:uppercase; line-height:1.6;
+      }
+      .foot .key { color:var(--ink); font-weight:800; }
     </style>
   </head>
   <body>
     <header>
-      <h1>Smule · Downloader</h1>
-      <div class="sub" id="pageTitle">Scanning…</div>
+      <div class="brand">
+        <div class="mark">
+          <svg viewBox="0 0 32 32" fill="none">
+            <rect x="11" y="4" width="10" height="12" rx="5" stroke="#FAF5EC" stroke-width="2.5"/>
+            <path d="M16 16 V24" stroke="#FAF5EC" stroke-width="3" stroke-linecap="square"/>
+            <path d="M9 22 L16 29 L23 22" stroke="#FAF5EC" stroke-width="3" stroke-linejoin="miter" stroke-linecap="square" fill="none"/>
+          </svg>
+        </div>
+        <div class="brand-text">
+          <h1>Smule · Downloader</h1>
+          <div class="tag">Direct CDN grabber</div>
+        </div>
+      </div>
+      <div class="page-title" id="pageTitle">Scanning current page…</div>
     </header>
+
+    <div class="status">
+      <div class="stat">
+        <span class="dot" id="dotAudio"></span>
+        Audio
+        <span class="count hidden" id="cntAudio">0</span>
+      </div>
+      <div class="stat">
+        <span class="dot" id="dotVideo"></span>
+        Video
+        <span class="count hidden" id="cntVideo">0</span>
+      </div>
+    </div>
+
+    <div class="tabs">
+      <button class="tab active" data-tab="page" id="tabPage">This Page</button>
+      <button class="tab" data-tab="playlist" id="tabPlaylist">
+        Playlist<span class="badge hidden" id="tabPlaylistBadge">0</span>
+      </button>
+    </div>
+
     <main>
-      <div class="section">
-        <div class="label">Audio (MP3)</div>
-        <div id="audioList"></div>
+      <div class="pane active" id="paneMedia">
+        <div class="section">
+          <div class="label">
+            <svg class="kind-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M9 18V5l12-2v13"/><circle cx="6" cy="18" r="3"/><circle cx="18" cy="16" r="3"/></svg>
+            Audio (M4A / MP3)
+          </div>
+          <div id="audioList"></div>
+        </div>
+        <div class="section">
+          <div class="label">
+            <svg class="kind-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><rect x="2" y="6" width="14" height="12" rx="2"/><path d="m22 8-6 4 6 4V8Z"/></svg>
+            Video (MP4)
+          </div>
+          <div id="videoList"></div>
+        </div>
       </div>
-      <div class="section">
-        <div class="label">Video (MP4)</div>
-        <div id="videoList"></div>
+
+      <div class="pane" id="panePlaylist">
+        <div class="pl-toolbar">
+          <span>Playlist items</span>
+          <span class="count-pill" id="plCount">0</span>
+        </div>
+        <div id="playlistList"></div>
+        <button class="load-more hidden" id="loadMore">Load more</button>
       </div>
+
       <div class="foot">
-        Play the Smule performance so it starts streaming, then reopen this popup.
+        <span class="key">Tip:</span> Press <b>Play</b> on the performance so audio/video streams. Reopen popup after.
       </div>
     </main>
+
     <script src="popup.js"></script>
   </body>
 </html>
