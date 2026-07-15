@@ -5,7 +5,7 @@ import {
   ListMusic, Radar, Layers, Copy, ShieldCheck, Zap, Video, Music,
   ArrowRight, CheckCircle2, Sparkles,
 } from "lucide-react";
-import extensionZip from "../assets/smule-downloader-extension.zip.asset.json";
+const extensionZip = { url: "/smule-downloader-extension.zip" };
 
 export const Route = createFileRoute("/browser-extension")({
   head: () => ({
