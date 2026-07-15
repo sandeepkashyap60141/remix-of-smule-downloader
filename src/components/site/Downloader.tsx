@@ -61,6 +61,7 @@ export function Downloader({ compact = false }: { compact?: boolean }) {
   const [modalErr, setModalErr] = useState("");
   const [result, setResult] = useState<Resolved | null>(null);
   const [countdown, setCountdown] = useState(0);
+  const [submitting, setSubmitting] = useState(false);
   const timerRef = useRef<ReturnType<typeof setInterval> | null>(null);
 
 
