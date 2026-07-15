@@ -90,17 +90,30 @@ export function Downloader({ compact = false }: { compact?: boolean }) {
   const submit = async (e: React.FormEvent) => {
     e.preventDefault();
     setInlineErr("");
+    if (submitting || open) return;
     if (!isSmuleUrl(url)) {
       setInlineErr("That's not a valid Smule URL. Try smule.com/recording/…");
       return;
     }
 
-    // Open modal + reset
-    setOpen(true);
-    setStep(0);
+    // Show a brief loading state on the button before opening the modal —
+    // feels more deliberate than an instant popup.
+    setSubmitting(true);
+    const currentUrl = url.trim();
+
+    // Kick off the network request in parallel with the button-loading delay
+    const fetchPromise = resolve({ data: { url: currentUrl } }) as Promise<Resolved>;
+    const preDelay = new Promise<void>((r) => setTimeout(r, 2200));
+
+    await preDelay;
+
+    // Fully reset any previous run before opening
     setResult(null);
     setModalErr("");
+    setStep(0);
     setCountdown(0);
+    setOpen(true);
+    setSubmitting(false);
 
     // Advance steps on a timer regardless of fetch speed (nice UX)
     const stepPromise = new Promise<void>((res) => {
@@ -115,8 +128,6 @@ export function Downloader({ compact = false }: { compact?: boolean }) {
       }, STEP_MS);
     });
 
-    const fetchPromise = resolve({ data: { url: url.trim() } }) as Promise<Resolved>;
-
     try {
       const [r] = await Promise.all([fetchPromise, stepPromise]);
       setResult(r);
@@ -124,13 +135,13 @@ export function Downloader({ compact = false }: { compact?: boolean }) {
         [
           {
             id: crypto.randomUUID(),
-            url: url.trim(),
+            url: currentUrl,
             title: r.title,
             thumbnail: r.thumbnail,
             kind: r.kind,
             savedAt: Date.now(),
           },
-          ...history.filter((h) => h.url !== url.trim()),
+          ...history.filter((h) => h.url !== currentUrl),
         ].slice(0, 20),
       );
     } catch (err) {
