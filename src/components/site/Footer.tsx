@@ -97,10 +97,18 @@ export function Footer() {
             </div>
           ))}
         </div>
-        <div className="mt-12 flex flex-col items-center justify-between gap-4 border-t-2 border-background/20 pt-8 text-center text-xs text-background/60 md:flex-row md:text-left">
-          <p className="max-w-full break-words">© {new Date().getFullYear()} SMULE·DOWNLOADER — NOT AFFILIATED WITH SMULE INC.</p>
-          <p>MADE FOR THE KARAOKE COMMUNITY</p>
+        <div className="mt-12 flex flex-col gap-4 border-t-2 border-background/20 pt-8 text-xs text-background/60">
+          <p className="text-center md:text-left">
+            Independent tool. Not affiliated with, endorsed by, or sponsored by Smule Inc.
+            "Smule" is a trademark of Smule Inc. — used here only to describe compatibility.
+            Please respect artists' rights and only download recordings you have permission to save.
+          </p>
+          <div className="flex flex-col items-center justify-between gap-2 md:flex-row">
+            <p>© {new Date().getFullYear()} SMULE·DOWNLOADER</p>
+            <p>MADE FOR THE KARAOKE COMMUNITY</p>
+          </div>
         </div>
+
       </div>
       <style>{`@keyframes scroll { from { transform: translateX(0) } to { transform: translateX(-50%) } }`}</style>
     </footer>
