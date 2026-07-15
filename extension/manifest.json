@@ -1,8 +1,8 @@
 {
   "manifest_version": 3,
   "name": "Smule Downloader",
-  "version": "1.1.0",
-  "description": "Grab direct MP3/MP4 CDN links from any Smule performance — plus scrape entire playlists.",
+  "version": "1.2.0",
+  "description": "Grab direct MP3/MP4 CDN links from Smule performances, playlists and full user profiles — with smart filenames, cover art preview, search, sort, bulk queue and M3U/CSV/JSON export.",
   "permissions": ["webRequest", "storage", "downloads", "activeTab", "tabs", "scripting"],
   "host_permissions": [
     "*://*.smule.com/*",
