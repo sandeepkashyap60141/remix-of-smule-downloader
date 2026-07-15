@@ -20,6 +20,7 @@ import { Route as FaqRouteImport } from './routes/faq'
 import { Route as ContactRouteImport } from './routes/contact'
 import { Route as ChangelogRouteImport } from './routes/changelog'
 import { Route as BrowserExtensionRouteImport } from './routes/browser-extension'
+import { Route as BlogRouteImport } from './routes/blog'
 import { Route as AudioDownloaderRouteImport } from './routes/audio-downloader'
 import { Route as AboutRouteImport } from './routes/about'
 import { Route as IndexRouteImport } from './routes/index'
@@ -82,6 +83,11 @@ const BrowserExtensionRoute = BrowserExtensionRouteImport.update({
   path: '/browser-extension',
   getParentRoute: () => rootRouteImport,
 } as any)
+const BlogRoute = BlogRouteImport.update({
+  id: '/blog',
+  path: '/blog',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const AudioDownloaderRoute = AudioDownloaderRouteImport.update({
   id: '/audio-downloader',
   path: '/audio-downloader',
@@ -98,14 +104,14 @@ const IndexRoute = IndexRouteImport.update({
   getParentRoute: () => rootRouteImport,
 } as any)
 const BlogIndexRoute = BlogIndexRouteImport.update({
-  id: '/blog/',
-  path: '/blog/',
-  getParentRoute: () => rootRouteImport,
+  id: '/',
+  path: '/',
+  getParentRoute: () => BlogRoute,
 } as any)
 const BlogSlugRoute = BlogSlugRouteImport.update({
-  id: '/blog/$slug',
-  path: '/blog/$slug',
-  getParentRoute: () => rootRouteImport,
+  id: '/$slug',
+  path: '/$slug',
+  getParentRoute: () => BlogRoute,
 } as any)
 const ApiPublicDownloadRoute = ApiPublicDownloadRouteImport.update({
   id: '/api/public/download',
@@ -117,6 +123,7 @@ export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
   '/about': typeof AboutRoute
   '/audio-downloader': typeof AudioDownloaderRoute
+  '/blog': typeof BlogRouteWithChildren
   '/browser-extension': typeof BrowserExtensionRoute
   '/changelog': typeof ChangelogRoute
   '/contact': typeof ContactRoute
@@ -156,6 +163,7 @@ export interface FileRoutesById {
   '/': typeof IndexRoute
   '/about': typeof AboutRoute
   '/audio-downloader': typeof AudioDownloaderRoute
+  '/blog': typeof BlogRouteWithChildren
   '/browser-extension': typeof BrowserExtensionRoute
   '/changelog': typeof ChangelogRoute
   '/contact': typeof ContactRoute
@@ -177,6 +185,7 @@ export interface FileRouteTypes {
     | '/'
     | '/about'
     | '/audio-downloader'
+    | '/blog'
     | '/browser-extension'
     | '/changelog'
     | '/contact'
@@ -215,6 +224,7 @@ export interface FileRouteTypes {
     | '/'
     | '/about'
     | '/audio-downloader'
+    | '/blog'
     | '/browser-extension'
     | '/changelog'
     | '/contact'
@@ -235,6 +245,7 @@ export interface RootRouteChildren {
   IndexRoute: typeof IndexRoute
   AboutRoute: typeof AboutRoute
   AudioDownloaderRoute: typeof AudioDownloaderRoute
+  BlogRoute: typeof BlogRouteWithChildren
   BrowserExtensionRoute: typeof BrowserExtensionRoute
   ChangelogRoute: typeof ChangelogRoute
   ContactRoute: typeof ContactRoute
@@ -246,8 +257,6 @@ export interface RootRouteChildren {
   ReviewsRoute: typeof ReviewsRoute
   SitemapDotxmlRoute: typeof SitemapDotxmlRoute
   VideoDownloaderRoute: typeof VideoDownloaderRoute
-  BlogSlugRoute: typeof BlogSlugRoute
-  BlogIndexRoute: typeof BlogIndexRoute
   ApiPublicDownloadRoute: typeof ApiPublicDownloadRoute
 }
 
@@ -330,6 +339,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof BrowserExtensionRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/blog': {
+      id: '/blog'
+      path: '/blog'
+      fullPath: '/blog'
+      preLoaderRoute: typeof BlogRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/audio-downloader': {
       id: '/audio-downloader'
       path: '/audio-downloader'
@@ -353,17 +369,17 @@ declare module '@tanstack/react-router' {
     }
     '/blog/': {
       id: '/blog/'
-      path: '/blog'
+      path: '/'
       fullPath: '/blog/'
       preLoaderRoute: typeof BlogIndexRouteImport
-      parentRoute: typeof rootRouteImport
+      parentRoute: typeof BlogRoute
     }
     '/blog/$slug': {
       id: '/blog/$slug'
-      path: '/blog/$slug'
+      path: '/$slug'
       fullPath: '/blog/$slug'
       preLoaderRoute: typeof BlogSlugRouteImport
-      parentRoute: typeof rootRouteImport
+      parentRoute: typeof BlogRoute
     }
     '/api/public/download': {
       id: '/api/public/download'
@@ -375,10 +391,23 @@ declare module '@tanstack/react-router' {
   }
 }
 
+interface BlogRouteChildren {
+  BlogSlugRoute: typeof BlogSlugRoute
+  BlogIndexRoute: typeof BlogIndexRoute
+}
+
+const BlogRouteChildren: BlogRouteChildren = {
+  BlogSlugRoute: BlogSlugRoute,
+  BlogIndexRoute: BlogIndexRoute,
+}
+
+const BlogRouteWithChildren = BlogRoute._addFileChildren(BlogRouteChildren)
+
 const rootRouteChildren: RootRouteChildren = {
   IndexRoute: IndexRoute,
   AboutRoute: AboutRoute,
   AudioDownloaderRoute: AudioDownloaderRoute,
+  BlogRoute: BlogRouteWithChildren,
   BrowserExtensionRoute: BrowserExtensionRoute,
   ChangelogRoute: ChangelogRoute,
   ContactRoute: ContactRoute,
@@ -390,10 +419,18 @@ const rootRouteChildren: RootRouteChildren = {
   ReviewsRoute: ReviewsRoute,
   SitemapDotxmlRoute: SitemapDotxmlRoute,
   VideoDownloaderRoute: VideoDownloaderRoute,
-  BlogSlugRoute: BlogSlugRoute,
-  BlogIndexRoute: BlogIndexRoute,
   ApiPublicDownloadRoute: ApiPublicDownloadRoute,
 }
 export const routeTree = rootRouteImport
   ._addFileChildren(rootRouteChildren)
   ._addFileTypes<FileRouteTypes>()
+
+import type { getRouter } from './router.tsx'
+import type { startInstance } from './start.ts'
+declare module '@tanstack/react-start' {
+  interface Register {
+    ssr: true
+    router: Awaited<ReturnType<typeof getRouter>>
+    config: Awaited<ReturnType<typeof startInstance.getOptions>>
+  }
+}
