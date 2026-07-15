@@ -1,5 +1,5 @@
 import { Link } from "@tanstack/react-router";
-import { Menu, Shuffle, X, ArrowRight, Download, Music, Video, UserRound, LifeBuoy, Info, type LucideIcon } from "lucide-react";
+import { Menu, Shuffle, X, ArrowRight, Download, Music, Video, UserRound, LifeBuoy, Info, BookOpen, type LucideIcon } from "lucide-react";
 import { useEffect, useState } from "react";
 import { LogoMark } from "./LogoMark";
 
@@ -8,6 +8,7 @@ const nav: { to: string; label: string; hash?: string; Icon: LucideIcon }[] = [
   { to: "/audio-downloader", label: "AUDIO", Icon: Music },
   { to: "/video-downloader", label: "VIDEO", Icon: Video },
   { to: "/profile-downloader", label: "PROFILE", Icon: UserRound },
+  { to: "/blog", label: "BLOG", Icon: BookOpen },
   { to: "/help-center", label: "HELP", Icon: LifeBuoy },
   { to: "/about", label: "ABOUT", Icon: Info },
 ];
