@@ -229,12 +229,13 @@ function HeroAnimatedStack() {
   const bars = 28;
 
   return (
-    <div className="relative mx-auto w-full max-w-[520px]">
+    <div className="relative mx-auto w-full max-w-[520px] overflow-hidden pr-10 sm:pr-0 sm:overflow-visible">
       {/* Offset shadow layer */}
       <div className="absolute -left-3 -top-3 h-full w-full border-2 border-foreground bg-foreground" />
 
       {/* Stacked back cards (rotating) */}
       <div className="relative">
+
         {heroTracks.map((t, i) => {
           const delta = (i - idx + heroTracks.length) % heroTracks.length;
           const isFront = delta === 0;
