@@ -20,9 +20,11 @@ import { Route as FaqRouteImport } from './routes/faq'
 import { Route as ContactRouteImport } from './routes/contact'
 import { Route as ChangelogRouteImport } from './routes/changelog'
 import { Route as BrowserExtensionRouteImport } from './routes/browser-extension'
+import { Route as BlogRouteImport } from './routes/blog'
 import { Route as AudioDownloaderRouteImport } from './routes/audio-downloader'
 import { Route as AboutRouteImport } from './routes/about'
 import { Route as IndexRouteImport } from './routes/index'
+import { Route as BlogSlugRouteImport } from './routes/blog.$slug'
 import { Route as ApiPublicDownloadRouteImport } from './routes/api/public/download'
 
 const VideoDownloaderRoute = VideoDownloaderRouteImport.update({
@@ -80,6 +82,11 @@ const BrowserExtensionRoute = BrowserExtensionRouteImport.update({
   path: '/browser-extension',
   getParentRoute: () => rootRouteImport,
 } as any)
+const BlogRoute = BlogRouteImport.update({
+  id: '/blog',
+  path: '/blog',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const AudioDownloaderRoute = AudioDownloaderRouteImport.update({
   id: '/audio-downloader',
   path: '/audio-downloader',
@@ -95,6 +102,11 @@ const IndexRoute = IndexRouteImport.update({
   path: '/',
   getParentRoute: () => rootRouteImport,
 } as any)
+const BlogSlugRoute = BlogSlugRouteImport.update({
+  id: '/$slug',
+  path: '/$slug',
+  getParentRoute: () => BlogRoute,
+} as any)
 const ApiPublicDownloadRoute = ApiPublicDownloadRouteImport.update({
   id: '/api/public/download',
   path: '/api/public/download',
@@ -105,6 +117,7 @@ export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
   '/about': typeof AboutRoute
   '/audio-downloader': typeof AudioDownloaderRoute
+  '/blog': typeof BlogRouteWithChildren
   '/browser-extension': typeof BrowserExtensionRoute
   '/changelog': typeof ChangelogRoute
   '/contact': typeof ContactRoute
@@ -116,12 +129,14 @@ export interface FileRoutesByFullPath {
   '/reviews': typeof ReviewsRoute
   '/sitemap.xml': typeof SitemapDotxmlRoute
   '/video-downloader': typeof VideoDownloaderRoute
+  '/blog/$slug': typeof BlogSlugRoute
   '/api/public/download': typeof ApiPublicDownloadRoute
 }
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
   '/about': typeof AboutRoute
   '/audio-downloader': typeof AudioDownloaderRoute
+  '/blog': typeof BlogRouteWithChildren
   '/browser-extension': typeof BrowserExtensionRoute
   '/changelog': typeof ChangelogRoute
   '/contact': typeof ContactRoute
@@ -133,6 +148,7 @@ export interface FileRoutesByTo {
   '/reviews': typeof ReviewsRoute
   '/sitemap.xml': typeof SitemapDotxmlRoute
   '/video-downloader': typeof VideoDownloaderRoute
+  '/blog/$slug': typeof BlogSlugRoute
   '/api/public/download': typeof ApiPublicDownloadRoute
 }
 export interface FileRoutesById {
@@ -140,6 +156,7 @@ export interface FileRoutesById {
   '/': typeof IndexRoute
   '/about': typeof AboutRoute
   '/audio-downloader': typeof AudioDownloaderRoute
+  '/blog': typeof BlogRouteWithChildren
   '/browser-extension': typeof BrowserExtensionRoute
   '/changelog': typeof ChangelogRoute
   '/contact': typeof ContactRoute
@@ -151,6 +168,7 @@ export interface FileRoutesById {
   '/reviews': typeof ReviewsRoute
   '/sitemap.xml': typeof SitemapDotxmlRoute
   '/video-downloader': typeof VideoDownloaderRoute
+  '/blog/$slug': typeof BlogSlugRoute
   '/api/public/download': typeof ApiPublicDownloadRoute
 }
 export interface FileRouteTypes {
@@ -159,6 +177,7 @@ export interface FileRouteTypes {
     | '/'
     | '/about'
     | '/audio-downloader'
+    | '/blog'
     | '/browser-extension'
     | '/changelog'
     | '/contact'
@@ -170,12 +189,14 @@ export interface FileRouteTypes {
     | '/reviews'
     | '/sitemap.xml'
     | '/video-downloader'
+    | '/blog/$slug'
     | '/api/public/download'
   fileRoutesByTo: FileRoutesByTo
   to:
     | '/'
     | '/about'
     | '/audio-downloader'
+    | '/blog'
     | '/browser-extension'
     | '/changelog'
     | '/contact'
@@ -187,12 +208,14 @@ export interface FileRouteTypes {
     | '/reviews'
     | '/sitemap.xml'
     | '/video-downloader'
+    | '/blog/$slug'
     | '/api/public/download'
   id:
     | '__root__'
     | '/'
     | '/about'
     | '/audio-downloader'
+    | '/blog'
     | '/browser-extension'
     | '/changelog'
     | '/contact'
@@ -204,6 +227,7 @@ export interface FileRouteTypes {
     | '/reviews'
     | '/sitemap.xml'
     | '/video-downloader'
+    | '/blog/$slug'
     | '/api/public/download'
   fileRoutesById: FileRoutesById
 }
@@ -211,6 +235,7 @@ export interface RootRouteChildren {
   IndexRoute: typeof IndexRoute
   AboutRoute: typeof AboutRoute
   AudioDownloaderRoute: typeof AudioDownloaderRoute
+  BlogRoute: typeof BlogRouteWithChildren
   BrowserExtensionRoute: typeof BrowserExtensionRoute
   ChangelogRoute: typeof ChangelogRoute
   ContactRoute: typeof ContactRoute
@@ -304,6 +329,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof BrowserExtensionRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/blog': {
+      id: '/blog'
+      path: '/blog'
+      fullPath: '/blog'
+      preLoaderRoute: typeof BlogRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/audio-downloader': {
       id: '/audio-downloader'
       path: '/audio-downloader'
@@ -325,6 +357,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof IndexRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/blog/$slug': {
+      id: '/blog/$slug'
+      path: '/$slug'
+      fullPath: '/blog/$slug'
+      preLoaderRoute: typeof BlogSlugRouteImport
+      parentRoute: typeof BlogRoute
+    }
     '/api/public/download': {
       id: '/api/public/download'
       path: '/api/public/download'
@@ -335,10 +374,21 @@ declare module '@tanstack/react-router' {
   }
 }
 
+interface BlogRouteChildren {
+  BlogSlugRoute: typeof BlogSlugRoute
+}
+
+const BlogRouteChildren: BlogRouteChildren = {
+  BlogSlugRoute: BlogSlugRoute,
+}
+
+const BlogRouteWithChildren = BlogRoute._addFileChildren(BlogRouteChildren)
+
 const rootRouteChildren: RootRouteChildren = {
   IndexRoute: IndexRoute,
   AboutRoute: AboutRoute,
   AudioDownloaderRoute: AudioDownloaderRoute,
+  BlogRoute: BlogRouteWithChildren,
   BrowserExtensionRoute: BrowserExtensionRoute,
   ChangelogRoute: ChangelogRoute,
   ContactRoute: ContactRoute,
