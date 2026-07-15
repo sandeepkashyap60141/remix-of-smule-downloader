@@ -3,7 +3,7 @@ import { PageHeader } from "../components/site/PageHeader";
 import { posts } from "../lib/blog-posts";
 import { ArrowRight, Clock, Calendar, Tag } from "lucide-react";
 
-export const Route = createFileRoute("/blog")({
+export const Route = createFileRoute("/blog/")({
   head: () => ({
     meta: [
       { title: "Smule Downloader Blog — Guides, Tips & Tutorials" },
