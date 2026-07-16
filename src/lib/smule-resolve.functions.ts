@@ -193,18 +193,28 @@ function scanRedirUrl(html: string): string | null {
  * Try each extraction method in order. Returns the first hit plus the
  * method label so we can log which one succeeded.
  */
+function isMediaUrl(u: string): boolean {
+  // Reject the frame/embed/twitter HTML pages that og:video sometimes points at.
+  if (/\/(frame\/box|embed|twitter)(?:$|[/?#])/i.test(u)) return false;
+  // Accept signed redir, direct CDN media, or anything with a media extension.
+  if (/\/redir\?e=1/i.test(u)) return true;
+  if (MEDIA_EXT.test(u)) return true;
+  if (/cdn\.smule\.com/i.test(u)) return true;
+  return false;
+}
+
 function extractStream(frameHtml: string): { url: string; method: string } | null {
   const methods: [string, () => string | null][] = [
     ["meta:twitter:player:stream", () => pickMeta(frameHtml, ["twitter:player:stream"], "name")],
-    ["meta:og:video", () => pickMeta(frameHtml, ["og:video:secure_url", "og:video:url", "og:video"], "property")],
-    ["inline-json:media_url", () => fromInlineJson(frameHtml)],
     ["scan:redir?e=1", () => scanRedirUrl(frameHtml)],
+    ["inline-json:media_url", () => fromInlineJson(frameHtml)],
     ["scan:any-media-ext", () => scanAnyMediaUrl(frameHtml)],
+    ["meta:og:video", () => pickMeta(frameHtml, ["og:video:secure_url", "og:video:url", "og:video"], "property")],
   ];
   for (const [label, fn] of methods) {
     try {
       const v = fn();
-      if (v) return { url: v, method: label };
+      if (v && isMediaUrl(v)) return { url: v, method: label };
     } catch (e) {
       console.error("[smule-resolve] method threw", label, e);
     }
@@ -299,7 +309,7 @@ export const resolveSmule = createServerFn({ method: "POST" })
         frameHtml.match(/[\s\S]{0,120}(?:twitter:player:stream|redir\?e=1|media_url)[\s\S]{0,200}/i)?.[0] ||
         frameHtml.slice(0, 400);
       console.error("[smule-resolve] all methods failed; frame hint:", hint);
-      throw new Error("Could not prepare the file");
+      throw new Error("This recording isn't publicly downloadable — Smule doesn't expose its media URL. Try a different performance.");
     }
     console.log("[smule-resolve] stream via", hit2.method, "→", hit2.url.slice(0, 120));
 

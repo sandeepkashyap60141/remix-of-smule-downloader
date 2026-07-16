@@ -9,6 +9,66 @@ function sanitizeFilename(name: string, ext: string) {
   return `${base}.${ext}`;
 }
 
+const CDN_HEADERS = {
+  "user-agent":
+    "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/124.0.0.0 Safari/537.36",
+  accept: "*/*",
+  "accept-language": "en-US,en;q=0.9",
+  referer: "https://www.smule.com/",
+  origin: "https://www.smule.com",
+};
+
+/** Resolve any URL through Smule's /redir wrapper by following redirects once. */
+async function resolveFinalUrl(url: string): Promise<{ url: string; response: Response }> {
+  const r = await fetch(url, { headers: CDN_HEADERS, redirect: "follow" });
+  return { url: r.url, response: r };
+}
+
+/** Parse an HLS playlist and pick the highest-bandwidth variant if it's a master. */
+function pickHlsVariant(playlist: string, base: string): string {
+  const lines = playlist.split(/\r?\n/);
+  let best: { bw: number; uri: string } | null = null;
+  for (let i = 0; i < lines.length; i++) {
+    const l = lines[i];
+    const m = l.match(/#EXT-X-STREAM-INF:.*?BANDWIDTH=(\d+)/i);
+    if (m) {
+      const uri = lines[i + 1]?.trim();
+      if (uri && !uri.startsWith("#")) {
+        const bw = parseInt(m[1], 10);
+        if (!best || bw > best.bw) best = { bw, uri };
+      }
+    }
+  }
+  if (!best) return "";
+  return new URL(best.uri, base).toString();
+}
+
+/** From a media playlist, get the single underlying .ts/.mp4 file (byte-range HLS). */
+function pickHlsSegmentFile(playlist: string, base: string): string | null {
+  const lines = playlist.split(/\r?\n/);
+  for (const l of lines) {
+    const t = l.trim();
+    if (!t || t.startsWith("#")) continue;
+    return new URL(t, base).toString();
+  }
+  return null;
+}
+
+async function resolveHlsToMedia(m3u8Url: string, body: string): Promise<string | null> {
+  let playlist = body;
+  let base = m3u8Url;
+  // If master, follow to variant playlist
+  if (/#EXT-X-STREAM-INF/i.test(playlist)) {
+    const variant = pickHlsVariant(playlist, base);
+    if (!variant) return null;
+    const r = await fetch(variant, { headers: CDN_HEADERS });
+    if (!r.ok) return null;
+    playlist = await r.text();
+    base = variant;
+  }
+  return pickHlsSegmentFile(playlist, base);
+}
+
 export const Route = createFileRoute("/api/public/download")({
   server: {
     handlers: {
@@ -22,7 +82,6 @@ export const Route = createFileRoute("/api/public/download")({
         if (!/^https?:\/\//i.test(to)) {
           return new Response("Missing or invalid `to`", { status: 400 });
         }
-        // Only allow Smule CDN hosts
         try {
           const host = new URL(to).hostname;
           if (!/(^|\.)smule\.com$|(^|\.)smule-cdn\.com$|smule/i.test(host)) {
@@ -32,66 +91,85 @@ export const Route = createFileRoute("/api/public/download")({
           return new Response("Bad URL", { status: 400 });
         }
 
-        // Smule's `redir` endpoint gates non-bot UAs with a Cloudflare
-        // challenge — Googlebot passes through to the real CDN. Try bot UAs
-        // first, fall back to a browser UA for direct-CDN URLs.
-        const uas = [
-          "Mozilla/5.0 (compatible; Googlebot/2.1; +http://www.google.com/bot.html)",
-          "Mozilla/5.0 (compatible; bingbot/2.0; +http://www.bing.com/bingbot.htm)",
-          "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/124.0.0.0 Safari/537.36",
-        ];
-
-        let upstream: Response | null = null;
-        let lastStatus = 0;
-        for (const ua of uas) {
-          try {
-            const r = await fetch(to, {
-              headers: {
-                "user-agent": ua,
-                accept: "*/*",
-                "accept-language": "en-US,en;q=0.9",
-                referer: "https://www.smule.com/",
-                // Forward Range so browsers can resume/seek
-                ...(request.headers.get("range")
-                  ? { range: request.headers.get("range")! }
-                  : {}),
-              },
-              redirect: "follow",
-            });
-            lastStatus = r.status;
-            const ct = r.headers.get("content-type") || "";
-            if ((r.ok || r.status === 206) && !/text\/html/i.test(ct) && r.body) {
-              upstream = r;
-              break;
+        // Step 1: resolve /redir → final CDN URL (or direct CDN URL).
+        let mediaUrl = to;
+        try {
+          const r = await fetch(to, { headers: CDN_HEADERS, redirect: "follow" });
+          mediaUrl = r.url;
+          const ct = r.headers.get("content-type") || "";
+          // Step 2: if HLS, walk the playlist to the underlying media file.
+          if (/mpegurl/i.test(ct) || /\.m3u8(?:\?|$)/i.test(mediaUrl)) {
+            const text = await r.text();
+            const media = await resolveHlsToMedia(mediaUrl, text);
+            if (!media) {
+              return new Response("HLS playlist had no downloadable media", { status: 502 });
             }
-            try { await r.arrayBuffer(); } catch {}
-          } catch (e) {
-            console.error("download proxy fetch attempt failed", e);
+            mediaUrl = media;
+          } else {
+            // Not HLS — cancel and re-fetch below with Range support.
+            try { r.body?.cancel(); } catch {}
           }
+        } catch (e) {
+          console.error("download proxy: initial fetch failed", e);
+          return new Response("Upstream unreachable", { status: 502 });
         }
 
-        if (!upstream || !upstream.body) {
-          console.error("download proxy: all UAs blocked", lastStatus, to);
-          return new Response(`Upstream ${lastStatus || 502}`, { status: 502 });
+        // Step 3: fetch the final media file with Range forwarding.
+        const range = request.headers.get("range");
+        let upstream: Response;
+        try {
+          upstream = await fetch(mediaUrl, {
+            headers: { ...CDN_HEADERS, ...(range ? { range } : {}) },
+            redirect: "follow",
+          });
+        } catch (e) {
+          console.error("download proxy: media fetch failed", e);
+          return new Response("Upstream unreachable", { status: 502 });
         }
 
-        const ct = upstream.headers.get("content-type") || (kind === "video" ? "video/mp4" : "audio/mp4");
-        const ext = audioOnly ? "m4a" : kind === "video" ? "mp4" : /mpeg/i.test(ct) ? "mp3" : "m4a";
+        const upCt = upstream.headers.get("content-type") || "";
+        if (!upstream.ok && upstream.status !== 206) {
+          console.error("download proxy: upstream bad status", upstream.status, mediaUrl);
+          return new Response(`Upstream ${upstream.status}`, { status: 502 });
+        }
+        if (/text\/html/i.test(upCt) || !upstream.body) {
+          return new Response("Upstream blocked", { status: 502 });
+        }
+
+        // Determine extension based on final URL / content-type.
+        const isTs = /video\/mp2t/i.test(upCt) || /\.ts(?:\?|$)/i.test(mediaUrl);
+        const isMp4 = /video\/mp4/i.test(upCt) || /\.mp4(?:\?|$)/i.test(mediaUrl);
+        const isM4a = /audio\/mp4/i.test(upCt) || /\.m4a(?:\?|$)/i.test(mediaUrl);
+        const isMp3 = /audio\/mpeg/i.test(upCt) || /\.mp3(?:\?|$)/i.test(mediaUrl);
+
+        let ext = "bin";
+        let outCt = upCt || "application/octet-stream";
+        if (audioOnly) {
+          ext = "m4a";
+          outCt = "audio/mp4";
+        } else if (kind === "video") {
+          // HLS-sourced videos come back as MPEG-TS — keep .ts extension so
+          // players (VLC, mpv, QuickTime) recognise the container.
+          if (isTs) { ext = "ts"; outCt = "video/mp2t"; }
+          else if (isMp4) { ext = "mp4"; outCt = "video/mp4"; }
+          else { ext = "ts"; outCt = upCt || "video/mp2t"; }
+        } else {
+          if (isMp3) { ext = "mp3"; outCt = "audio/mpeg"; }
+          else if (isM4a) { ext = "m4a"; outCt = "audio/mp4"; }
+          else if (isTs) { ext = "ts"; outCt = "video/mp2t"; }
+          else { ext = "m4a"; outCt = outCt || "audio/mp4"; }
+        }
         const filename = sanitizeFilename(title, ext);
 
-        const hadRange = !!request.headers.get("range");
         const headers = new Headers();
-        headers.set("content-type", ct);
+        headers.set("content-type", outCt);
         headers.set(
           "content-disposition",
           `attachment; filename="${filename}"; filename*=UTF-8''${encodeURIComponent(filename)}`,
         );
         const cl = upstream.headers.get("content-length");
-        // Only forward content-length if it's a real number — otherwise the
-        // browser expects that many bytes and shows "Resume" when the stream
-        // ends short (common on chunked upstreams).
         if (cl && /^\d+$/.test(cl)) headers.set("content-length", cl);
-        if (hadRange) {
+        if (range) {
           const cr = upstream.headers.get("content-range");
           if (cr) headers.set("content-range", cr);
         }
@@ -100,13 +178,8 @@ export const Route = createFileRoute("/api/public/download")({
         headers.set("x-content-type-options", "nosniff");
         headers.set("access-control-allow-origin", "*");
 
-        // Force 200 for full downloads — some upstreams reply 206 even with
-        // no Range, which makes browsers treat the file as partial and offer
-        // a broken "Resume" instead of finishing.
-        const status = hadRange && upstream.status === 206 ? 206 : 200;
+        const status = range && upstream.status === 206 ? 206 : 200;
         return new Response(upstream.body, { status, headers });
-
-
       },
     },
   },
