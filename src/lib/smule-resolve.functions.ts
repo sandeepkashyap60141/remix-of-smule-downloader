@@ -309,7 +309,7 @@ export const resolveSmule = createServerFn({ method: "POST" })
         frameHtml.match(/[\s\S]{0,120}(?:twitter:player:stream|redir\?e=1|media_url)[\s\S]{0,200}/i)?.[0] ||
         frameHtml.slice(0, 400);
       console.error("[smule-resolve] all methods failed; frame hint:", hint);
-      throw new Error("Could not prepare the file");
+      throw new Error("This recording isn't publicly downloadable — Smule doesn't expose its media URL. Try a different performance.");
     }
     console.log("[smule-resolve] stream via", hit2.method, "→", hit2.url.slice(0, 120));
 
