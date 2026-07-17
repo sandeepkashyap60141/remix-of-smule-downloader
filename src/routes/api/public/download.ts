@@ -69,6 +69,10 @@ async function resolveHlsToMedia(m3u8Url: string, body: string): Promise<string 
   return pickHlsSegmentFile(playlist, base);
 }
 
+function redirectToSource(mediaUrl: string) {
+  return Response.redirect(mediaUrl, 302);
+}
+
 export const Route = createFileRoute("/api/public/download")({
   server: {
     handlers: {
@@ -96,6 +100,9 @@ export const Route = createFileRoute("/api/public/download")({
         try {
           const r = await fetch(to, { headers: CDN_HEADERS, redirect: "follow" });
           mediaUrl = r.url;
+          if (!r.ok) {
+            return redirectToSource(mediaUrl);
+          }
           const ct = r.headers.get("content-type") || "";
           // Step 2: if HLS, walk the playlist to the underlying media file.
           if (/mpegurl/i.test(ct) || /\.m3u8(?:\?|$)/i.test(mediaUrl)) {
@@ -111,7 +118,7 @@ export const Route = createFileRoute("/api/public/download")({
           }
         } catch (e) {
           console.error("download proxy: initial fetch failed", e);
-          return new Response("Upstream unreachable", { status: 502 });
+          return redirectToSource(mediaUrl);
         }
 
         // Step 3: fetch the final media file with Range forwarding.
@@ -130,10 +137,10 @@ export const Route = createFileRoute("/api/public/download")({
         const upCt = upstream.headers.get("content-type") || "";
         if (!upstream.ok && upstream.status !== 206) {
           console.error("download proxy: upstream bad status", upstream.status, mediaUrl);
-          return new Response(`Upstream ${upstream.status}`, { status: 502 });
+          return redirectToSource(mediaUrl);
         }
         if (/text\/html/i.test(upCt) || !upstream.body) {
-          return new Response("Upstream blocked", { status: 502 });
+          return redirectToSource(mediaUrl);
         }
 
         // Determine extension based on final URL / content-type.
