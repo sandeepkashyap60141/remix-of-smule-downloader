@@ -206,6 +206,8 @@ export function Downloader({ compact = false }: { compact?: boolean }) {
     setResult(null);
     setModalErr("");
     setCountdown(0);
+    setUrl("");
+    setInlineErr("");
     if (timerRef.current) clearInterval(timerRef.current);
   };
 
