@@ -127,7 +127,11 @@ async function fetchWith(url: string, ua: string): Promise<string> {
     redirect: "follow",
   });
   if (!res.ok) throw new Error(`Upstream ${res.status}`);
-  return await res.text();
+  const text = await res.text();
+  if (/Just a moment|cdn-cgi\/challenge-platform|enable JavaScript and cookies/i.test(text)) {
+    throw new Error("Smule challenge page");
+  }
+  return text;
 }
 
 /** Reader-proxy fallback — bypasses origin IP blocks. Retries on 429. */
@@ -379,6 +383,21 @@ export const resolveSmule = createServerFn({ method: "POST" })
       throw new Error("Could not load the performance frame. Try again.");
     }
     console.log("[smule-resolve] frame fetched", "len", frameHtml.length);
+
+    const frameStream = fromPerformanceData(frameHtml);
+    if (frameStream) {
+      const result: ResolveResult = {
+        title: title.replace(/\s*\|\s*Smule\s*$/i, "").trim(),
+        thumbnail,
+        iframeUrl,
+        streamUrl: frameStream.url,
+        contentType: frameStream.contentType,
+        kind: frameStream.kind,
+      };
+      console.log("[smule-resolve] stream via", frameStream.method, "→", frameStream.url.slice(0, 120));
+      cache.set(key, { at: Date.now(), value: result });
+      return result;
+    }
 
     // Step 3 — try every extraction method in order
     const hit2 = extractStream(frameHtml);
