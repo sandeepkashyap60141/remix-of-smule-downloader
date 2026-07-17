@@ -177,7 +177,11 @@ export function Downloader({ compact = false }: { compact?: boolean }) {
 
   const openInNewTab = () => {
     if (!result) return;
-    const win = window.open(result.streamUrl, "_blank", "noopener,noreferrer");
+    const goUrl =
+      `/go?to=${encodeURIComponent(result.streamUrl)}` +
+      `&title=${encodeURIComponent(result.title)}` +
+      `&kind=${result.kind}`;
+    const win = window.open(goUrl, "_blank", "noopener,noreferrer");
     if (!win) {
       setModalErr("Popup blocked. Please allow popups for this site and try again.");
     }
