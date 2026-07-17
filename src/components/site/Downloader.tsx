@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState } from "react";
+import { flushSync } from "react-dom";
 import { useServerFn } from "@tanstack/react-start";
 import { toast } from "sonner";
 import {
@@ -164,7 +165,7 @@ export function Downloader({ compact = false }: { compact?: boolean }) {
     const filename = `${safeTitle}.${ext}`;
 
     // Hide/reset the popup before handing off to the browser download UI.
-    closeModal();
+    flushSync(() => closeModal());
 
     // Let the browser stream the download natively — avoids the "Resume"
     // stuck-state that comes from buffering into a Blob first.
@@ -187,7 +188,7 @@ export function Downloader({ compact = false }: { compact?: boolean }) {
       `&title=${encodeURIComponent(result.title)}` +
       `&kind=${result.kind}`;
     // Reset first so the source tab never remains stuck on the loader/error modal.
-    closeModal();
+    flushSync(() => closeModal());
 
     const win = window.open(goUrl, "_blank");
     if (!win) {
