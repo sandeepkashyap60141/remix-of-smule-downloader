@@ -163,6 +163,9 @@ export function Downloader({ compact = false }: { compact?: boolean }) {
     const safeTitle = (result.title || "smule").replace(/[\\/:*?"<>|]+/g, " ").trim().slice(0, 120);
     const filename = `${safeTitle}.${ext}`;
 
+    // Hide/reset the popup before handing off to the browser download UI.
+    closeModal();
+
     // Let the browser stream the download natively — avoids the "Resume"
     // stuck-state that comes from buffering into a Blob first.
     const a = document.createElement("a");
@@ -174,7 +177,6 @@ export function Downloader({ compact = false }: { compact?: boolean }) {
     document.body.removeChild(a);
 
     toast.success("Download started");
-    closeModal();
   };
 
 
@@ -184,12 +186,15 @@ export function Downloader({ compact = false }: { compact?: boolean }) {
       `/go?to=${encodeURIComponent(result.streamUrl)}` +
       `&title=${encodeURIComponent(result.title)}` +
       `&kind=${result.kind}`;
-    const win = window.open(goUrl, "_blank", "noopener,noreferrer");
+    // Reset first so the source tab never remains stuck on the loader/error modal.
+    closeModal();
+
+    const win = window.open(goUrl, "_blank");
     if (!win) {
-      setModalErr("Popup blocked. Please allow popups for this site and try again.");
+      window.location.assign(goUrl);
       return;
     }
-    closeModal();
+    win.opener = null;
   };
 
 
