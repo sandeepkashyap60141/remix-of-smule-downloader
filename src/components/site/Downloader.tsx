@@ -172,6 +172,9 @@ export function Downloader({ compact = false }: { compact?: boolean }) {
     document.body.appendChild(a);
     a.click();
     document.body.removeChild(a);
+
+    toast.success("Download started");
+    closeModal();
   };
 
 
@@ -184,7 +187,9 @@ export function Downloader({ compact = false }: { compact?: boolean }) {
     const win = window.open(goUrl, "_blank", "noopener,noreferrer");
     if (!win) {
       setModalErr("Popup blocked. Please allow popups for this site and try again.");
+      return;
     }
+    closeModal();
   };
 
 
