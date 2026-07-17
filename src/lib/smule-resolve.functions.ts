@@ -9,6 +9,7 @@ const TWITTER_UA = "Twitterbot/1.0";
 const DISCORD_UA = "Mozilla/5.0 (compatible; Discordbot/2.0; +https://discordapp.com)";
 const BING_UA =
   "Mozilla/5.0 (compatible; bingbot/2.0; +http://www.bing.com/bingbot.htm)";
+const SMULE_RC4_SECRET = "M=|ZUyMu^-qWb}VL^jJd}Mv)8y%bQWXf>IFBDcJ>%4zg2Ci|telj`dVZ@";
 
 const decode = (s: string) =>
   s
@@ -74,6 +75,42 @@ function scanForUrl(html: string, patterns: RegExp[]): string | null {
     if (m?.[1]) return decode(m[1]);
   }
   return null;
+}
+
+function rc4(input: Uint8Array, key: string) {
+  const s = Array.from({ length: 256 }, (_, i) => i);
+  const k = new TextEncoder().encode(key);
+  let j = 0;
+  for (let i = 0; i < 256; i++) {
+    j = (j + s[i] + k[i % k.length]) & 255;
+    [s[i], s[j]] = [s[j], s[i]];
+  }
+
+  const out = new Uint8Array(input.length);
+  let i = 0;
+  j = 0;
+  for (let n = 0; n < input.length; n++) {
+    i = (i + 1) & 255;
+    j = (j + s[i]) & 255;
+    [s[i], s[j]] = [s[j], s[i]];
+    out[n] = input[n] ^ s[(s[i] + s[j]) & 255];
+  }
+  return new TextDecoder().decode(out);
+}
+
+function decodeSmuleMediaUrl(value: string | null): string | null {
+  if (!value) return null;
+  const raw = decode(value);
+  if (!raw.startsWith("e:")) return raw;
+  try {
+    const binary = atob(raw.slice(2));
+    const bytes = Uint8Array.from(binary, (char) => char.charCodeAt(0));
+    const decoded = rc4(bytes, SMULE_RC4_SECRET);
+    return /^https?:\/\//i.test(decoded) ? decoded : null;
+  } catch (e) {
+    console.error("[smule-resolve] encrypted media decode failed", e);
+    return null;
+  }
 }
 
 async function fetchWith(url: string, ua: string): Promise<string> {
@@ -171,6 +208,31 @@ function fromInlineJson(html: string): string | null {
   return decode(m[1]);
 }
 
+function fromPerformanceData(html: string): { url: string; kind: "audio" | "video"; contentType: string; method: string } | null {
+  const pick = (key: string) => html.match(new RegExp(`"${key}"\\s*:\\s*"([^"]+)"`, "i"))?.[1] || null;
+  const type = html.match(/"type"\s*:\s*"(audio|video)"/i)?.[1];
+  const candidates = [
+    { key: "video_media_mp4_url", kind: "video" as const, contentType: "video/mp4" },
+    { key: "media_url", kind: "audio" as const, contentType: "audio/mp4" },
+    { key: "video_media_url", kind: "video" as const, contentType: "application/vnd.apple.mpegurl" },
+    { key: "visualizer_media_url", kind: "video" as const, contentType: "video/mp4" },
+  ];
+
+  for (const candidate of candidates) {
+    if (candidate.kind === "video" && type === "audio") continue;
+    const mediaUrl = decodeSmuleMediaUrl(pick(candidate.key));
+    if (mediaUrl && isMediaUrl(mediaUrl)) {
+      return {
+        url: mediaUrl,
+        kind: candidate.kind,
+        contentType: candidate.contentType,
+        method: `datastore:${candidate.key}`,
+      };
+    }
+  }
+  return null;
+}
+
 /** Method 5 — scan ALL http URLs, keep only media extensions */
 function scanAnyMediaUrl(html: string): string | null {
   const urls = html.match(/https?:\/\/[^\s"'<>\\)]+/g) || [];
@@ -264,6 +326,8 @@ export const resolveSmule = createServerFn({ method: "POST" })
     }
     console.log("[smule-resolve] page fetched", data.url, "len", pageHtml.length);
 
+    const pageStream = fromPerformanceData(pageHtml);
+
     const title =
       pickMeta(pageHtml, ["og:title", "twitter:title"], "property") ||
       pickMeta(pageHtml, ["twitter:title"], "name") ||
@@ -291,6 +355,20 @@ export const resolveSmule = createServerFn({ method: "POST" })
       throw new Error("Could not locate performance data");
     }
     console.log("[smule-resolve] iframe url", iframeUrl);
+
+    if (pageStream) {
+      const result: ResolveResult = {
+        title: title.replace(/\s*\|\s*Smule\s*$/i, "").trim(),
+        thumbnail,
+        iframeUrl: iframeUrl || data.url,
+        streamUrl: pageStream.url,
+        contentType: pageStream.contentType,
+        kind: pageStream.kind,
+      };
+      console.log("[smule-resolve] stream via", pageStream.method, "→", pageStream.url.slice(0, 120));
+      cache.set(key, { at: Date.now(), value: result });
+      return result;
+    }
 
     // Step 2 — fetch the embed page
     let frameHtml: string;
