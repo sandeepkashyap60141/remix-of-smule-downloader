@@ -350,12 +350,6 @@ export const resolveSmule = createServerFn({ method: "POST" })
         /"(https?:\/\/(?:www\.)?smule\.com\/[^"]*\/embed[^"]*)"/i,
       ]);
 
-    if (!iframeUrl) {
-      console.error("[smule-resolve] no iframe url in page html", pageHtml.slice(0, 500));
-      throw new Error("Could not locate performance data");
-    }
-    console.log("[smule-resolve] iframe url", iframeUrl);
-
     if (pageStream) {
       const result: ResolveResult = {
         title: title.replace(/\s*\|\s*Smule\s*$/i, "").trim(),
@@ -369,6 +363,12 @@ export const resolveSmule = createServerFn({ method: "POST" })
       cache.set(key, { at: Date.now(), value: result });
       return result;
     }
+
+    if (!iframeUrl) {
+      console.error("[smule-resolve] no iframe url in page html", pageHtml.slice(0, 500));
+      throw new Error("Could not locate performance data");
+    }
+    console.log("[smule-resolve] iframe url", iframeUrl);
 
     // Step 2 — fetch the embed page
     let frameHtml: string;
