@@ -19,8 +19,8 @@ export const Route = createFileRoute("/blog/$slug")({
       };
     }
     const p = loaderData.post;
-    const url = `https://smuledown.lovable.app/blog/${params.slug}`;
-    const image = `https://smuledown.lovable.app${p.cover}`;
+    const url = `https://smule-downloader.online/blog/${params.slug}`;
+    const image = `https://smule-downloader.online${p.cover}`;
     return {
       meta: [
         { title: `${p.title} — Smule Downloader` },
@@ -55,7 +55,7 @@ export const Route = createFileRoute("/blog/$slug")({
             publisher: {
               "@type": "Organization",
               name: "Smule Downloader",
-              logo: { "@type": "ImageObject", url: "https://smuledown.lovable.app/favicon.ico" },
+              logo: { "@type": "ImageObject", url: "https://smule-downloader.online/favicon.ico" },
             },
             mainEntityOfPage: { "@type": "WebPage", "@id": url },
           }),
@@ -78,8 +78,8 @@ export const Route = createFileRoute("/blog/$slug")({
             "@context": "https://schema.org",
             "@type": "BreadcrumbList",
             itemListElement: [
-              { "@type": "ListItem", position: 1, name: "Home", item: "https://smuledown.lovable.app/" },
-              { "@type": "ListItem", position: 2, name: "Blog", item: "https://smuledown.lovable.app/blog" },
+              { "@type": "ListItem", position: 1, name: "Home", item: "https://smule-downloader.online/" },
+              { "@type": "ListItem", position: 2, name: "Blog", item: "https://smule-downloader.online/blog" },
               { "@type": "ListItem", position: 3, name: p.title, item: url },
             ],
           }),

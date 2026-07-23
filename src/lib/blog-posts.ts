@@ -152,7 +152,7 @@ export const posts: BlogPost[] = [
 
       { type: "h2", id: "troubleshooting", text: "Troubleshooting downloads" },
       { type: "h3", text: "'Nothing happens when I click Download'" },
-      { type: "p", text: "The most common cause is an ad-blocker rewriting the download link. Temporarily disable your blocker on smuledown.lovable.app or add it to your allow-list." },
+      { type: "p", text: "The most common cause is an ad-blocker rewriting the download link. Temporarily disable your blocker on smule-downloader.online or add it to your allow-list." },
       { type: "h3", text: "'The file plays silently'" },
       { type: "p", text: "The performance was likely muted or heavily voice-effected on Smule's end. Open the original URL first, confirm you can hear it in-app, then re-download." },
       { type: "h3", text: "'403 Forbidden' error" },
