@@ -2,7 +2,7 @@ import { createFileRoute } from "@tanstack/react-router";
 import type {} from "@tanstack/react-start";
 import { posts } from "../lib/blog-posts";
 
-const BASE_URL = "https://smuledown.lovable.app";
+const BASE_URL = "https://smule-downloader.online";
 
 interface SitemapEntry {
   path: string;

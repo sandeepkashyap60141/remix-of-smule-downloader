@@ -10,10 +10,10 @@ export const Route = createFileRoute("/blog/")({
       { name: "description", content: "In-depth guides on downloading Smule songs, videos, playlists and profiles. Practical tips for singers who care about quality." },
       { property: "og:title", content: "Smule Downloader Blog — Guides & Tutorials" },
       { property: "og:description", content: "In-depth guides on downloading Smule content, plus pro tips for better karaoke recordings." },
-      { property: "og:url", content: "https://smuledown.lovable.app/blog" },
+      { property: "og:url", content: "https://smule-downloader.online/blog" },
       { property: "og:type", content: "website" },
     ],
-    links: [{ rel: "canonical", href: "https://smuledown.lovable.app/blog" }],
+    links: [{ rel: "canonical", href: "https://smule-downloader.online/blog" }],
     scripts: [
       {
         type: "application/ld+json",
@@ -21,13 +21,13 @@ export const Route = createFileRoute("/blog/")({
           "@context": "https://schema.org",
           "@type": "Blog",
           name: "Smule Downloader Blog",
-          url: "https://smuledown.lovable.app/blog",
+          url: "https://smule-downloader.online/blog",
           description: "Guides, tutorials and tips for downloading Smule content and improving karaoke recordings.",
           blogPost: posts.map((p) => ({
             "@type": "BlogPosting",
             headline: p.title,
             datePublished: p.date,
-            url: `https://smuledown.lovable.app/blog/${p.slug}`,
+            url: `https://smule-downloader.online/blog/${p.slug}`,
           })),
         }),
       },
